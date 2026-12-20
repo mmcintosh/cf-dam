@@ -110,6 +110,8 @@ interface Item {
   previous?: { rootId: string; path: string }
   /** The agent died while reading it last time, maybe because of it: it's read on its own. */
   suspect: boolean
+  /** Only its sidecar was saved again: its metadata is read and sent, no previews made (scan.ts plan). */
+  sidecarOnly?: true
 }
 
 interface BatchResult {
@@ -124,6 +126,8 @@ interface BatchResult {
 interface Prepared {
   item: Item
   meta: AgentMetadata | undefined
+  /** What the sidecar says on its own, when it was read. */
+  sidecar?: AgentMetadata
   rendered: Rendered | null
   error: string | null
 }
@@ -188,8 +192,12 @@ export async function scanRoots(ctx: Ctx, roots: { root: Root; here: string | nu
   for (const { root, here, work } of surveyed) {
     progress.root = root.path
     const items: Item[] = []
-    for (const { file, known } of work) {
+    for (const { file, known, sidecarOnly } of work) {
       if (ctx.shouldStop()) return
+      if (sidecarOnly && known?.quick_hash) {
+        items.push({ file, quickHash: known.quick_hash, suspect: false, sidecarOnly })
+        continue
+      }
       try {
         const quickHash = await qh(join(here, file.path), file.size)
         const previous = !known ? goneByHash.get(quickHash) : undefined
@@ -295,10 +303,11 @@ async function sendBatch(ctx: Ctx, root: Root, here: string, batch: Item[], thum
     if (item.previous) return { item, meta: undefined, rendered: null, error: null }
     progress.current = item.file.path
     try {
-      const { meta, rendered } = await preview(item)
+      if (item.sidecarOnly) return { item, ...(await sidecarAgain(ctx, root.id, abs(item.file.path), item)), rendered: null, error: null }
+      const { meta, sidecar, rendered } = await preview(item)
       // A video without ffmpeg is still worth indexing (date, length, place); it just has no preview.
       const ok = rendered !== null || isVideo(item.file.path)
-      return { item, meta, rendered, error: ok ? null : 'No preview could be made from this file.' }
+      return { item, meta, sidecar, rendered, error: ok ? null : 'No preview could be made from this file.' }
     } catch (error) {
       return { item, meta: undefined, rendered: null, error: message(error) }
     }
@@ -320,7 +329,7 @@ async function sendBatch(ctx: Ctx, root: Root, here: string, batch: Item[], thum
     try {
       if (r.needs && r.needs.length > 0) {
         // A move whose previews went missing: render it now after all.
-        const rendered = p.rendered ?? (p.item.previous ? (await preview(p.item)).rendered : null)
+        const rendered = p.rendered ?? (p.item.previous || p.item.sidecarOnly ? (await preview(p.item)).rendered : null)
         if (!rendered && !isVideo(file.path)) throw new Error('No preview could be made from this file.')
         if (rendered) {
           const uploads: ['thumb' | 'preview' | 'sheet', Buffer][] = []
@@ -340,7 +349,7 @@ async function sendBatch(ctx: Ctx, root: Root, here: string, batch: Item[], thum
         pending.push({ p, assetId: r.assetId, phash: rendered?.phash, previewLater: Boolean(rendered && !rendered.preview && r.needs.includes('preview')) })
       } else if (r.result === 'unchanged' && r.ready !== false) {
         // Already in cf-dam and finished: nothing to do but remember it.
-        state.done(root.id, file.path, { size: file.size, mtimeMs: file.mtimeMs, quickHash: p.item.quickHash, assetId: r.assetId })
+        state.done(root.id, file.path, { size: file.size, mtimeMs: file.mtimeMs, quickHash: p.item.quickHash, assetId: r.assetId, sidecarMtimeMs: sidecarSent(p) })
         progress.sent++
       } else {
         pending.push({ p, assetId: r.assetId, phash: p.rendered?.phash })
@@ -368,12 +377,27 @@ async function sendBatch(ctx: Ctx, root: Root, here: string, batch: Item[], thum
       continue
     }
     const file = p.item.file
-    state.done(root.id, file.path, { size: file.size, mtimeMs: file.mtimeMs, quickHash: p.item.quickHash, assetId, previewLater })
+    state.done(root.id, file.path, { size: file.size, mtimeMs: file.mtimeMs, quickHash: p.item.quickHash, assetId, previewLater, sidecarMtimeMs: sidecarSent(p) })
     progress.sent++
   }
   // Faces once the photos are finished in cf-dam (it takes boxes only for a photo it knows the preview of).
   const ready = new Set(finished.filter((f) => f.status === 'ready').map((f) => f.id))
   await sendFaces(ctx, found.filter((f) => ready.has(f.assetId)))
+}
+
+/** The sidecar's date when what it says went to cf-dam with the file: not saved again since, it isn't read again. */
+const sidecarSent = (p: Prepared) => (p.sidecar ? p.item.file.sidecarMtimeMs : undefined)
+
+/** A photo whose sidecar alone was saved again: its metadata, read as when it was sent, with no previews. */
+async function sidecarAgain(ctx: Ctx, rootId: string, abs: string, item: Item): Promise<{ meta: AgentMetadata; sidecar?: AgentMetadata }> {
+  const { file } = item
+  ctx.state.reading(rootId, file.path, { size: file.size, mtimeMs: file.mtimeMs, quickHash: item.quickHash })
+  try {
+    const { meta, sidecar } = await ctx.extractor.metadata(abs, file.sidecar ? join(dirname(abs), basename(file.sidecar)) : undefined)
+    return sidecar ? { meta, sidecar } : { meta }
+  } finally {
+    ctx.state.read(rootId, file.path)
+  }
 }
 
 /** Read a file and make its previews (or its thumb only), marked as being read while it is. */
@@ -386,7 +410,7 @@ async function readAndRender(ctx: Ctx, rootId: string, abs: string, file: { path
     const x = await extractor.extract(abs, file.sidecar ? join(dirname(abs), basename(file.sidecar)) : undefined)
     const rendered = x.source ? await render(x.source, x.orientation, x.ownOrientation ?? true, thumbOnly) : null
     if (rendered && x.frames) rendered.sheet = await renderSheet(x.frames)
-    return { meta: x.meta, rendered }
+    return { meta: x.meta, sidecar: x.sidecar, rendered }
   } finally {
     state.read(rootId, file.path)
   }
@@ -474,6 +498,8 @@ async function ingest(ctx: Ctx, root: Root, toSend: Prepared[]): Promise<{ r: Ba
     previousPath: p.item.previous?.path,
     previousRoot: p.item.previous?.rootId,
     metadata: p.meta,
+    // What the sidecar says on its own, dated: cf-dam weighs it field by field against its own edits.
+    ...(p.sidecar && p.item.file.sidecarMtimeMs !== undefined ? { sidecar: { ...p.sidecar, modifiedAt: new Date(p.item.file.sidecarMtimeMs).toISOString() } } : {}),
   })
   const send = (ps: Prepared[], retries?: number) => ctx.api.call<{ results: BatchResult[] }>('POST', '/api/agent/assets/batch', { items: ps.map(item) }, { retries })
   try {

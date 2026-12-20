@@ -1,8 +1,8 @@
 ---
 import { env } from 'cloudflare:workers'
 import { displayLabelNames } from '../../lib/label-names'
-import { createFormat, getT, intlTag } from '@cf-dam/i18n'
-import { ARCHIVE_CLASSES, assetJson, earlierCopies, facesInstalled, facetsAvailable, folderOf, photoFaces, getAiSettings, getAsset, getConnection, getLabelNames, getLocations, getTags, IPTC_FIELDS, listPresets, meaningAvailable } from '@cf-dam/api'
+import { createFormat, getT, intlTag, type MessageKey } from '@cf-dam/i18n'
+import { ARCHIVE_CLASSES, assetJson, earlierCopies, facesInstalled, fieldHistory, facetsAvailable, folderOf, photoFaces, getAiSettings, getAsset, getConnection, getLabelNames, getLocations, getTags, IPTC_FIELDS, listPresets, meaningAvailable } from '@cf-dam/api'
 import AppLayout from '../../layouts/AppLayout.astro'
 import AssetEditor from '../../components/AssetEditor.svelte'
 import ImageTools from '../../components/ImageTools.svelte'
@@ -19,12 +19,13 @@ const id = Astro.params.id!
 const row = await getAsset(env.DB, id)
 if (!row) return new Response('Not found', { status: 404 })
 
-const [locations, tags, renditionRows, aiSettings, earlier] = await Promise.all([
+const [locations, tags, renditionRows, aiSettings, earlier, history] = await Promise.all([
   getLocations(env.DB, id),
   getTags(env.DB, id),
   env.DB.prepare('SELECT name FROM renditions WHERE asset_id = ?').bind(id).all<{ name: string }>(),
   getAiSettings(env.DB),
   earlierCopies(env.DB, id),
+  fieldHistory(env.DB, id, 20),
 ])
 const [labelNames, presets, inAlbums] = await Promise.all([
   getLabelNames(env.DB),
@@ -80,6 +81,17 @@ const videoFacts = asset.video
 const moreLike = await meaningAvailable(env)
 const playable = asset.video && location && !location.nasPath && !location.archived && ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'].includes(asset.mimeType)
 const t = getT(Astro.locals.lang)
+// Earlier values (catalog/lightroom.ts): each field by the name its editor gives it.
+const FIELD_NAMES: Record<string, MessageKey> = { title: 'editor.title', caption: 'editor.caption', rating: 'common.rating', label: 'editor.colourLabel', keywords: 'editor.tags' }
+const fieldName = (field: string) => t(FIELD_NAMES[field] ?? (IPTC_FIELDS.some((f) => f.key === field) ? (`iptc.field.${field}` as MessageKey) : 'photo.metadata'))
+const WHY: Record<string, MessageKey> = {
+  'replaced:cf-dam': 'photo.historyWhy.replacedHere',
+  'replaced:lightroom': 'photo.historyWhy.replacedLightroom',
+  not_taken: 'photo.historyWhy.notTaken',
+  removed: 'photo.historyWhy.removed',
+  not_removed: 'photo.historyWhy.notRemoved',
+}
+const displayPath = (path: string) => path.split('|').join(' › ')
 const facts: [string, string][] = [
   [t('photo.file'), asset.filename],
   [t('common.size'), `${fmtSize(asset.size)}${asset.width ? ` · ${asset.width} × ${asset.height}` : ''}`],
@@ -167,6 +179,20 @@ const facts: [string, string][] = [
           <dt>{t('photo.metadata')}</dt><dd><a href={`/api/assets/${id}/xmp`} download title={t('photo.xmpTitle')}>{t('photo.xmpDownload')}</a></dd>
         </dl>
       </section>
+      {history.length > 0 && (
+        <section class="card">
+          <h2>{t('photo.history')}</h2>
+          <p class="muted small">{t('photo.historyLead')}</p>
+          <ul class="history">
+            {history.map((h) => (
+              <li>
+                <strong>{fieldName(h.field)}</strong>: “{h.field === 'keywords' ? displayPath(h.value ?? '') : h.value}”{' '}
+                <span class="muted">{t(WHY[`${h.reason}:${h.source}`] ?? WHY[h.reason]!)} · {createFormat(Astro.locals.lang).date(h.recordedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section class="card">
         <h2>{t('photo.original')}</h2>
         <StoragePanel client:visible assetId={id} location={location} canManage={principal.permissions.has('lifecycle:manage')} />
@@ -176,6 +202,13 @@ const facts: [string, string][] = [
 </AppLayout>
 
 <style>
+  .history {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 360px;

@@ -17,6 +17,8 @@ import { nowIso } from '../lib/time'
 import { deriveKey, open, seal, storageSecret } from '../storage/secret-box'
 import { normalizeAgentMetadata } from './metadata'
 import { finishAssets, metadataLookups, metadataStatements } from './process'
+import { applySidecars, sidecarFrom } from './lightroom'
+import { getLabelNames } from './library'
 import { archiveConfig, toArchiveAgain } from './archive'
 import { askAgent } from './previews'
 import { mimeTypeFor, safeFilename } from './uploads'
@@ -511,6 +513,8 @@ interface IngestItem {
   previousKey: string | null
   mimeType: string | undefined
   metadata: unknown
+  /** What the photo's XMP sidecar says on its own, with its date (catalog/lightroom.ts); absent without one. */
+  sidecar: unknown
 }
 
 const HEX64 = /^[0-9a-f]{64}$/
@@ -570,6 +574,7 @@ function parseIngestItem(roots: Map<string, RootRow>, item: Record<string, unkno
     previousKey,
     mimeType: typeof item.mimeType === 'string' ? item.mimeType : undefined,
     metadata: item.metadata,
+    sidecar: item.sidecar,
   }
 }
 
@@ -704,6 +709,21 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
   }
   for (const m of metas) statements.push(...metadataStatements(db, m.assetId, m.meta, lookups, { fileChanged: m.fileChanged }))
   if (statements.length > 0) await db.batch(statements)
+
+  // Then what each sidecar says on its own, against cf-dam's edits (catalog/lightroom.ts): after the photo's own
+  // metadata, so a new photo's first read is what later sidecars are compared with.
+  const withSidecar = parsed.flatMap((p, i) => {
+    const r = results[i]!
+    return 'quickHash' in p && p.sidecar && r.assetId && r.result !== 'rejected' ? [{ assetId: r.assetId, raw: p.sidecar, meta: normalizeAgentMetadata(p.sidecar) }] : []
+  })
+  const labels = withSidecar.some((s) => s.meta?.label) ? (lookups.labels ?? (await getLabelNames(db))) : null
+  await applySidecars(
+    db,
+    withSidecar.flatMap((s) => {
+      const sidecar = sidecarFrom(s.raw, s.meta, labels)
+      return sidecar ? [{ assetId: s.assetId, sidecar }] : []
+    }),
+  )
   return results
 }
 
