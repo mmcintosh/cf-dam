@@ -3,7 +3,7 @@
  * folder, stop halfway and resume without duplicates, recognise a rename, report a deletion.
  */
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -193,6 +193,36 @@ describe('the agent, end to end', () => {
     expect(withSidecar).toMatchObject({ caption: 'Fishing boats at dawn', rating: 5 })
     expect(withSidecar.tags.map((t) => t.path).sort()).toEqual(['Boats', 'Places › Norway › Ålesund'])
     expect(withSidecar.iptc).toMatchObject({ city: 'Ålesund', creator: 'Mark Photographer' })
+  }, 120_000)
+
+  it('picks up a sidecar saved again in Lightroom, without reading the photo again', async () => {
+    mkdirSync(join(photos, '2023'))
+    copyFileSync(new URL('../../api/test/fixtures/iptc.jpg', import.meta.url).pathname, join(photos, '2023', 'boats.jpg'))
+    const xmp = join(photos, '2023', 'boats.jpg.xmp')
+    const original = readFileSync(new URL('./fixtures/lightroom.xmp', import.meta.url), 'utf8')
+    writeFileSync(xmp, original)
+    utimesSync(xmp, new Date(Date.now() - 3_600_000), new Date(Date.now() - 3_600_000))
+    const agent = newAgent()
+    await pairAndAddRoot(agent)
+    await agent.scanAll()
+    const boats = (await list()).assets.find((a) => a.filename === 'boats.jpg')!
+    const detail = async () => (await (await h.fetch(`/api/assets/${boats.id}`, { cookie: admin })).json()) as { caption: string; rating: number; tags: { path: string }[] }
+
+    // Saved again in Lightroom: a new caption and rating, Boats taken off and Harbour added.
+    writeFileSync(xmp, original.replace('Fishing boats at dawn', 'Boats leaving Ålesund').replace('xmp:Rating="5"', 'xmp:Rating="4"').replace('<rdf:li>Boats</rdf:li>', '<rdf:li>Harbour</rdf:li>'))
+    calls.length = 0
+    await agent.scanAll()
+    expect(await detail()).toMatchObject({ caption: 'Boats leaving Ålesund', rating: 4 })
+    expect((await detail()).tags.map((t) => t.path).sort()).toEqual(['Harbour', 'Places › Norway › Ålesund'])
+    // Its metadata only: no previews made or sent again.
+    expect(calls.filter((c) => c.startsWith('PUT'))).toEqual([])
+    const history = (await (await h.fetch(`/api/assets/${boats.id}/history`, { cookie: admin })).json()) as { history: { field: string; value: string }[] }
+    expect(history.history).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'caption', value: 'Fishing boats at dawn' }), expect.objectContaining({ field: 'keywords', value: 'Boats' })]))
+
+    // Nothing saved since: nothing sent.
+    calls.length = 0
+    await agent.scanAll()
+    expect(calls.filter((c) => c.includes('/assets/'))).toEqual([])
   }, 120_000)
 
   it('indexes a folder in place, resumes after being stopped, and recognises renames and deletions', async () => {

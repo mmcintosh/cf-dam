@@ -1,8 +1,8 @@
-import { chmodSync, mkdirSync, mkdtempSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { globToRegExp, matcher, plan, quickHash, walk } from '../src/scan.ts'
+import { globToRegExp, matcher, plan, quickHash, walk, type Found } from '../src/scan.ts'
 import type { FileRow } from '../src/state.ts'
 
 describe('globs', () => {
@@ -110,5 +110,30 @@ describe('walking and planning', () => {
     writeFileSync(join(dir, 'edited.nef'), big)
     expect(await quickHash(join(dir, 'edited.nef'), big.length)).not.toBe(before)
     expect(before).toMatch(/^[0-9a-f]{64}$/)
+  })
+})
+
+describe('sidecars saved again', () => {
+  it('plans a photo whose sidecar alone was saved again as metadata only, and not one whose sidecar went', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'scan-'))
+    writeFileSync(join(root, 'IMG_1.CR3'), 'raw')
+    writeFileSync(join(root, 'IMG_1.xmp'), '<x/>')
+    writeFileSync(join(root, 'IMG_2.CR3'), 'raw2')
+    const { found } = await walk(root, [])
+    const one = found.get('IMG_1.CR3')!
+    expect(one.sidecarMtimeMs).toBeGreaterThan(0)
+    const row = (f: Found, sidecar: number | null): FileRow => ({
+      root_id: 'r', path: f.path, size: f.size, mtime_ms: f.mtimeMs, quick_hash: 'q', asset_id: 'x', status: 'done', error: null, attempts: 0, preview_later: 0, sidecar_mtime_ms: sidecar,
+    })
+    const known = (sidecar: number | null) => new Map([['IMG_1.CR3', row(one, sidecar)], ['IMG_2.CR3', row(found.get('IMG_2.CR3')!, null)]])
+    expect(plan(found, known(one.sidecarMtimeMs!)).work).toEqual([])
+    // Saved again (or never sent with a date): metadata only.
+    expect(plan(found, known(one.sidecarMtimeMs! - 1000)).work).toEqual([{ file: one, known: expect.objectContaining({ path: 'IMG_1.CR3' }), sidecarOnly: true }])
+    expect(plan(found, known(null)).work.map((w) => [w.file.path, w.sidecarOnly])).toEqual([['IMG_1.CR3', true]])
+    // A sidecar removed is no edit.
+    rmSync(join(root, 'IMG_1.xmp'))
+    const { found: without } = await walk(root, [])
+    expect(plan(without, known(one.sidecarMtimeMs!)).work).toEqual([])
+    rmSync(root, { recursive: true, force: true })
   })
 })

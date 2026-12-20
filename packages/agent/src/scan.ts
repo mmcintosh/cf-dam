@@ -69,6 +69,8 @@ export interface Found {
   mtimeMs: number
   /** Its XMP sidecar (relative, like path), if it has one. */
   sidecar?: string
+  /** The sidecar's date: a newer one means it was saved again (in Lightroom, say), though the photo wasn't. */
+  sidecarMtimeMs?: number
 }
 
 export interface Walked {
@@ -118,7 +120,10 @@ export async function walk(root: string, exclude: string[], include: string[] = 
     // Once the folder is listed: a sidecar can come before or after its photo.
     for (const photo of photos) {
       const side = sidecarOf(basename(photo.path), xmps)
-      if (side) photo.sidecar = relDir ? `${relDir}/${side}` : side
+      if (!side) continue
+      photo.sidecar = relDir ? `${relDir}/${side}` : side
+      const s = await stat(join(dir, side)).catch(() => null)
+      if (s) photo.sidecarMtimeMs = Math.floor(s.mtimeMs)
     }
   }
   await visit(root)
@@ -126,8 +131,11 @@ export async function walk(root: string, exclude: string[], include: string[] = 
 }
 
 export interface Plan {
-  /** New or changed files, each with where it used to be if it looks like a move. */
-  work: { file: Found; known: FileRow | undefined }[]
+  /**
+   * New or changed files, each with where it used to be if it looks like a move. `sidecarOnly`: the photo is as it was
+   * sent, but its sidecar was saved again since: only its metadata is read again.
+   */
+  work: { file: Found; known: FileRow | undefined; sidecarOnly?: true }[]
   /** Files known before and not found now (and not under a folder that couldn't be read). */
   gone: FileRow[]
 }
@@ -141,6 +149,12 @@ export function plan(found: Map<string, Found>, known: Map<string, FileRow>, unr
   for (const file of found.values()) {
     const row = known.get(file.path)
     const same = row && row.size === file.size && row.mtime_ms === file.mtimeMs
+    // A sidecar gone is no edit: what it said stays in cf-dam.
+    const sidecarSaved = file.sidecarMtimeMs !== undefined && file.sidecarMtimeMs !== row?.sidecar_mtime_ms
+    if (same && row.status === 'done' && sidecarSaved && row.quick_hash) {
+      work.push({ file, known: row, sidecarOnly: true })
+      continue
+    }
     if (same && row.status === 'done') continue
     if (same && row.status === 'error' && row.attempts >= MAX_SCAN_ATTEMPTS) continue
     work.push({ file, known: row })

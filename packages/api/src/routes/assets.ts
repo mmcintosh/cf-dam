@@ -5,6 +5,7 @@ import { assetJson, getAsset, isLabel, LABELS, type Label, getLocations, getTags
 import { parseIptcPatch, type IptcValues } from '../catalog/iptc'
 import { exportKeywords } from '../catalog/keywords'
 import { applyBulk, BULK_PERMISSION, facets, getLabelNames, geoPoints, MAX_BULK, sidecarName, timeline, xmpSidecar, type BulkAction } from '../catalog/library'
+import { fieldHistory } from '../catalog/lightroom'
 import { acceptSuggestions, aiOff, aiAvailable, analyzeAsset, claimForAi, removeAiTag, type AcceptField } from '../catalog/ai'
 import { PEOPLE_CHOICES, type PeopleChoice } from '../catalog/jev-facets'
 import { resolveNear } from '../catalog/meaning'
@@ -246,6 +247,13 @@ assetRoutes.delete('/:id', requirePermission('assets:delete'), async (c) => {
 })
 
 /** An XMP sidecar named to pair with the original, so Lightroom and friends pick up the metadata. */
+/** Values that lost to a newer edit (Lightroom's or cf-dam's), newest first: catalog/lightroom.ts. */
+assetRoutes.get('/:id/history', requirePermission('assets:read'), async (c) => {
+  const id = c.req.param('id')
+  if (!(await getAsset(c.env.DB, id))) return c.json({ error: 'not_found' }, 404)
+  return c.json({ history: await fieldHistory(c.env.DB, id) })
+})
+
 assetRoutes.get('/:id/xmp', requirePermission('assets:read'), async (c) => {
   const id = c.req.param('id')
   const row = await getAsset(c.env.DB, id)

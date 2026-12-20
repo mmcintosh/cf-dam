@@ -67,6 +67,10 @@ Each copy is rotated and cropped as shown. Tick **With the watermark** to add yo
 
 **Metadata only (XMP)** in the download menu, or **Download XMP sidecar** under **Details**, gives you a small `.xmp` file with the photo's title, caption, alt text, keywords, rating, colour label and credits. Put it in the same folder as the original, with the same name, and Lightroom, Capture One or Bridge pick up everything you wrote in cf-dam. How keywords are written follows your choices on [Keywords](/help/keywords).
 
+## Earlier values
+
+When a [helper](/help/computers-and-nas) finds a photo's Lightroom sidecar saved again, and a field such as the caption was changed both in Lightroom and here, the newer edit wins. The value that lost is listed under **Earlier values**, with where it came from and when, so you can copy it back if you need it. The card only appears on photos that have one.
+
 ## The original
 
 The **Original** card says where the original file is and what state it's in:

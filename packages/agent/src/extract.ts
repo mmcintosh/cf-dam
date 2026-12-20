@@ -245,6 +245,8 @@ const EMBEDDED = ['JpgFromRaw', 'PreviewImage', 'OtherImage', 'ThumbnailImage']
 
 export interface Extracted {
   meta: AgentMetadata
+  /** What the XMP sidecar says on its own (cf-dam weighs it against its own edits); absent without one, or unreadable. */
+  sidecar?: AgentMetadata
   /**
    * The image to render previews from: the file's own path (sharp reads it as it goes, so a 45 MP
    * TIFF isn't held in memory twice), or encoded bytes (a RAW's preview, a video frame); null if none.
@@ -269,11 +271,23 @@ export class Extractor {
     this.exiftool = new ExifTool({ maxProcs: processes, taskTimeoutMillis: 60_000 })
   }
 
+  /** The metadata only: the file's with its sidecar's on top, and the sidecar's on its own. No previews are made. */
+  async metadata(path: string, sidecar?: string): Promise<{ tags: Tags & T; meta: AgentMetadata; sidecar?: AgentMetadata }> {
+    const tags = (await this.exiftool.read(path)) as Tags & T
+    if (isVideo(path)) return { tags, meta: mapVideo(tags) }
+    const side = sidecar ? await this.sidecar(sidecar) : null
+    return side ? { tags, meta: withSidecar(mapTags(tags), side), sidecar: side } : { tags, meta: mapTags(tags) }
+  }
+
   /** `sidecar`: the photo's XMP sidecar, whose metadata goes on top of the file's (withSidecar). */
   async extract(path: string, sidecar?: string): Promise<Extracted> {
-    const tags = (await this.exiftool.read(path)) as Tags & T
-    if (isVideo(path)) return this.video(path, tags)
-    const meta = sidecar ? withSidecar(mapTags(tags), await this.sidecar(sidecar)) : mapTags(tags)
+    if (isVideo(path)) return this.video(path, (await this.exiftool.read(path)) as Tags & T)
+    const { tags, meta, sidecar: side } = await this.metadata(path, sidecar)
+    const x = await this.previewSource(path, tags, meta)
+    return side ? { ...x, sidecar: side } : x
+  }
+
+  private async previewSource(path: string, tags: Tags & T, meta: AgentMetadata): Promise<Extracted> {
     const ext = extname(path).toLowerCase()
     if (DIRECT.has(ext) || (HEIC.has(ext) && SHARP_READS_HEIC)) return { meta, source: path, orientation: meta.orientation }
     if (HEIC.has(ext)) {
@@ -299,9 +313,9 @@ export class Extractor {
   }
 
   /** A sidecar that can't be read (half-written by Lightroom, say) adds nothing: the photo is still read. */
-  private async sidecar(path: string): Promise<AgentMetadata> {
+  private async sidecar(path: string): Promise<AgentMetadata | null> {
     const tags = await this.exiftool.read(path).catch(() => null)
-    return mapTags((tags ?? {}) as T)
+    return tags ? mapTags(tags as T) : null
   }
 
   /**
