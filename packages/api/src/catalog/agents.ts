@@ -8,14 +8,16 @@
  *
  * Recognising the same file: by path first; after a rename or move, by the agent's quick fingerprint
  * (SHA-256 of size + first and last MiB), either because the agent says where the file was
- * (`previousPath`) or because a file with that fingerprint went missing from the same agent.
+ * (`previousPath`) or because a file with that fingerprint went missing from the same agent. A changed
+ * file at a known path is the same photo re-saved, unless it is plainly another photo (anotherPhoto).
  */
 import { API_KEY_PREFIX } from '../auth/api-keys'
 import type { DamBindings } from '../env'
 import { randomBase62, randomId, sha256Hex } from '../lib/crypto'
 import { nowIso } from '../lib/time'
 import { deriveKey, open, seal, storageSecret } from '../storage/secret-box'
-import { normalizeAgentMetadata } from './metadata'
+import { hamming, isPlain } from './dhash'
+import { normalizeAgentMetadata, type NormalizedMetadata } from './metadata'
 import { finishAssets, metadataLookups, metadataStatements } from './process'
 import { applySidecars, sidecarFrom } from './lightroom'
 import { getLabelNames } from './library'
@@ -502,6 +504,11 @@ interface LocationMatch {
   /** The asset's status, and which previews it has: for telling the agent what it still needs. */
   status: string
   have: string | null
+  /** What the photo there is: for telling a re-saved file from another photo saved under its name. */
+  phash: string | null
+  captured_at: string | null
+  camera_make: string | null
+  camera_model: string | null
 }
 
 interface IngestItem {
@@ -513,6 +520,8 @@ interface IngestItem {
   previousKey: string | null
   mimeType: string | undefined
   metadata: unknown
+  /** The file's look-alike hash (catalog/dhash.ts), when the agent made its previews before sending. */
+  phash: string | null
   /** What the photo's XMP sidecar says on its own, with its date (catalog/lightroom.ts); absent without one. */
   sidecar: unknown
 }
@@ -574,8 +583,28 @@ function parseIngestItem(roots: Map<string, RootRow>, item: Record<string, unkno
     previousKey,
     mimeType: typeof item.mimeType === 'string' ? item.mimeType : undefined,
     metadata: item.metadata,
+    phash: typeof item.phash === 'string' && HEX16.test(item.phash) ? item.phash : null,
     sidecar: item.sidecar,
   }
+}
+
+/**
+ * Pictures further apart than this many of the hash's 64 bits are different pictures. Look-alikes are within
+ * MAX_DISTANCE (5); a re-saved, retouched or lightly cropped photo stays well inside this.
+ */
+export const ANOTHER_PHOTO_DISTANCE = 16
+
+/**
+ * A changed file at a known path: another photo saved under the same name (a camera's numbers starting again, a
+ * re-import over old files), not the same photo re-saved? Only when the file plainly says so, as the photo there
+ * was recorded: another camera, or another picture taken at another time. A retouch, a crop or a corrected date
+ * alone is the same photo. Anything not known (no hash, no date, no camera) counts as the same photo.
+ */
+export function anotherPhoto(was: Pick<LocationMatch, 'phash' | 'captured_at' | 'camera_make' | 'camera_model'>, phash: string | null, meta: NormalizedMetadata | null): boolean {
+  const differ = (a: string | null | undefined, b: string | null | undefined) => Boolean(a && b && a.trim().toLowerCase() !== b.trim().toLowerCase())
+  if (differ(was.camera_make, meta?.cameraMake) || differ(was.camera_model, meta?.cameraModel)) return true
+  if (!was.phash || !phash || isPlain(was.phash) || isPlain(phash) || hamming(was.phash, phash) <= ANOTHER_PHOTO_DISTANCE) return false
+  return differ(was.captured_at?.slice(0, 19), meta?.capturedAt?.slice(0, 19))
 }
 
 async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (IngestItem | IngestResult)[]): Promise<IngestResult[]> {
@@ -589,7 +618,7 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
   const { results: rows } = items.length
     ? await db
         .prepare(
-          `SELECT l.asset_id, l.key, l.size, l.quick_hash, l.state, l.updated_at, a.status,
+          `SELECT l.asset_id, l.key, l.size, l.quick_hash, l.state, l.updated_at, a.status, a.phash, a.captured_at, a.camera_make, a.camera_model,
                   (SELECT GROUP_CONCAT(name) FROM renditions WHERE asset_id = l.asset_id AND name IN ('thumb', 'preview')) AS have
            FROM asset_locations l JOIN assets a ON a.id = l.asset_id
            WHERE l.rowid IN (
@@ -617,6 +646,7 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
   const created: { assetId: string; item: IngestItem; filename: string }[] = []
   const changed: { assetId: string; item: IngestItem }[] = []
   const renamed: { assetId: string; filename: string }[] = []
+  const replaced: string[] = []
 
   const decide = (item: IngestItem): IngestResult => {
     const same = (l: LocationMatch) => l.quick_hash === item.quickHash && l.size === item.size
@@ -624,11 +654,18 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
     if (here) {
       // 1. Known path, same file.
       if (same(here)) return { path: item.rel, assetId: take(here, item).asset_id, result: 'unchanged', ...standing(here) }
-      // The file changed (re-saved, re-exported): new size and fingerprint, what the file says about
-      // itself (size, date, camera) replaced, fresh renditions.
-      take(here, item).status = 'processing'
-      changed.push({ assetId: here.asset_id, item })
-      return { path: item.rel, assetId: here.asset_id, result: 'updated', needs: ['thumb', 'preview'], ready: false }
+      if (anotherPhoto(here, item.phash, normalizeAgentMetadata(item.metadata))) {
+        // Another photo under this one's name: that photo's file is gone from here, so it is missing, keeping
+        // everything people gave it (and any archived copy); this one is new, below.
+        Object.assign(here, { state: 'missing', updated_at: now })
+        replaced.push(here.asset_id)
+      } else {
+        // The file changed (re-saved, re-exported): new size and fingerprint, what the file says about
+        // itself (size, date, camera) replaced, fresh renditions.
+        take(here, item).status = 'processing'
+        changed.push({ assetId: here.asset_id, item })
+        return { path: item.rel, assetId: here.asset_id, result: 'updated', needs: ['thumb', 'preview'], ready: false }
+      }
     }
     // 2. A file that was missing is back where it was (a share that dropped, a folder restored).
     // A different file now saved under a missing photo's name is a new photo; the old one stays missing.
@@ -647,7 +684,7 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
     // 4. New to the catalogue.
     const assetId = randomId()
     created.push({ assetId, item, filename: safeFilename(item.rel) })
-    rows.push({ asset_id: assetId, key: item.key, size: item.size, quick_hash: item.quickHash, state: 'present', updated_at: now, status: 'processing', have: null })
+    rows.push({ asset_id: assetId, key: item.key, size: item.size, quick_hash: item.quickHash, state: 'present', updated_at: now, status: 'processing', have: null, phash: null, captured_at: null, camera_make: null, camera_model: null })
     return { path: item.rel, assetId, result: 'created', needs: ['thumb', 'preview'], ready: false }
   }
   const results = parsed.map((p) => ('quickHash' in p ? decide(p) : p))
@@ -660,6 +697,14 @@ async function ingestParsed(env: DamBindings, source: SourceRow, parsed: (Ingest
 
   const field = (name: string) => `json_extract(j.value, '$.${name}')`
   const statements: D1PreparedStatement[] = []
+  // First, so the new photo can take the path (one present photo per NAS path).
+  if (replaced.length > 0) {
+    statements.push(
+      db
+        .prepare(`UPDATE asset_locations SET state = 'missing', updated_at = ? WHERE connection_id = ? AND state = 'present' AND asset_id IN (SELECT value FROM json_each(?))`)
+        .bind(now, conn, JSON.stringify(replaced)),
+    )
+  }
   if (created.length > 0) {
     const list = JSON.stringify(
       created.map((c) => ({ id: c.assetId, filename: c.filename, mime: mimeTypeFor(c.filename, c.item.mimeType), key: c.item.key, size: c.item.size, mtime: c.item.mtime, hash: c.item.quickHash })),

@@ -261,6 +261,52 @@ describe('folders and files', () => {
     expect((await asset(old)).locations[0]!.state).toBe('present')
   })
 
+  it('makes another photo saved under a known name a new photo, and keeps a re-saved one as itself', async () => {
+    const { key, sourceId } = await pair()
+    const root = await addRoot(sourceId)
+    const shot = { cameraMake: 'NIKON CORPORATION', cameraModel: 'NIKON Z 9', capturedAt: '2023-05-01T12:00:00' }
+    // A picture's hash (32 of 64 bits set), and the same picture after a retouch (2 bits apart) or another (64 apart).
+    const [picture, retouched, other] = ['0f0f0f0f0f0f0f0f', '0f0f0f0f0f0f0f0c', 'f0f0f0f0f0f0f0f0']
+    let n = 0
+    const file = (path: string, metadata: Record<string, unknown>, phash: string) => ({ root, path, size: 100 + ++n, quickHash: hex(`${path}${n}`), metadata, phash })
+    const start = async (path: string) => {
+      const id = (await send(key, [file(path, { ...shot, title: `Mine: ${path}` }, picture)])).body.results[0]!.assetId
+      await upload(key, id)
+      await agentFetch(key, '/api/agent/assets/complete', json({ items: [{ id, phash: picture }] }))
+      return id
+    }
+    const again = async (path: string, metadata: Record<string, unknown>, phash: string) => (await send(key, [file(path, metadata, phash)])).body.results[0]!
+    const a = await start('a.jpg')
+    const b = await start('b.jpg')
+    const c = await start('c.jpg')
+    const d = await start('d.jpg')
+
+    // Retouched; cropped hard with the same date; the date corrected: the same photo each time.
+    expect(await again('a.jpg', shot, retouched)).toMatchObject({ result: 'updated', assetId: a })
+    expect(await again('b.jpg', shot, other)).toMatchObject({ result: 'updated', assetId: b })
+    expect(await again('c.jpg', { ...shot, capturedAt: '2023-05-02T12:00:00' }, retouched)).toMatchObject({ result: 'updated', assetId: c })
+
+    // Another camera, or another picture from another time: a new photo. The old one is missing, still itself.
+    const byCamera = await again('d.jpg', { ...shot, cameraModel: 'NIKON D500' }, picture)
+    expect(byCamera).toMatchObject({ result: 'created', needs: ['thumb', 'preview'] })
+    expect(byCamera.assetId).not.toBe(d)
+    const was = (await (await h.fetch(`/api/assets/${d}`, { cookie: admin })).json()) as { title: string; locations: { state: string }[] }
+    expect(was).toMatchObject({ title: 'Mine: d.jpg', locations: [expect.objectContaining({ state: 'missing' })] })
+    expect((await asset(byCamera.assetId)).locations[0]!.state).toBe('present')
+
+    const e = await start('e.jpg')
+    const later = await again('e.jpg', { ...shot, capturedAt: '2024-08-09T10:00:00' }, other)
+    expect(later.result).toBe('created')
+    expect((await asset(e)).locations[0]!.state).toBe('missing')
+    const fresh = (await (await h.fetch(`/api/assets/${later.assetId}`, { cookie: admin })).json()) as { title: string | null }
+    expect(fresh.title).toBeNull()
+
+    // Without a hash or a date to go by, a changed file is the same photo, as before.
+    const f = await start('f.jpg')
+    expect(await again('f.jpg', { cameraMake: 'NIKON CORPORATION' }, other)).toMatchObject({ result: 'updated', assetId: f })
+    expect(await again('f.jpg', shot, '0000000000000003')).toMatchObject({ result: 'updated', assetId: f })
+  })
+
   it('replaces what a re-saved file says about itself, and keeps what people wrote', async () => {
     const { key, sourceId } = await pair()
     const root = await addRoot(sourceId)

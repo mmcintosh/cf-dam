@@ -498,6 +498,8 @@ async function ingest(ctx: Ctx, root: Root, toSend: Prepared[]): Promise<{ r: Ba
     previousPath: p.item.previous?.path,
     previousRoot: p.item.previous?.rootId,
     metadata: p.meta,
+    // The picture's look-alike hash: cf-dam tells another photo saved under a known name from the same one re-saved.
+    phash: p.rendered?.phash,
     // What the sidecar says on its own, dated: cf-dam weighs it field by field against its own edits.
     ...(p.sidecar && p.item.file.sidecarMtimeMs !== undefined ? { sidecar: { ...p.sidecar, modifiedAt: new Date(p.item.file.sidecarMtimeMs).toISOString() } } : {}),
   })
