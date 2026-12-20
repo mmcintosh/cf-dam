@@ -70,6 +70,16 @@ function stripQuotes(etag: string | null): string {
 }
 
 /**
+ * A URL with its query encoded as S3 signs it (a space is %20). URLSearchParams writes a space as `+`, which AWS takes
+ * for one but stricter servers (RustFS 1.1) don't: they answer SignatureDoesNotMatch.
+ */
+export function signedForm(url: URL): string {
+  const encode = (v: string) => encodeURIComponent(v).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+  const query = [...url.searchParams].map(([name, value]) => `${encode(name)}=${encode(value)}`).join('&')
+  return `${url.origin}${url.pathname}${query ? `?${query}` : ''}`
+}
+
+/**
  * The origin a bucket's URLs have: the endpoint's for path-style, `bucket.` in front of its host for
  * virtual-hosted. Browsers PUT and GET presigned URLs there, so the page's CSP names it.
  */
@@ -116,7 +126,7 @@ export class S3Provider implements StorageProvider {
 
   private async send(method: string, url: URL, init: { headers?: Record<string, string>; body?: BodyInit | null } = {}): Promise<Response> {
     const client = await this.client()
-    const signed = await client.sign(url.toString(), { method, headers: init.headers, body: init.body ?? null })
+    const signed = await client.sign(signedForm(url), { method, headers: init.headers, body: init.body ?? null })
     try {
       return await this.fetchImpl(signed)
     } catch (error) {
@@ -292,7 +302,7 @@ export class S3Provider implements StorageProvider {
     url.searchParams.set('X-Amz-Expires', String(expiresSeconds))
     const client = await this.client()
     const signed = await client.sign(url.toString(), { method, headers, aws: { signQuery: true } })
-    return { method, url: signed.url, headers, expiresAt: new Date(Date.now() + expiresSeconds * 1000).toISOString() }
+    return { method, url: signedForm(new URL(signed.url)), headers, expiresAt: new Date(Date.now() + expiresSeconds * 1000).toISOString() }
   }
 
   presignPart(key: string, uploadId: string, partNumber: number, expiresSeconds: number, options?: { checksumSha256?: string }) {

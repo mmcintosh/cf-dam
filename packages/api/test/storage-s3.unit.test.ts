@@ -46,6 +46,18 @@ describe('addressing', () => {
   })
 })
 
+describe('query encoding', () => {
+  it('writes spaces as %20, never +, in signed links and in requests', async () => {
+    const { provider, calls } = recordingProvider(() => new Response('<ListBucketResult></ListBucketResult>', { status: 200 }))
+    const link = await provider.presignGet('a b/x.jpg', { expiresSeconds: 60, downloadName: 'Wedding + final (1).jpg' })
+    expect(link.url).not.toContain('+')
+    expect(link.url.slice(link.url.indexOf('?'))).not.toMatch(/[!'()*]/)
+    expect(new URL(link.url).searchParams.get('response-content-disposition')).toBe(attachmentDisposition('Wedding + final (1).jpg'))
+    await provider.list('Summer trip/')
+    expect(calls[0]!.url.search).toContain('prefix=Summer%20trip%2F')
+  })
+})
+
 describe('storage classes', () => {
   it('sends x-amz-storage-class for non-STANDARD classes and omits it for STANDARD', async () => {
     const { provider, calls } = recordingProvider(ok)

@@ -81,6 +81,11 @@ describe.skipIf(!endpoint)('S3 provider against a real server', () => {
     expect(response.headers.get('content-disposition')).toContain('Wedding final.txt')
   })
 
+  it('lists a folder with a space in its name', async () => {
+    await provider.put('Summer trip (1)/a b.txt', 'x')
+    expect((await provider.list('Summer trip (1)/')).objects.map((x) => x.key)).toEqual(['Summer trip (1)/a b.txt'])
+  })
+
   it('aborts an upload', async () => {
     const uploadId = await provider.createMultipart('big/aborted.bin')
     await provider.abortMultipart('big/aborted.bin', uploadId)
