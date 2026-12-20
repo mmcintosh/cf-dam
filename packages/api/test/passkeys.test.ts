@@ -56,8 +56,9 @@ describe('passkeys', () => {
     const device = new SoftPasskey()
     await addPasskey(device)
     const { response, cookie } = await signInWith(device, false)
-    expect(response.status).toBe(401)
-    expect(((await response.json()) as { message: string }).message).toContain('confirm it is you')
+    expect(response.status).toBe(400)
+    expect(((await response.json()) as { code: string }).code).toBe('AUTHENTICATION_FAILED')
+    expect(await h.env.DB.prepare("SELECT COUNT(*) AS n FROM session WHERE user_id = (SELECT user_id FROM passkey)").first('n')).toBe(1) // the admin's own
     expect((await h.fetch('/api/me', { cookie })).status).toBe(401)
   })
 

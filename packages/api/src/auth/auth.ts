@@ -135,7 +135,7 @@ export function createAuth(env: DamBindings, request: Request, options: CreateAu
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 12,
-      // "Forgot your password?" (plans/PLAN-E-v2.md §4): the link is queued as an email, never sent inline, so the
+      // "Forgot your password?" (plans/PLAN-E-v2.md section 4): the link is queued as an email, never sent inline, so the
       // answer takes as long whether or not the address has an account. With email off nothing is queued, and the
       // sign-in page doesn't offer it.
       resetPasswordTokenExpiresIn: RESET_TTL_SECONDS,
@@ -185,8 +185,8 @@ export function createAuth(env: DamBindings, request: Request, options: CreateAu
           },
         },
         authentication: {
-          // The plugin accepts a passkey use without user verification; a sign-in that replaces the
-          // password and the second factor must not.
+          // A sign-in that replaces the password and the second factor must prove the person is there. The plugin
+          // refuses one that doesn't (since 1.7.16, from userVerification above); this makes sure of it.
           afterVerification: ({ verification }) => {
             if (!verification.authenticationInfo.userVerified) {
               throw new APIError('UNAUTHORIZED', { message: 'Your passkey must confirm it is you (fingerprint, face or unlock).' })

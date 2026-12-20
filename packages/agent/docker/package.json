@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "exiftool-vendored": "39.0.1",
-    "sharp": "0.35.5"
+    "exiftool-vendored": "39.6.0",
+    "sharp": "0.35.6"
   }
 }
