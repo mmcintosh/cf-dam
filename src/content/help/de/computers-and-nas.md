@@ -4,7 +4,7 @@ summary: "Der kleine Helfer, der Fotos auf deinem NAS oder Computer katalogisier
 section: Computers and NAS
 order: 1
 review: machine
-source: 2bbdf56551b0
+source: 0e388b9de416
 ---
 
 Viele Fotografen bewahren ihre Fotos auf einem **NAS** auf (einem Netzwerklaufwerk im Studio oder zu Hause) oder auf den Laufwerken eines Computers. cf-dam kann sie **dort katalogisieren, wo sie sind**: Ein kleines Hilfsprogramm läuft neben den Fotos, liest jedes einzelne und schickt cf-dam seine Details, ein Vorschaubild und eine Vorschau. Die Originale werden nie verschoben und nie verändert.
@@ -14,8 +14,9 @@ Du kannst mehrere Helfer haben, zum Beispiel einen auf dem NAS und einen auf ein
 ## Was der Helfer macht
 
 - Er liest die Details jedes Fotos (Kamera, Datum, Ort, Stichwörter, Bildunterschriften) und erstellt ein Vorschaubild und eine Vorschau.
+- Er liest auch die XMP-Begleitdatei des Fotos, falls es eine hat (`IMG_1234.xmp` neben einer RAW-Datei, wie Lightroom sie speichert, oder `IMG_1234.CR2.xmp`). Was in der Begleitdatei steht (Bildunterschrift, Stichwörter, Bewertung, Farbmarkierung, Ort), hat Vorrang vor dem, was in der Datei steht. Lightroom schreibt Begleitdateien nur, wenn in den Katalogeinstellungen **Änderungen automatisch in XMP speichern** (*Automatically write changes into XMP*) eingeschaltet ist, oder nach **Metadaten › Metadaten in Datei speichern** (*Metadata › Save Metadata to File*). Wird eine Begleitdatei später erneut gespeichert, liest der Helfer, was jetzt darin steht, ohne neue Vorschauen zu erstellen. Ein Feld, das auch in cf-dam geändert wurde, behält die neuere der beiden Bearbeitungen; die andere steht auf der Seite des Fotos unter **Frühere Werte**. In Lightroom hinzugefügte oder entfernte Stichwörter werden auch hier hinzugefügt oder entfernt, es sei denn, ein Stichwort wurde seitdem in cf-dam hinzugefügt.
 - Er schickt sie an cf-dam, damit die Fotos in der Bibliothek erscheinen und sich durchsuchen, verschlagworten und teilen lassen.
-- Er scannt regelmäßig neu und erfasst neue, geänderte, umbenannte und gelöschte Fotos. Verschwindet die Datei eines Fotos, wird es als **fehlend** markiert, aber nie aus dem Katalog gelöscht.
+- Er scannt regelmäßig neu und erfasst neue, geänderte, umbenannte und gelöschte Fotos. Verschwindet die Datei eines Fotos, wird es als **fehlend** markiert, aber nie aus dem Katalog gelöscht. Eine erneut gespeicherte Datei (retuschiert, zugeschnitten, mit korrigiertem Datum) bleibt dasselbe Foto. Ein anderes Foto, das unter einem Namen gespeichert wird, den cf-dam schon kennt (etwa weil die Nummerierung einer Kamera wieder von vorn beginnt), wird zu einem neuen Foto, wenn die Datei das eindeutig zeigt: eine andere Kamera oder ein anderes Bild, zu einer anderen Zeit aufgenommen. Das frühere Foto wird dann als fehlend markiert und behält seine Stichwörter, Bildunterschriften und eine etwaige archivierte Kopie.
 - Auf Wunsch kopiert er Originale in einen Archiv-Bucket (siehe [Originale archivieren und wiederherstellen](/help/archiving)).
 - Beim ersten großen Scan schickt er zuerst alle Vorschaubilder, damit sich die Bibliothek schnell füllt, und danach die größeren Vorschauen.
 

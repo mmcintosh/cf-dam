@@ -4,7 +4,7 @@ summary: "El pequeño asistente que cataloga las fotos de tu NAS u ordenador sin
 section: Computers and NAS
 order: 1
 review: machine
-source: 2bbdf56551b0
+source: 0e388b9de416
 ---
 
 Muchos fotógrafos guardan sus fotos en un **NAS** (un disco de red en el estudio o en casa) o en los discos de un ordenador. cf-dam puede catalogarlas **donde están**: un pequeño programa asistente se ejecuta junto a las fotos, lee cada una y envía a cf-dam sus detalles, una miniatura y una vista previa. Los originales nunca se mueven ni se modifican.
@@ -14,8 +14,9 @@ Puedes tener varios asistentes, por ejemplo uno en el NAS y otro en un portátil
 ## Qué hace el asistente
 
 - Lee los detalles de cada foto (cámara, fecha, lugar, palabras clave, pies de foto) y crea una miniatura y una vista previa.
+- Lee también el archivo XMP sidecar de la foto, si lo tiene (`IMG_1234.xmp` junto a un RAW, como los guarda Lightroom, o `IMG_1234.CR2.xmp`). Lo que dice el sidecar (pie de foto, palabras clave, valoración, etiqueta, lugar) tiene preferencia sobre lo que hay en el archivo. Lightroom solo escribe sidecars cuando está activada la opción **Automatically write changes into XMP** (su nombre en la versión en inglés) en los ajustes del catálogo, o después de **Metadata › Save Metadata to File** (también en inglés). Cuando un sidecar se vuelve a guardar más tarde, el asistente lee lo que dice ahora, sin crear vistas previas nuevas. Un campo que también se cambió en cf-dam conserva la más reciente de las dos ediciones; la otra aparece en **Valores anteriores**, en la página de la foto. Las palabras clave añadidas o quitadas en Lightroom se añaden o se quitan aquí, salvo que se haya añadido alguna en cf-dam desde entonces.
 - Los envía a cf-dam, para que las fotos aparezcan en la biblioteca y puedas buscarlas, ponerles palabras clave y compartirlas.
-- Vuelve a analizar cada cierto tiempo y detecta las fotos nuevas, cambiadas, renombradas y eliminadas. Una foto cuyo archivo desaparece queda marcada como **falta**, nunca se elimina del catálogo.
+- Vuelve a analizar cada cierto tiempo y detecta las fotos nuevas, cambiadas, renombradas y eliminadas. Una foto cuyo archivo desaparece queda marcada como **falta**, nunca se elimina del catálogo. Un archivo guardado de nuevo (retocado, recortado, con la fecha corregida) sigue siendo la misma foto. Una foto distinta guardada con un nombre que cf-dam ya conoce (por ejemplo, porque la numeración de la cámara vuelve a empezar) pasa a ser una foto nueva cuando el archivo lo muestra con claridad: otra cámara, u otra imagen tomada en otro momento. La foto anterior queda entonces marcada como **falta**, y conserva sus palabras clave, sus pies de foto y su copia archivada, si la tiene.
 - Si quieres, copia los originales a un bucket de archivo (consulta [Archivar y restaurar los originales](/help/archiving)).
 - En un primer análisis grande envía primero todas las miniaturas, para que la biblioteca se llene rápido, y después las vistas previas más grandes.
 

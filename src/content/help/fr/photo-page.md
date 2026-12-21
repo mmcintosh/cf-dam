@@ -4,7 +4,7 @@ summary: "Tout sur une photo : ses détails, ses mots-clés, crédit et droits, 
 section: Your photos
 order: 4
 review: machine
-source: c0166dd371df
+source: 7efb6966cc91
 ---
 
 Ouvrez une photo dans la photothèque et appuyez sur **Ouvrir les détails** (ou cliquez sur une photo partout où elle sert de lien) pour accéder à sa propre page. La photo est à gauche ; tout ce qui la concerne est à droite.
@@ -68,6 +68,10 @@ Chaque copie est pivotée et recadrée comme affiché. Cochez **Avec le filigran
 ## Métadonnées pour Lightroom et les autres
 
 **Métadonnées seules (XMP)** dans le menu de téléchargement, ou **Télécharger le fichier XMP** sous **Détails**, vous donne un petit fichier `.xmp` avec le titre, la légende, le texte alternatif, les mots-clés, la note, le libellé de couleur et les crédits de la photo. Placez-le dans le même dossier que l’original, avec le même nom, et Lightroom, Capture One ou Bridge reprennent tout ce que vous avez écrit dans cf-dam. La façon dont les mots-clés sont écrits suit vos choix sur [Mots-clés](/help/keywords).
+
+## Valeurs précédentes
+
+Quand un [assistant](/help/computers-and-nas) constate que le sidecar Lightroom d’une photo a été enregistré à nouveau, et qu’un champ comme la légende a été modifié à la fois dans Lightroom et ici, la modification la plus récente l’emporte. La valeur écartée est listée sous **Valeurs précédentes**, avec sa provenance et sa date, pour que vous puissiez la recopier si vous en avez besoin. Cette carte n’apparaît que sur les photos qui ont une valeur écartée.
 
 ## L’original
 

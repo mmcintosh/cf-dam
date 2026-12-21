@@ -4,7 +4,7 @@ summary: "Copie giornaliere del catalogo, come riportarlo in una nuova installaz
 section: Where photos are kept
 order: 4
 review: machine
-source: 144f5352577b
+source: d5ae7159d314
 ---
 
 Gli **originali** delle tue foto sono protetti da dove li conservi (vedi [Archiviare e ripristinare gli originali](/help/archiving)). Il **catalogo** (dettagli di ogni foto, parole chiave, didascalie, valutazioni, album, gallerie e persone) è protetto dai **backup del catalogo**.
@@ -43,7 +43,7 @@ Il ripristino avviene in background e puoi seguirlo nella pagina. Se si ferma (p
 
 Dopo un ripristino:
 
-- Gli **assistenti** sul tuo NAS e sui tuoi computer si collegano di nuovo e ritrovano le loro voci, così non inviano tutto due volte. Vedi [Computer e NAS](/help/computers-and-nas).
+- Gli **assistenti** sul tuo NAS e sui tuoi computer si collegano di nuovo e ritrovano le loro voci, così non inviano tutto due volte. Le foto che un assistente ha inviato dopo il backup vengono inviate di nuovo dall’assistente stesso, come foto nuove. Vedi [Computer e NAS](/help/computers-and-nas).
 - **Miniature e anteprime** vengono ricreate: dagli originali dove cf-dam può leggerli, e dagli assistenti per gli originali su un NAS.
 
 ### Ciò che un ripristino non può riportare

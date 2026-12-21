@@ -4,7 +4,7 @@ summary: "Eine sichere, günstige Kopie jedes Originals in Amazon Glacier aufbew
 section: Where photos are kept
 order: 3
 review: machine
-source: f92f0190ae52
+source: ecbbe869a871
 ---
 
 Ein **Archiv** ist eine Kopie deiner Originale an einem sicheren, günstigen Ort, für den Tag, an dem eine Festplatte ausfällt oder ein NAS gestohlen wird. Amazons **Glacier Deep Archive** bewahrt ein Terabyte für etwa einen Dollar im Monat auf. Der Haken: Eine Datei zurückzuholen dauert Stunden. Es ist also zum Aufbewahren gedacht, nicht für den Alltag.
@@ -23,7 +23,25 @@ Der Helfer auf deinem NAS oder Computer kann jedes Original selbst in einen S3-B
 
 Der Helfer kopiert jedes Original, sobald es einen Tag lang unverändert ist (damit er keine Datei archiviert, die du noch bearbeitest), und prüft jeden Teil beim Eintreffen. Er **liest** deine Dateien nur: Er ändert oder löscht sie nie. Das Feld zeigt, was schon gesendet ist, was noch fehlt und ungefähr wie lange es dauert.
 
+Jede Kopie im Bucket wird unter der Katalognummer des Fotos gespeichert und trägt in ihren eigenen Metadaten, wo die Datei lag: ihren vollständigen Pfad, den Namen des Helfers und das Datum der Datei (`cf-dam-path`, `cf-dam-helper` und `cf-dam-modified`, wobei Leerzeichen und Akzente als Codes im Stil von `%20` geschrieben werden). So sagt der Bucket auch ohne cf-dam, wohin jede Datei gehört. Identische Dateien teilen sich eine Kopie, die mit der zuerst gefundenen beschriftet ist. Ein Pfad, der zu lang für die Beschriftung ist (über etwa 2.000 Zeichen), wird weggelassen, und die Datei wird trotzdem archiviert.
+
 Mit **Ändern** passt du die Einstellungen jederzeit an, mit **Archivierung beenden** hörst du auf. Was schon im Bucket liegt, bleibt dort.
+
+### Wenn sich etwas nicht archivieren lässt
+
+Das Feld sagt „Alles Ruhende ist archiviert“ nur, wenn das auch stimmt. Sonst sagt es dir, was nicht stimmt:
+
+- **Der Bucket lehnt ab.** Der Bucket hat den Helfer abgewiesen (seine Rolle oder Schlüssel funktionieren nicht mehr, der Bucket wurde entfernt, oder AWS war ausgelastet). Der Helfer wartet 15 Minuten und versucht es erneut; die Wartezeit wird jedes Mal länger, bis zu zwei Stunden. Keiner Datei wird das angelastet. Eine Warnung bleibt offen, bis der Bucket wieder antwortet.
+- **Dateien konnten nicht archiviert werden.** Eine Datei ist aus einem eigenen Grund dreimal gescheitert. Das Feld nennt die letzte und den Grund. Der Helfer versucht diese Dateien einmal pro Woche von selbst erneut, oder sofort, wenn du **Erneut versuchen** drückst. Eine Datei, die du bearbeitest, fängt wieder von vorn an.
+- **Dateien konnten nicht gelesen werden.** Der Helfer konnte sie nicht öffnen, also hat cf-dam kein Foto für sie, und sie sind nicht archiviert.
+- **Archivierte Dateien lassen sich nicht mehr lesen.** Eine archivierte Datei lässt sich nicht mehr öffnen: eine ausfallende Festplatte oder etwas, das sie verändert hat. Ihre archivierte Kopie bleibt erhalten. Prüf die Datei, bevor ihr noch etwas anderes passiert.
+- **Dateien wurden verändert, ihr Datum aber nicht.** Ein Teil einer Datei weicht von dem ab, was schon gesendet wurde, obwohl Datum und Größe gleich sind. So sieht eine ausfallende Festplatte aus oder ein Programm, das in Dateien schreibt. Der Helfer sendet diese Datei nicht weiter und fragt dich: **So archivieren, wie sie jetzt sind** oder **Die Kopien im Bucket behalten**. Eine Datei, die noch keine Kopie im Bucket hat (ihre erste Archivierung lief gerade), hat nichts zu behalten; sie bleibt also zurückgehalten, bis du sie archivieren lässt. Beide Entscheidungen werden unter **Aktivität** festgehalten.
+
+### Frühere Kopien
+
+Wird eine Datei, die du bearbeitet hast, erneut archiviert, bleibt die vorher erstellte Kopie im Bucket, und cf-dam merkt sie sich: Die Seite des Fotos führt sie mit Datum unter **Frühere Kopien** auf, und der Bucket lässt sich nicht aus cf-dam entfernen, solange er sie enthält. Ändern sich an einem Tag viele archivierte Dateien oder lassen sie sich nicht mehr lesen (Ransomware, eine schiefgelaufene Synchronisierung, eine ausfallende Festplatte), sagt dir eine Warnung Bescheid, damit du nachsehen kannst, bevor die geänderten Dateien erneut archiviert werden.
+
+Eine große Datei wird bei Bedarf in Teilen über mehrere Nächte gesendet. Beendet der Bucket einen unfertigen Upload (eine Regel „Unvollständige Uploads abbrechen“ mit weniger als einer Woche kann das), fängt der Helfer diese Datei neu an; nach dem dritten Mal gibt er die Datei auf und meldet das. Stell diese Regel auf 7 Tage oder mehr.
 
 ## Originale, die schon in einem Bucket liegen
 

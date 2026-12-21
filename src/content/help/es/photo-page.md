@@ -4,7 +4,7 @@ summary: "Todo sobre una foto: sus detalles, palabras clave, crédito y derechos
 section: Your photos
 order: 4
 review: machine
-source: c0166dd371df
+source: 7efb6966cc91
 ---
 
 Abre una foto en la biblioteca y pulsa **Abrir detalles** (o haz clic en una foto en cualquier sitio donde tenga enlace) para ir a su propia página. La foto está a la izquierda; todo lo demás sobre ella, a la derecha.
@@ -68,6 +68,10 @@ Cada copia sale girada y recortada como se muestra. Marca **Con la marca de agua
 ## Metadatos para Lightroom y otros
 
 **Solo metadatos (XMP)** en el menú de descarga, o **Descargar el archivo XMP** en **Detalles**, te da un pequeño archivo `.xmp` con el título, el pie de foto, el texto alternativo, las palabras clave, la valoración, la etiqueta de color y los créditos de la foto. Ponlo en la misma carpeta que el original, con el mismo nombre, y Lightroom, Capture One o Bridge recogerán todo lo que escribiste en cf-dam. La forma de escribir las palabras clave sigue lo que hayas elegido en [Palabras clave](/help/keywords).
+
+## Valores anteriores
+
+Cuando un [asistente](/help/computers-and-nas) encuentra que el sidecar de Lightroom de una foto se ha vuelto a guardar, y un campo como el pie de foto se cambió tanto en Lightroom como aquí, gana la edición más reciente. El valor que perdió aparece en **Valores anteriores**, con su origen y su fecha, para que puedas volver a copiarlo si lo necesitas. La tarjeta solo aparece en las fotos que tienen alguno.
 
 ## El original
 

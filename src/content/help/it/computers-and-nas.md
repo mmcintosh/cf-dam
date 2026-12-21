@@ -4,7 +4,7 @@ summary: "Il piccolo programma che cataloga le foto sul tuo NAS o computer senza
 section: Computers and NAS
 order: 1
 review: machine
-source: 2bbdf56551b0
+source: 0e388b9de416
 ---
 
 Molti fotografi tengono le foto su un **NAS** (un disco di rete in studio o a casa) o sui dischi di un computer. cf-dam può catalogarle **dove si trovano**: un piccolo assistente gira accanto alle foto, le legge una per una e invia a cf-dam i loro dettagli, una miniatura e un’anteprima. Gli originali non si spostano mai e non vengono mai modificati.
@@ -14,8 +14,9 @@ Puoi avere più assistenti, ad esempio uno sul NAS e uno su un portatile.
 ## Cosa fa l’assistente
 
 - Legge i dettagli di ogni foto (fotocamera, data, luogo, parole chiave, didascalie) e crea una miniatura e un’anteprima.
+- Legge anche il sidecar XMP della foto, se c’è (`IMG_1234.xmp` accanto a un RAW, come li salva Lightroom, oppure `IMG_1234.CR2.xmp`). Ciò che dice il sidecar (didascalia, parole chiave, valutazione, etichetta, luogo) ha la precedenza su ciò che c’è nel file. Lightroom scrive i sidecar solo quando **Scrivi automaticamente modifiche in XMP** (*Automatically write changes into XMP*) è attivo nelle impostazioni del suo catalogo, oppure dopo **Metadati › Salva metadati su file** (*Metadata › Save Metadata to File*). Quando un sidecar viene salvato di nuovo, l’assistente legge ciò che dice ora, senza creare nuove anteprime. Un campo modificato anche in cf-dam tiene la più recente delle due modifiche; l’altra è elencata in **Valori precedenti** nella pagina della foto. Le parole chiave aggiunte o tolte in Lightroom vengono aggiunte o tolte anche qui, a meno che una non sia stata aggiunta in cf-dam nel frattempo.
 - Li invia a cf-dam, così le foto compaiono nella libreria e si possono cercare, etichettare con parole chiave e condividere.
-- Ripete la scansione di tanto in tanto e rileva le foto nuove, modificate, rinominate ed eliminate. Una foto il cui file scompare viene segnata come **mancante**, mai eliminata dal catalogo.
+- Ripete la scansione di tanto in tanto e rileva le foto nuove, modificate, rinominate ed eliminate. Una foto il cui file scompare viene segnata come **mancante**, mai eliminata dal catalogo. Un file salvato di nuovo (ritoccato, ritagliato, con la data corretta) resta la stessa foto. Una foto diversa salvata con un nome che cf-dam conosce già (perché la numerazione della fotocamera è ricominciata, per esempio) diventa una foto nuova quando il file lo mostra chiaramente: un’altra fotocamera, oppure un’altra immagine scattata in un altro momento. La foto precedente viene allora segnata come mancante, e conserva le sue parole chiave, le didascalie e l’eventuale copia archiviata.
 - Se vuoi, copia gli originali in un bucket di archiviazione (vedi [Archiviare e ripristinare gli originali](/help/archiving)).
 - In una prima scansione grande invia prima tutte le miniature, così la libreria si riempie in fretta, poi le anteprime più grandi.
 

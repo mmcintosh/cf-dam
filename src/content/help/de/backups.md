@@ -4,7 +4,7 @@ summary: "Tägliche Kopien des Katalogs, wie du ihn in eine neue Installation zu
 section: Where photos are kept
 order: 4
 review: machine
-source: 144f5352577b
+source: d5ae7159d314
 ---
 
 Die **Originale** deiner Fotos schützt der Ort, an dem du sie aufbewahrst (siehe [Originale archivieren und wiederherstellen](/help/archiving)). Den **Katalog** (Details, Stichwörter, Bildunterschriften und Bewertungen jedes Fotos, Alben, Galerien und Personen) schützen die **Katalogsicherungen**.
@@ -43,7 +43,7 @@ Die Wiederherstellung läuft im Hintergrund, und du kannst sie auf der Seite ver
 
 Nach einer Wiederherstellung:
 
-- **Helfer** auf deinen NAS und Computern koppeln sich neu und bekommen ihre eigenen Einträge zurück, damit sie nicht alles doppelt schicken. Siehe [Computer und NAS](/help/computers-and-nas).
+- **Helfer** auf deinen NAS und Computern koppeln sich neu und bekommen ihre eigenen Einträge zurück, damit sie nicht alles doppelt schicken. Fotos, die ein Helfer nach dem Erstellen der Sicherung geschickt hat, schickt er noch einmal, als neue Fotos. Siehe [Computer und NAS](/help/computers-and-nas).
 - **Vorschaubilder und Vorschauen** werden neu erstellt: aus den Originalen, wo cf-dam sie lesen kann, und von den Helfern für Originale auf einem NAS.
 
 ### Was eine Wiederherstellung nicht zurückholen kann

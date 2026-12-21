@@ -4,7 +4,7 @@ summary: "Alles zu einem Foto: Details, Stichwörter, Urheber und Rechte, Drehen
 section: Your photos
 order: 4
 review: machine
-source: c0166dd371df
+source: 7efb6966cc91
 ---
 
 Öffne ein Foto in der Bibliothek und drücke **Details öffnen** (oder klicke auf ein Foto, wo immer es verlinkt ist), um zu seiner eigenen Seite zu kommen. Links ist das Foto, rechts alles darüber.
@@ -68,6 +68,10 @@ Jede Kopie ist so gedreht und zugeschnitten, wie angezeigt. Setze den Haken bei 
 ## Metadaten für Lightroom und andere
 
 **Nur Metadaten (XMP)** im Download-Menü oder **XMP-Begleitdatei herunterladen** unter **Details** gibt dir eine kleine `.xmp`-Datei mit Titel, Bildunterschrift, Alternativtext, Stichwörtern, Bewertung, Farbmarkierung und Urheberangaben des Fotos. Leg sie mit demselben Namen in denselben Ordner wie das Original, dann übernehmen Lightroom, Capture One oder Bridge alles, was du in cf-dam geschrieben hast. Wie Stichwörter geschrieben werden, richtet sich nach deinen Einstellungen unter [Stichwörter](/help/keywords).
+
+## Frühere Werte
+
+Stellt ein [Helfer](/help/computers-and-nas) fest, dass die Lightroom-Begleitdatei eines Fotos erneut gespeichert wurde, und hat sich ein Feld wie die Bildunterschrift sowohl in Lightroom als auch hier geändert, gewinnt die neuere Bearbeitung. Der unterlegene Wert steht unter **Frühere Werte**, mit Herkunft und Zeitpunkt, damit du ihn bei Bedarf zurückkopieren kannst. Die Karte erscheint nur bei Fotos, die einen solchen Wert haben.
 
 ## Das Original
 
