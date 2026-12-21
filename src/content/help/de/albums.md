@@ -3,7 +3,7 @@ title: "Alben"
 summary: "Fotos von Hand zusammenstellen, für einen Auftrag, eine Geschichte oder einen Kunden."
 section: Your photos
 order: 9
-review: machine
+review: ai-reviewed
 source: 10e13cc1a5c2
 ---
 
@@ -15,7 +15,7 @@ Gib auf **Alben** einen Namen bei **Name des neuen Albums** ein und drücke **Al
 
 ## Fotos hinzufügen
 
-- **Viele auf einmal:** Wähle Fotos in der [Bibliothek](/help/library) aus und nimm **Zum Album hinzufügen…**.
+- **Viele auf einmal:** Wähle Fotos in der [Bibliothek](/help/library) aus und wähle **Zum Album hinzufügen…**.
 - **Eines nach dem anderen:** Wähle auf der [Seite eines Fotos](/help/photo-page) unter **Alben** eines aus und drücke **Hinzufügen**.
 
 Die Seite Alben zeigt jedes Album mit seinem Titelbild (dem ersten Foto, wenn du kein anderes wählst) und wie viele Einträge darin sind. Öffne eines, um seine Fotos zu sehen.
@@ -25,7 +25,7 @@ Die Seite Alben zeigt jedes Album mit seinem Titelbild (dem ersten Foto, wenn du
 Oben in einem Album:
 
 - **Umbenennen** ändert seinen Namen und seine Beschreibung (die Zeile unter dem Namen).
-- **Fotos entfernen oder Titelbild wählen…** zeigt die Fotos des Albums mit einem Kästchen an jedem. Hake die an, die raus sollen, und drücke **… aus dem Album entfernen**. Hake nur eines an und drücke **Als Titelbild nehmen**, um es auf der Seite Alben zu zeigen. Ein Foto aus einem Album zu entfernen, löscht es nie: Es bleibt in deiner Bibliothek und in allen anderen Alben.
+- **Fotos entfernen oder Titelbild wählen…** zeigt die Fotos des Albums, jedes mit einem Kästchen zum Anhaken. Hake die an, die raus sollen, und drücke **… aus dem Album entfernen**. Hake nur eines an und drücke **Als Titelbild nehmen**, um es auf der Seite Alben zu zeigen. Ein Foto aus einem Album zu entfernen, löscht es nie: Es bleibt in deiner Bibliothek und in allen anderen Alben.
 - Auch die Seite eines Fotos listet seine Alben auf: **×** daneben entfernt es aus diesem Album.
 
 ## Ein Album löschen

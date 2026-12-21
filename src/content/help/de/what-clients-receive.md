@@ -3,7 +3,7 @@ title: "Was Kunden erhalten"
 summary: "Was in den Dateien steckt, die Kunden aus einer Galerie herunterladen oder kaufen, was sie auf der Seite lesen können, und was du vor dem Senden eines Links prüfen solltest."
 section: Sharing
 order: 6
-review: machine
+review: ai-reviewed
 source: b8678ddf83a1
 ---
 
@@ -13,11 +13,11 @@ Eine Galerie zeigt deine Fotos, aber eine heruntergeladene Datei kann mehr entha
 
 - **Titel, Bildunterschriften und Alternativtexte** sieht jeder, der den Link öffnet. Eine Bildunterschrift wie „Lily, 4, mit Oma“ nennt Personen. Prüf Bildunterschriften also, bevor du ein Album teilst.
 - **Dateinamen** werden nur mit **Dateinamen anzeigen** gezeigt.
-- **Personen, die du in cf-dam benannt hast,** werden nur dem eigenen Paar der Galerie gezeigt, unter den Namen, die du wählst, wenn du die Galerie so einstellst (siehe [Personen in einer Kundengalerie](/help/people-in-galleries)). Stichwörter, Bewertungen, Orte auf der Karte und Notizen werden nie gezeigt.
+- **Personen, die du in cf-dam benannt hast,** werden nur dem Paar gezeigt, dem die Galerie gehört, unter den Namen, die du wählst, wenn du die Galerie so einstellst (siehe [Personen in einer Kundengalerie](/help/people-in-galleries)). Stichwörter, Bewertungen, Orte auf der Karte und Notizen werden nie gezeigt.
 
 ## Dateinamen
 
-Ist **Dateinamen anzeigen** aus, trägt nichts, was ein Kunde erhält, den echten Dateinamen. Downloads heißen nach der Galerie und dem Platz des Fotos darin, zum Beispiel `hochzeit-schmidt-042.jpg`. Bestellungen und Stripe-Belege nennen es **Foto 42**. Ist es an, behalten Dateien ihren echten Namen.
+Ist **Dateinamen anzeigen** aus, trägt nichts, was ein Kunde erhält, den echten Dateinamen. Downloads werden nach der Galerie und der Position des Fotos darin benannt, zum Beispiel `hochzeit-schmidt-042.jpg`. Bestellungen und Stripe-Belege nennen das Foto **Foto 42**. Ist die Option an, behalten Dateien ihren echten Namen.
 
 ## Downloads Klein und Groß
 
@@ -32,9 +32,9 @@ Ein heruntergeladenes Original ist die Datei, wie sie hochgeladen wurde, beim Se
 - **HDR-Fotos von Handys**, die ein zweites Bild in der Datei verstecken, kommen als normales Bild an.
 - **Keine Bearbeitungen aus cf-dam.** Wenn du hier jemanden weggeschnitten hast, ist die Person im Original noch da.
 
-Kann eine Datei nicht sicher bereinigt werden, wird sie gar nicht gesendet: Der Kunde wird gebeten, sich an dich zu wenden, und die **Aktivität** zeigt, welche Galerie.
+Kann eine Datei nicht sicher bereinigt werden, wird sie gar nicht gesendet: Der Kunde wird gebeten, sich an dich zu wenden, und unter **Aktivität** steht, um welche Galerie es geht.
 
-**Originale genau wie gespeichert senden** (in den Einstellungen der Galerie, unter Downloads) sendet Originale unverändert, mit allem, was deine Software und deine Kamera hineingeschrieben haben. Nutze das nur, wenn du geprüft hast, was dein Export enthält. In Lightroom kann die Export-Einstellung **Metadaten** nur Copyright und Kontaktdaten aufnehmen.
+**Originale genau wie gespeichert senden** (in den Einstellungen der Galerie, unter Downloads) sendet Originale unverändert, mit allem, was deine Software und deine Kamera hineingeschrieben haben. Nutze das nur, wenn du geprüft hast, was dein Export enthält. In Lightroom kannst du beim Export unter **Metadaten** festlegen, dass nur Copyright und Kontaktdaten aufgenommen werden.
 
 Bezahlte Downloads in **Volle Größe** sind ebenfalls Originale, genauso bereinigt, und werden nur für JPEG- und PNG-Fotos ohne Bearbeitung in cf-dam verkauft.
 

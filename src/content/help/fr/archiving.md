@@ -3,11 +3,11 @@ title: "Archiver et restaurer les originaux"
 summary: "Garder une copie sûre et bon marché de chaque original dans Amazon Glacier, et récupérer une photo quand vous en avez besoin."
 section: Where photos are kept
 order: 3
-review: machine
+review: ai-reviewed
 source: ecbbe869a871
 ---
 
-Une **archive** est une copie de vos originaux placée en lieu sûr et à bas prix, pour le jour où un disque lâche ou un NAS est volé. **Glacier Deep Archive** d’Amazon garde un téraoctet pour environ un dollar par mois. Le revers : récupérer un fichier prend des heures. C’est donc fait pour conserver, pas pour l’usage quotidien.
+Une **archive** est une copie de vos originaux placée en lieu sûr et à bas prix, pour le jour où un disque lâche ou un NAS est volé. **Glacier Deep Archive** d’Amazon stocke un téraoctet pour environ un dollar par mois. Le revers : récupérer un fichier prend des heures. C’est donc fait pour conserver, pas pour l’usage quotidien.
 
 cf-dam peut archiver de deux façons, selon l’endroit où se trouvent vos originaux.
 
@@ -32,10 +32,10 @@ Vous pouvez **Modifier** les réglages ou **Arrêter l’archivage** à tout mom
 Le panneau n’affiche « Tout ce qui est stabilisé est archivé » que lorsque c’est vrai. Sinon, il vous dit ce qui ne va pas :
 
 - **Le bucket refuse.** Le bucket a refusé l’assistant (son rôle ou ses clés ne fonctionnent plus, le bucket a été supprimé, ou AWS était surchargé). L’assistant attend 15 minutes et réessaie, en attendant plus longtemps à chaque fois, jusqu’à deux heures. Cela ne compte comme un échec pour aucun fichier. Une alerte reste ouverte jusqu’à ce que le bucket réponde à nouveau.
-- **Des fichiers n’ont pas pu être archivés.** Un fichier a échoué trois fois pour une raison qui lui est propre. Le panneau indique le dernier et pourquoi. L’assistant refait un essai automatiquement une fois par semaine, ou tout de suite quand vous appuyez sur **Réessayer**. Un fichier que vous modifiez repart de zéro.
+- **Des fichiers n’ont pas pu être archivés.** Un fichier a échoué trois fois pour une raison qui lui est propre. Le panneau indique le dernier en date et la raison. L’assistant réessaie automatiquement ces fichiers une fois par semaine, ou tout de suite quand vous appuyez sur **Réessayer**. Un fichier que vous modifiez repart de zéro.
 - **Des fichiers n’ont pas pu être lus.** L’assistant n’a pas pu les ouvrir : cf-dam n’a donc pas de photo pour eux, et ils ne sont pas archivés.
-- **Des fichiers archivés ne peuvent plus être lus.** Un fichier qui a été archivé ne peut plus être ouvert : un disque défaillant, ou quelque chose qui l’a modifié. Sa copie archivée est gardée. Vérifiez le fichier avant que quoi que ce soit d’autre ne lui arrive.
-- **Des fichiers ont changé sans que leur date soit modifiée.** Une partie d’un fichier est différente de ce qui a déjà été envoyé, alors que sa date et sa taille sont les mêmes. C’est le signe d’un disque défaillant, ou d’un programme qui écrit dans les fichiers. L’assistant cesse d’envoyer ce fichier et vous demande : **Les archiver tels qu’ils sont maintenant**, ou **Garder les copies du bucket**. Un fichier qui n’a encore aucune copie dans le bucket (son premier archivage était en cours) n’a rien à garder : il reste donc retenu jusqu’à ce que vous choisissiez de l’archiver. Chaque choix est enregistré dans **Activité**.
+- **Des fichiers archivés ne peuvent plus être lus.** Un fichier déjà archivé ne peut plus être ouvert, à cause d’un disque défaillant ou de quelque chose qui l’a modifié. Sa copie archivée est gardée. Vérifiez le fichier avant que quoi que ce soit d’autre ne lui arrive.
+- **Des fichiers ont changé sans que leur date soit modifiée.** Une partie d’un fichier, relue, diffère de ce qui a déjà été envoyé, alors que sa date et sa taille sont les mêmes. C’est le signe d’un disque défaillant, ou d’un programme qui écrit dans les fichiers. L’assistant cesse d’envoyer ce fichier et vous demande : **Les archiver tels qu’ils sont maintenant**, ou **Garder les copies du bucket**. Un fichier qui n’a encore aucune copie dans le bucket (son premier archivage était en cours) n’a rien à garder : il reste donc en attente jusqu’à ce que vous choisissiez de l’archiver. Chaque choix est enregistré dans **Activité**.
 
 ### Copies précédentes
 
@@ -59,11 +59,11 @@ Un fichier dans Glacier ou Deep Archive ne peut pas être ouvert immédiatement.
    | --- | --- | --- | --- |
    | **Accélérée** | quelques minutes | non proposée | le plus élevé |
    | **Standard** | 3 à 5 heures | sous 12 heures | environ 20 $ par To depuis Deep Archive |
-   | **Groupée** | 5 à 12 heures | sous 48 heures | le plus bas : environ 2,50 $ par To depuis Deep Archive |
+   | **En bloc** | 5 à 12 heures | sous 48 heures | le plus bas : environ 2,50 $ par To depuis Deep Archive |
 
 2. Choisissez la durée dans **Garder restauré pendant** (la copie disparaît ensuite, et l’original reste archivé).
 3. Appuyez sur **Demander la restauration**.
 
-cf-dam suit la restauration tout seul et indique quand elle est prête ; **Vérifier l’état** interroge Amazon immédiatement. Une fois restaurée, la photo peut être téléchargée normalement jusqu’à l’expiration de la copie.
+cf-dam suit la restauration de lui-même et indique quand elle est prête ; **Vérifier l’état** interroge Amazon immédiatement. Une fois restaurée, la photo peut être téléchargée normalement jusqu’à l’expiration de la copie.
 
-Vos vignettes et aperçus ne sont jamais dans Glacier : vous pouvez toujours voir, rechercher, taguer et partager chaque photo, même quand son original est dans l’archive la plus profonde.
+Vos vignettes et aperçus ne sont jamais dans Glacier : vous pouvez toujours voir, rechercher et partager chaque photo et lui ajouter des mots-clés, même quand son original est dans l’archive la plus profonde.

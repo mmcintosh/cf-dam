@@ -3,7 +3,7 @@ title: "Glossario"
 summary: "Le parole che usano cf-dam e i servizi di archiviazione, spiegate in modo semplice."
 section: Getting started
 order: 9
-review: machine
+review: ai-reviewed
 source: 1f33cb2730fb
 ---
 
@@ -23,7 +23,7 @@ source: 1f33cb2730fb
 
 **Docker.** Un modo standard per eseguire piccoli programmi, come l’assistente di cf-dam, su un NAS. Ogni programma gira nel proprio «container» isolato.
 
-**EXIF.** I dettagli che la fotocamera scrive in ogni foto: fotocamera, obiettivo, esposizione, data e ora e posizione GPS, se ce l’ha.
+**EXIF.** I dettagli che la fotocamera scrive in ogni foto: fotocamera, obiettivo, esposizione, data e ora e, se la fotocamera ha il GPS, la posizione.
 
 **Glacier e Deep Archive.** Le classi di archiviazione più economiche di Amazon, per i file che apri di rado. Un terabyte in Deep Archive costa circa un dollaro al mese, ma per riavere un file servono fino a 12 o 48 ore. Vedi [Archiviare gli originali](/help/archiving).
 
@@ -31,7 +31,7 @@ source: 1f33cb2730fb
 
 **Assistente (agente).** Un piccolo programma sul tuo NAS o computer che cataloga le foto dove si trovano, senza spostarle. Vedi [Computer e NAS](/help/computers-and-nas).
 
-**IPTC.** L’insieme standard di campi per descrivere le foto usato da agenzie, giornali, Lightroom e Photo Mechanic: titolo, autore, riga di credito, copyright, condizioni d’uso, contatti, luogo, lavoro.
+**IPTC.** L’insieme standard di campi per descrivere le foto usato da agenzie, giornali, Lightroom e Photo Mechanic: titolo, autore, riga dei crediti, copyright, condizioni d’uso, contatti, luogo, lavoro.
 
 **Parola chiave.** Una parola o frase che dice cosa c’è in una foto o di cosa parla. cf-dam le organizza in un albero, come *Luoghi › Norvegia › Bergen*. Vedi [Parole chiave](/help/keywords).
 
@@ -41,7 +41,7 @@ source: 1f33cb2730fb
 
 **NAS (network-attached storage).** Un box di dischi collegato alla tua rete, come un Synology o un QNAP, che conserva i file per tutti i computer di casa o dello studio.
 
-**Neuroni.** L’unità con cui Cloudflare misura (e fattura) Workers AI. 10.000 al giorno sono gratuiti; poi 0,011 $ ogni 1.000. Revisionare 1.000 foto ne usa circa 46.000.
+**Neuroni.** L’unità con cui Cloudflare misura (e fattura) Workers AI. 10.000 al giorno sono gratuiti; poi 0,011 $ ogni 1.000. La revisione di 1.000 foto ne consuma circa 46.000.
 
 **Originale.** Il file completo uscito dalla fotocamera o dal programma di modifica. cf-dam non lo modifica mai.
 
@@ -55,7 +55,7 @@ source: 1f33cb2730fb
 
 **RAW.** Il file non elaborato che alcune fotocamere salvano (come `.CR3`, `.NEF`, `.ARW`). Contiene il massimo dei dettagli; lo sviluppi in Lightroom o simili.
 
-**Ripristino.** Riportare indietro da Glacier una copia di un originale archiviato, così da poterla scaricare. Anche: riportare il catalogo da un backup. Vedi [Backup](/help/backups).
+**Ripristino.** Riportare indietro da Glacier una copia di un originale archiviato, così da poterla scaricare. Anche: recuperare il catalogo da un backup. Vedi [Backup](/help/backups).
 
 **S3.** Il servizio di archiviazione di Amazon, e la «lingua» che parlano anche molti altri servizi di archiviazione (R2, Backblaze B2, Wasabi).
 
@@ -63,7 +63,7 @@ source: 1f33cb2730fb
 
 **Miniatura.** Una copia piccola di una foto (480 pixel di larghezza) per la griglia della libreria.
 
-**Accesso in due passaggi.** Un secondo passaggio dopo la password: un codice da un’app sul telefono. Vedi [Il tuo account e l’accesso](/help/account-security).
+**Accesso in due passaggi (a due fattori).** Un secondo passaggio dopo la password: un codice da un’app sul telefono. Vedi [Il tuo account e l’accesso](/help/account-security).
 
 **Filigrana.** Il tuo nome o logo sovrapposto alle foto mostrate nelle gallerie clienti e alle copie scaricate. Gli originali non hanno mai la filigrana.
 

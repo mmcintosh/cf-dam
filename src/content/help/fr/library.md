@@ -3,8 +3,8 @@ title: "La photothèque"
 summary: "Parcourir vos photos, affiner la sélection, les noter et leur attribuer des libellés, et travailler sur plusieurs à la fois."
 section: Your photos
 order: 1
-review: machine
-source: d2c045af1f21
+review: ai-reviewed
+source: ff95eca62f71
 ---
 
 La **Photothèque** affiche toutes les photos et vidéos, des plus récentes aux plus anciennes, en rangées qui respectent la forme de chaque photo. Faites défiler vers le bas et appuyez sur **Charger plus** pour remonter dans le temps.
@@ -12,8 +12,8 @@ La **Photothèque** affiche toutes les photos et vidéos, des plus récentes aux
 ## Affiner la sélection
 
 - **Les filtres** à gauche : mots-clés, note, libellé de couleur, retenue ou rejetée, année, appareil, objectif, lieu, créateur, type de fichier, emplacement de l’original, paysage ou portrait, avec ou sans GPS, et plus encore. Chacun indique combien de photos correspondent. Choisissez-en autant que vous voulez ; **Tout effacer** permet de recommencer. Les administrateurs voient aussi **Clients** et **Travaux** : les photos d’un travail sont celles de ses albums.
-- **Personnes :** **Avec des personnes**, ou combien (une, 2 à 5, 6 ou plus), ou **Sans personne**. Toute personne visible compte, même au loin, dans une foule ou un paysage. Voir [Personnes sur les photos](/help/ai-review). Erreur ? Corrigez-la sur la page de la photo, ou sélectionnez des photos et choisissez **Personnes…**.
-- **Mots-clés :** tapez dans **Trouver un mot-clé** pour en trouver un dans une longue liste. Les plus utilisés viennent d’abord ; **Tout afficher** montre le reste.
+- **Personnes :** **Avec des personnes**, ou combien (une, 2 à 5, 6 ou plus), ou **Sans personne**. Toute personne visible compte, même au loin, dans une foule ou un paysage. Voir [Personnes sur les photos](/help/ai-review#personnes-sur-les-photos). Erreur ? Corrigez-la sur la page de la photo, ou sélectionnez des photos et choisissez **Personnes…**.
+- **Mots-clés :** tapez dans **Trouver un mot-clé** pour en trouver un dans une longue liste. Les plus utilisés apparaissent en premier ; **Tout afficher** montre le reste.
 - **La chronologie** en haut montre combien de photos vous avez par mois. Cliquez sur un mois pour n’afficher que celles-là.
 - **Triez** par **Date de prise de vue** ou **Ajoutées récemment**.
 - **Recherchez** avec le champ en haut de chaque page. Voir [Rechercher](/help/search).
@@ -53,14 +53,14 @@ Sélectionnez des photos avec **⌘-clic** (Mac) ou **Ctrl-clic** (Windows), ou 
 - nommer une personne sur toutes (**Nommer une personne…**, puis **Ajouter** ou **Retirer**) : voir [Personnes sur les photos](/help/people-in-photos) ;
 - appliquer un **Préréglage…** (remplir les champs vides, ou les remplacer) : voir [Préréglages](/help/presets) ;
 - **IA…** : les analyser à nouveau, ou utiliser le texte alternatif, les légendes ou les mots-clés de l’IA là où ils sont vides : voir [Analyse par IA](/help/ai-review) ;
-- **Comparer** deux à quatre photos côte à côte (**Z** les zoome toutes ensemble) ;
+- **Comparer** deux à quatre photos côte à côte (**Z** zoome sur toutes en même temps) ;
 - **Supprimer**.
 
 Ce que vous pouvez faire dépend de votre rôle : voir [Personnes et rôles](/help/people-and-roles).
 
 ## La carte
 
-**Carte** (au-dessus des photos) montre où vos photos ont été prises, pour celles qui ont un GPS. Les filtres de la photothèque sont conservés : vous pouvez donc afficher sur la carte un seul mot-clé ou une seule année.
+**Carte** (au-dessus des photos) montre où vos photos ont été prises, pour celles qui ont une position GPS. Les filtres de la photothèque sont conservés : vous pouvez donc afficher sur la carte un seul mot-clé ou une seule année.
 
 ## L’adapter à votre écran
 

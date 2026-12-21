@@ -3,7 +3,7 @@ title: "Buscar"
 summary: "Encontrar fotos por las palabras escritas sobre ellas o por lo que muestran."
 section: Your photos
 order: 2
-review: machine
+review: ai-reviewed
 source: 238281705b72
 ---
 
@@ -19,19 +19,19 @@ Escribe una o varias palabras y pulsa Intro. cf-dam encuentra las fotos en las q
 - la cámara y el objetivo;
 - el lugar: ciudad, estado, país, sububicación;
 - lo que vio la [revisión con IA](/help/ai-review) y cualquier texto que leyó en la imagen (un cartel, un documento);
-- crédito, autor, fuente y datos del encargo.
+- crédito, autor, fuente y datos del trabajo.
 
 También se encuentran otras formas de una palabra, en inglés y en el idioma del archivo: en un archivo en español, `barco` encuentra *barcos* y `garza` encuentra *garzas*. La última palabra que escribes también coincide con el principio de palabras más largas, a partir de tres letras: `retra` encuentra *retrato*. Pon palabras entre comillas para encontrarlas exactas y en ese orden (`"barco rojo"`), un menos delante de una palabra para dejar fuera las fotos que la tienen (`fiordo -invierno`), y `OR` entre dos palabras para una u otra. La búsqueda se combina con los filtros que hayas elegido, así que puedes buscar dentro de un año o de una palabra clave.
 
 ## Búsqueda por significado
 
-A veces nadie escribió la palabra en la que estás pensando. **Buscar por significado** busca fotos cuyas descripciones *significan* lo mismo, con otras palabras:
+A veces nadie escribió la palabra en la que estás pensando. **Buscar por significado** busca fotos cuyas descripciones *signifiquen* lo mismo, con otras palabras:
 
 - `pájaro volando sobre el agua` encuentra el pie de foto de una gaviota que dice *en pleno vuelo sobre el mar*;
 - `pájaro pequeño posado en una rama` encuentra colibríes y pinzones;
 - también funciona en otros idiomas: `bird on the water` encuentra las aves acuáticas.
 
-Después de buscar palabras, pulsa **Buscar por significado** bajo el título para probarla. Los resultados salen de más a menos cercanos, y **Buscar las palabras en su lugar** te devuelve a la búsqueda anterior.
+Después de buscar palabras, pulsa **Buscar por significado** bajo el título para probarla. Los resultados salen de más a menos cercanos, y **Buscar por palabras** te devuelve a la búsqueda anterior.
 
 La página de cada foto también tiene **Más como esta**, que encuentra fotos con descripciones parecidas.
 

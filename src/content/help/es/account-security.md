@@ -3,7 +3,7 @@ title: "Tu cuenta y el inicio de sesión"
 summary: "Llaves de acceso, verificación en dos pasos, tu contraseña, dónde tienes la sesión iniciada y claves de API."
 section: People and security
 order: 2
-review: machine
+review: ai-reviewed
 source: f65cab557caa
 ---
 
@@ -27,21 +27,21 @@ Si inicias sesión con contraseña, añade un segundo paso: un código de seis c
 1. En **Verificación en dos pasos**, pulsa **Configurar la verificación en dos pasos** y confirma tu contraseña.
 2. Escanea el código con tu app de autenticación (o escribe la clave que aparece en **¿No puedes escanear?**).
 3. Escribe el código que muestra la app y pulsa **Verificar y activar**.
-4. **Guarda los códigos de respaldo** en un lugar seguro, como tu gestor de contraseñas o en papel. Cada uno sirve una vez si pierdes el teléfono. No se volverán a mostrar.
+4. **Guarda los códigos de respaldo** en un lugar seguro, como tu gestor de contraseñas o una copia impresa. Si pierdes el teléfono, cada uno sirve una sola vez. No se volverán a mostrar.
 
 No necesitas códigos cuando inicias sesión con una llave de acceso. Tu administrador puede exigir una cosa u otra a todo el mundo (consulta [Personas y funciones](/help/people-and-roles)).
 
-**¿Has perdido el teléfono y los códigos de respaldo?** Pídeselo a un administrador: en **Equipo → Cuentas**, **Teléfono o llave de acceso perdidos** desactiva tus códigos para que puedas configurarlos de nuevo.
+**¿Has perdido el teléfono y los códigos de respaldo?** Pide ayuda a un administrador: en **Equipo → Cuentas**, **Teléfono o llave de acceso perdidos** desactiva tus códigos para que puedas configurarlos de nuevo.
 
 ## Tu contraseña
 
 Al menos 12 caracteres. Una frase corta que recuerdes es mejor que un batiburrillo que olvidarás. Cámbiala en **Contraseña**: escribe la actual y luego la nueva. Tras demasiados intentos fallidos, la cuenta se bloquea durante un rato, y un administrador puede desbloquearla.
 
-¿La olvidaste? Cuando este archivo puede enviar correos (consulta [Correo](/help/email)), la página de inicio de sesión tiene **¿Olvidaste tu contraseña?**: escribe tu dirección y llegará un enlace para elegir una contraseña nueva, que funciona una vez, durante una hora. También cierra todas las demás sesiones, quita un bloqueo y recibirás un correo diciendo que la contraseña cambió. La verificación en dos pasos sigue pidiendo su código. Sin correo, pide a un administrador una contraseña temporal.
+¿La has olvidado? Si este archivo puede enviar correos (consulta [Correo](/help/email)), la página de inicio de sesión tiene **¿Olvidaste tu contraseña?**: escribe tu dirección y te llegará un enlace para elegir una contraseña nueva, válido una sola vez durante una hora. Además cierra todas las demás sesiones y desbloquea la cuenta si estaba bloqueada, y recibes un correo que avisa del cambio de contraseña. La verificación en dos pasos sigue pidiendo su código. Sin correo, pide a un administrador una contraseña temporal.
 
 ## Dónde tienes la sesión iniciada
 
-Cada navegador mantiene la sesión hasta que pasa una semana sin usarse. **Dónde tienes la sesión iniciada** los muestra y marca **Este navegador**. **Cierra la sesión** en los que no reconozcas y cambia tu contraseña.
+Cada navegador mantiene la sesión hasta que pasa una semana sin usarse. **Dónde tienes la sesión iniciada** los muestra y marca **Este navegador**. Usa **Cerrar sesión** en los que no reconozcas y luego cambia tu contraseña.
 
 ## Claves de API
 

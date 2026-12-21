@@ -3,11 +3,11 @@ title: "Computer e NAS"
 summary: "Il piccolo programma che cataloga le foto sul tuo NAS o computer senza spostarle, e come configurarlo."
 section: Computers and NAS
 order: 1
-review: machine
+review: ai-reviewed
 source: 0e388b9de416
 ---
 
-Molti fotografi tengono le foto su un **NAS** (un disco di rete in studio o a casa) o sui dischi di un computer. cf-dam può catalogarle **dove si trovano**: un piccolo assistente gira accanto alle foto, le legge una per una e invia a cf-dam i loro dettagli, una miniatura e un’anteprima. Gli originali non si spostano mai e non vengono mai modificati.
+Molti fotografi tengono le foto su un **NAS** (un disco di rete in studio o a casa) o sui dischi di un computer. cf-dam può catalogarle **dove si trovano**: un piccolo programma assistente gira accanto alle foto, le legge una per una e invia a cf-dam i loro dettagli, una miniatura e un’anteprima. Gli originali non si spostano mai e non vengono mai modificati.
 
 Puoi avere più assistenti, ad esempio uno sul NAS e uno su un portatile.
 
@@ -18,13 +18,13 @@ Puoi avere più assistenti, ad esempio uno sul NAS e uno su un portatile.
 - Li invia a cf-dam, così le foto compaiono nella libreria e si possono cercare, etichettare con parole chiave e condividere.
 - Ripete la scansione di tanto in tanto e rileva le foto nuove, modificate, rinominate ed eliminate. Una foto il cui file scompare viene segnata come **mancante**, mai eliminata dal catalogo. Un file salvato di nuovo (ritoccato, ritagliato, con la data corretta) resta la stessa foto. Una foto diversa salvata con un nome che cf-dam conosce già (perché la numerazione della fotocamera è ricominciata, per esempio) diventa una foto nuova quando il file lo mostra chiaramente: un’altra fotocamera, oppure un’altra immagine scattata in un altro momento. La foto precedente viene allora segnata come mancante, e conserva le sue parole chiave, le didascalie e l’eventuale copia archiviata.
 - Se vuoi, copia gli originali in un bucket di archiviazione (vedi [Archiviare e ripristinare gli originali](/help/archiving)).
-- In una prima scansione grande invia prima tutte le miniature, così la libreria si riempie in fretta, poi le anteprime più grandi.
+- Durante una prima scansione di grandi dimensioni invia prima tutte le miniature, così la libreria si riempie in fretta, poi le anteprime più grandi.
 
 Si limita sempre a **leggere** le tue cartelle di foto. Le cartelle di sistema di Synology (`@eaDir`, `#recycle`), i file superflui di Mac e Windows e le cache di Lightroom vengono sempre saltati.
 
 ## Aggiungere un assistente
 
-In **Computer e NAS**, premi **Aggiungi un computer o un NAS**, poi scegli dove gira. La pagina mostra i passaggi esatti per ogni caso; eccone lo schema.
+In **Computer e NAS**, premi **Aggiungi un computer o un NAS**, poi scegli dove verrà eseguito. La pagina mostra i passaggi esatti per ogni caso; ecco una sintesi.
 
 ### Su un NAS
 
@@ -46,7 +46,7 @@ L’assistente gira come **container Docker**, un modo standard per far girare p
 
 Hai foto anche su un secondo disco? Il file di configurazione contiene un commento con l’unica riga da aggiungere.
 
-I NAS **WD My Cloud e Buffalo** non possono eseguire Docker. Fai girare l’assistente su un Mac o un PC che vede le cartelle condivise del NAS.
+I NAS **WD My Cloud e Buffalo** non possono eseguire Docker. Fai girare l’assistente su un Mac o un PC che ha accesso alle cartelle condivise del NAS.
 
 ### Su un Mac o un PC Windows
 
@@ -64,13 +64,13 @@ Ogni nuovo assistente mostra un **codice di otto lettere**: nella sua pagina (`h
 1. Scrivi il codice in **Inserisci il codice** nella pagina Computer e NAS.
 2. Dai un nome all’assistente, ad esempio «NAS dello studio», e premi **Collega**.
 
-L’assistente riceve una chiave che può solo inviare foto a questo archivio: non può leggere nient’altro né modificare le foto di nessuno. Se stai configurando di nuovo un assistente (ad esempio dopo aver reinstallato il NAS), scegli **Di nuovo come «…»** così recupera la sua voce, le sue cartelle e le sue foto invece di inviare tutto due volte.
+L’assistente riceve una chiave che può solo inviare foto a questo archivio: non può leggere nient’altro né modificare le foto di nessuno. Se stai configurando di nuovo un assistente (ad esempio dopo aver reinstallato il NAS), scegli **Di nuovo come «…»** così che recuperi la sua voce, le sue cartelle e le sue foto invece di inviare tutto due volte.
 
 ## Scegliere le cartelle
 
 Sotto l’assistente, in **Cartelle**, scegli una cartella dall’elenco (mostra le cartelle condivise del NAS e le cartelle al loro interno, con i nomi che usa il NAS, ad esempio `/volume1/photo/2024`) e premi **Indicizza questa cartella**. La prima scansione parte subito. Ogni cartella mostra quando è stata scansionata l’ultima volta. Le cartelle su dischi rimovibili lo indicano, e risultano offline mentre il disco è scollegato.
 
-**Rimuovi** smette di indicizzare una cartella. Le sue foto restano in cf-dam, segnate come mancanti.
+**Rimuovi** interrompe l’indicizzazione di una cartella. Le sue foto restano in cf-dam, segnate come mancanti.
 
 ## Tenerlo d’occhio
 

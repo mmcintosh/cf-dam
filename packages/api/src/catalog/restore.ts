@@ -10,7 +10,7 @@
  * rebuilt: the look-alike bands (from the hashes), the search index (every photo is marked for the
  * sweep to reindex), and the roles and permissions this version of cf-dam adds. Nobody comes back with a
  * password, a second-factor secret or a session; the person restoring chooses their own sign-in
- * (`finishRestore`), and sets temporary passwords for everyone else on the People page.
+ * (`finishRestore`), and sets temporary passwords for everyone else on the Accounts page.
  *
  * Until then the install stays on its setup page and refuses sign-ins (`setupNeeded`).
  */

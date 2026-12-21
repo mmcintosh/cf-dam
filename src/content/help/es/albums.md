@@ -1,9 +1,9 @@
 ---
 title: "Álbumes"
-summary: "Agrupar fotos a mano, para un encargo, un reportaje o un cliente."
+summary: "Agrupar fotos a mano, para un trabajo, un reportaje o un cliente."
 section: Your photos
 order: 9
-review: machine
+review: ai-reviewed
 source: 10e13cc1a5c2
 ---
 
@@ -22,10 +22,10 @@ La página Álbumes muestra cada álbum con su portada (la primera foto, salvo q
 
 ## Cambiar el nombre, la portada, quitar fotos
 
-Arriba en un álbum:
+En la parte superior de un álbum:
 
-- **Cambiar el nombre** cambia su nombre y su descripción (la línea bajo el nombre).
-- **Quitar fotos o elegir la portada…** muestra las fotos del álbum con una casilla en cada una. Marca las que quieras quitar y pulsa **Quitar … del álbum**. Marca solo una y pulsa **Hacerla portada** para mostrarla en la página Álbumes. Quitar una foto de un álbum nunca la elimina: sigue en tu biblioteca y en cualquier otro álbum.
+- **Cambiar el nombre** cambia su nombre y su descripción (la línea que aparece bajo el nombre).
+- **Quitar fotos o elegir la portada…** muestra las fotos del álbum con una casilla en cada una. Marca las que quieras quitar y pulsa **Quitar N fotos del álbum**. Marca solo una y pulsa **Hacerla portada** para mostrarla en la página Álbumes. Quitar una foto de un álbum nunca la elimina: sigue en tu biblioteca y en cualquier otro álbum.
 - La página de cada foto también muestra sus álbumes: **×** junto a uno la quita de ese álbum.
 
 ## Eliminar un álbum

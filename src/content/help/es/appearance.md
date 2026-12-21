@@ -3,7 +3,7 @@ title: "Apariencia y accesibilidad"
 summary: "Claro u oscuro, texto más grande, más contraste, un tipo de letra más legible y usar cf-dam con el teclado o un lector de pantalla."
 section: Settings
 order: 1
-review: machine
+review: ai-reviewed
 source: be805092e49a
 ---
 
@@ -11,7 +11,7 @@ cf-dam debería ser cómodo de usar para todo el mundo, también para personas c
 
 ## Idioma
 
-cf-dam habla español, inglés, alemán, francés e italiano. Elige el tuyo en la **lista de idiomas al pie del menú**, o en **Cuenta → Idioma**, donde **El de mi navegador** sigue el idioma de tu navegador. La elección se guarda con tu cuenta.
+cf-dam habla español, inglés, alemán, francés e italiano. Elige el tuyo en la **lista de idiomas al pie del menú**, o en **Cuenta → Idioma**, donde **El de mi navegador** sigue el idioma de tu navegador. La elección se guarda en tu cuenta.
 
 Los datos de tus fotos, las palabras clave y los álbumes se quedan como se escribieron. Las sugerencias de la IA se escriben en el idioma elegido en **Revisión con IA**.
 
@@ -51,4 +51,4 @@ Los botones y campos tienen etiquetas, las páginas están estructuradas con enc
 
 ## Normas
 
-Estas opciones siguen las Pautas de Accesibilidad para el Contenido Web (WCAG 2.2), en las que se basan las normas de la Sección 508 de EE. UU. y las normas europeas de accesibilidad: texto que se puede ampliar, más contraste, sin movimiento cuando se pide, enlaces que no se distinguen solo por el color y todo utilizable con el teclado. Si algo de cf-dam te resulta difícil de usar, díselo a tu administrador o comunícaselo a los creadores de cf-dam para que se pueda arreglar.
+Estas opciones siguen las Pautas de Accesibilidad para el Contenido Web (WCAG 2.2), en las que se basan las normas de la Sección 508 de EE. UU. y las normas europeas de accesibilidad: texto que se puede ampliar, más contraste, sin movimiento cuando se pide, enlaces que no dependen solo del color para distinguirse y todo utilizable con el teclado. Si algo de cf-dam te resulta difícil de usar, díselo a tu administrador o comunícaselo a los creadores de cf-dam para que se pueda arreglar.

@@ -3,21 +3,21 @@ title: "La libreria"
 summary: "Sfogliare le foto, restringere la scelta, valutarle ed etichettarle, e lavorare su molte insieme."
 section: Your photos
 order: 1
-review: machine
-source: d2c045af1f21
+review: ai-reviewed
+source: ff95eca62f71
 ---
 
-La **Libreria** mostra tutte le foto e i video, dal più recente, in righe che rispettano la forma di ogni foto. Scorri in basso e premi **Carica altre** per andare più indietro.
+La **Libreria** mostra tutte le foto e i video, dal più recente, in righe che rispettano le proporzioni di ogni foto. Scorri in basso e premi **Carica altre** per vedere le foto più vecchie.
 
 ## Restringere la scelta
 
 - **Filtri** sulla sinistra: parole chiave, valutazione, etichetta colore, scelta o scartata, anno, fotocamera, obiettivo, luogo, autore, tipo di file, dove si trova l’originale, orizzontale o verticale, con o senza GPS, e altro. Ognuno mostra quante foto corrispondono. Scegline quanti vuoi; **Cancella tutti** ricomincia da capo. Gli amministratori vedono anche **Clienti** e **Lavori**: le foto di un lavoro sono quelle dei suoi album.
-- **Persone:** **Con persone**, o quante (una, 2–5, 6 o più), o **Senza persone**. Conta chiunque si veda, anche lontano, in una folla o in un paesaggio. Vedi [Persone nelle foto](/help/ai-review). Sbagliato? Correggilo nella pagina della foto, oppure seleziona le foto e scegli **Persone…**.
+- **Persone:** **Con persone**, o quante (una, 2–5, 6 o più), o **Senza persone**. Conta chiunque si veda, anche se lontano in una folla o in un paesaggio. Vedi [Persone nelle foto](/help/ai-review#persone-nelle-foto). C’è un errore? Correggilo nella pagina della foto, oppure seleziona le foto e scegli **Persone…**.
 - **Parole chiave:** scrivi in **Trova una parola chiave** per trovarne una in un elenco lungo. Le più usate vengono prima; **Mostra tutte** mostra le altre.
 - **La cronologia** in alto mostra quante foto hai per ogni mese. Fai clic su un mese per vedere solo quelle.
 - **Ordina** per **Data dello scatto** o **Aggiunte di recente**.
 - **Cerca** con la casella in cima a ogni pagina. Vedi [Cercare](/help/search).
-- **Ricerche salvate:** premi **Salva questa ricerca** nei filtri per tenere i filtri e le parole di ricerca attuali con un nome, in cima ai filtri.
+- **Ricerche salvate:** premi **Salva questa ricerca** nei filtri per salvare con un nome i filtri e le parole di ricerca attuali; la ricerca compare in cima ai filtri.
 
 L’indirizzo della pagina contiene i tuoi filtri, quindi puoi salvare una vista nei preferiti o inviarla a un collega che ha accesso.
 

@@ -3,7 +3,7 @@ title: "Erste Schritte"
 summary: "Was cf-dam ist, wie es aufgebaut ist und was du als Erstes tun solltest."
 section: Getting started
 order: 1
-review: machine
+review: ai-reviewed
 source: 8ec83e8c5080
 ---
 
@@ -20,8 +20,8 @@ Das Menü links führt dich zu jedem Bereich:
 | **Bibliothek** | Alle Fotos, das Neueste zuerst, mit Filtern an der Seite. |
 | **Alben** | Fotos, die du von Hand zusammengestellt hast. |
 | **Personen** | Alle, die du auf deinen Fotos benannt hast, und alle Fotos von jeder Person. |
-| **Kundenarbeit** | Aufträge, Kunden und Kundengalerien, mit einem Reiter für jedes oben auf der Seite. Kundengalerien sind Alben, die du über einen privaten Link teilst. |
-| **Aufräumen** | **Duplikate** (identische Dateien und ähnliche Fotos, mit einem Vorschlag, welches du behältst), **Stichwörter** (deine Stichwortliste umbenennen, zusammenführen und aufräumen) und **Vorlagen** (fertige Sätze aus Credit, Copyright und Kontaktdaten für Fotos). |
+| **Kundenarbeit** | Aufträge, Kunden und Kundengalerien, mit einem eigenen Reiter für jeden Bereich oben auf der Seite. Kundengalerien sind Alben, die du über einen privaten Link teilst. |
+| **Aufräumen** | **Duplikate** (identische Dateien und Doppelgänger, mit einem Vorschlag, welches du behalten solltest), **Stichwörter** (deine Stichwortliste umbenennen, zusammenführen und aufräumen) und **Vorlagen** (fertige Sätze aus Quellenangabe, Copyright und Kontaktdaten für Fotos). |
 | **Einrichtung** | **Speicher** (wo die Originaldateien liegen: Cloudflares eigener Speicher, Amazon S3 und andere), **Computer und NAS** (kleine Helfer, die Fotos auf deinem NAS oder Computer erfassen, ohne sie zu verschieben) und **KI-Prüfung** (Bildunterschriften, Alternativtexte und Stichwortvorschläge, von KI geschrieben und von dir freigegeben). |
 | **Team** | **Konten** (wer sich anmelden kann und was jede Person tun darf), **Aktivität** (was wer getan hat) und **Warnungen** (Probleme, um die sich jemand kümmern muss; die Zahl neben **Team** zeigt, wie viele offen sind). |
 | **Konto** | Dein Passwort, Passkeys, die Zwei-Faktor-Anmeldung und wie cf-dam für dich aussieht. |
@@ -38,8 +38,8 @@ Manche davon sehen nur Administratoren. Jede Seite hat neben ihrem Titel ein **?
 
 1. **Mach deine Anmeldung sicherer.** Füge auf der Seite Konto einen Passkey hinzu oder schalte die Zwei-Faktor-Anmeldung ein. Siehe [Dein Konto und die Anmeldung](/help/account-security).
 2. **Bring ein paar Fotos hinein**, auf einem der drei Wege oben.
-3. **Lass sie von KI beschreiben** (freiwillig, ein paar Cent pro hundert Fotos). Siehe [KI-Prüfung](/help/ai-review).
+3. **Lass sie von KI beschreiben** (optional, ein paar Cent pro hundert Fotos). Siehe [KI-Prüfung](/help/ai-review).
 4. **Probier eine Suche aus.** Tipp ein Wort in das Suchfeld oben auf jeder Seite oder beschreib, was du suchst. Siehe [Suchen](/help/search).
-5. **Mach es dir bequem.** Hell oder dunkel, größere Schrift, stärkerer Kontrast: siehe [Darstellung und Barrierefreiheit](/help/appearance).
+5. **Stell es dir angenehm ein.** Hell oder dunkel, größere Schrift, stärkerer Kontrast: siehe [Darstellung und Barrierefreiheit](/help/appearance).
 
 > **Neu bei Wörtern wie „Original“, „Vorschau“, „Bucket“ oder „IPTC“?** Das [Glossar](/help/glossary) erklärt sie in einfachen Worten.

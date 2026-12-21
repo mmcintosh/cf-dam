@@ -3,7 +3,7 @@ title: "Darstellung und Barrierefreiheit"
 summary: "Hell oder dunkel, größere Schrift, stärkerer Kontrast, eine leichter lesbare Schrift und cf-dam per Tastatur oder Screenreader bedienen."
 section: Settings
 order: 1
-review: machine
+review: ai-reviewed
 source: be805092e49a
 ---
 
@@ -17,7 +17,7 @@ Fotodetails, Stichwörter und Alben bleiben so, wie sie geschrieben wurden. KI-V
 
 ## Hell oder dunkel
 
-Der **Sonne-Mond-Knopf** unten im Menü wechselt sofort zwischen hell und dunkel. Dunkel eignet sich gut zum Ansehen von Fotos; hell kann zum Lesen und in hellen Räumen angenehmer sein.
+Die **Sonne-/Mond-Schaltfläche** unten im Menü wechselt sofort zwischen hell und dunkel. Dunkel eignet sich gut zum Ansehen von Fotos; hell kann zum Lesen und in hellen Räumen angenehmer sein.
 
 Unter **Konto → Darstellung → Design** kannst du auch **Wie dieser Computer** wählen. Dann folgt cf-dam der Hell-/Dunkel-Einstellung deines Computers.
 
@@ -40,14 +40,14 @@ Der Zoom deines Browsers (**Strg** oder **⌘** und **+**) funktioniert zusätzl
 
 ## Mit der Tastatur
 
-- **Tab** springt durch Links und Knöpfe; ein deutlicher Rahmen zeigt, wo du bist.
-- Das erste **Tab** auf jeder Seite bietet **Zum Inhalt springen** an, das am Menü vorbeispringt.
+- **Tab** bewegt dich durch Links und Schaltflächen; ein deutlicher Rahmen zeigt, wo du bist.
+- Beim ersten **Tab** bietet jede Seite **Zum Inhalt springen** an; damit überspringst du das Menü.
 - **⌘K** (Mac) oder **Strg+K** (Windows) springt zur Suche.
 - Die Bibliothek hat Tasten zum Bewegen, Öffnen, Bewerten und Markieren von Fotos: siehe [Die Bibliothek](/help/library).
 
 ## Screenreader
 
-Knöpfe und Felder sind beschriftet, Seiten sind mit Überschriften und Landmarks ausgezeichnet, und jedes Foto hat einen Text, den ein Screenreader vorlesen kann: seinen Alternativtext, falls vorhanden, sonst seinen Titel oder Dateinamen. Die [KI-Prüfung](/help/ai-review) kann Alternativtexte für Fotos entwerfen, die keinen haben.
+Schaltflächen und Felder sind beschriftet, Seiten sind mit Überschriften und Landmarks ausgezeichnet, und jedes Foto hat einen Text, den ein Screenreader vorlesen kann: seinen Alternativtext, falls vorhanden, sonst seinen Titel oder Dateinamen. Die [KI-Prüfung](/help/ai-review) kann Alternativtexte für Fotos entwerfen, die keinen haben.
 
 ## Standards
 

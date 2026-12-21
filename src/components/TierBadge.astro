@@ -1,4 +1,6 @@
 ---
+import { getT, type MessageKey } from '@cf-dam/i18n'
+
 /** Where an original lives, at a glance: hot, warm, cold or deep archive. */
 interface Props {
   storageClass: string
@@ -6,25 +8,27 @@ interface Props {
   compact?: boolean
 }
 const { storageClass, state, compact = false } = Astro.props
-const TIERS: Record<string, { label: string; tone: string }> = {
-  NAS: { label: 'Local', tone: 'nas' },
-  STANDARD: { label: 'Hot', tone: 'hot' },
-  INTELLIGENT_TIERING: { label: 'Auto-tiered', tone: 'warm' },
-  STANDARD_IA: { label: 'Warm', tone: 'warm' },
-  ONEZONE_IA: { label: 'Warm · 1 zone', tone: 'warm' },
-  GLACIER_IR: { label: 'Cold · instant', tone: 'cold' },
-  GLACIER: { label: 'Cold', tone: 'cold' },
-  DEEP_ARCHIVE: { label: 'Deep archive', tone: 'deep' },
+const t = getT(Astro.locals.lang)
+const TONES: Record<string, string> = {
+  NAS: 'nas',
+  STANDARD: 'hot',
+  INTELLIGENT_TIERING: 'warm',
+  STANDARD_IA: 'warm',
+  ONEZONE_IA: 'warm',
+  GLACIER_IR: 'cold',
+  GLACIER: 'cold',
+  DEEP_ARCHIVE: 'deep',
 }
-const tier = TIERS[storageClass] ?? { label: storageClass, tone: 'warm' }
+const known = storageClass in TONES
+const tier = { label: known ? t(`tierBadge.${storageClass}` as MessageKey) : storageClass, tone: TONES[storageClass] ?? 'warm' }
 const restoring = state === 'restoring'
 const restored = state === 'restored'
 ---
 <span class:list={['tier', `tier-${tier.tone}`, { compact }]} title={`${storageClass}${state ? ` · ${state}` : ''}`}>
   <span class="dot" aria-hidden="true"></span>
   {!compact && tier.label}
-  {restoring && !compact && ' · restoring'}
-  {restored && !compact && ' · restored'}
+  {restoring && !compact && ` · ${t('tierBadge.restoring')}`}
+  {restored && !compact && ` · ${t('tierBadge.restored')}`}
 </span>
 
 <style>

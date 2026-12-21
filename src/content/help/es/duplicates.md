@@ -3,11 +3,11 @@ title: "Duplicados"
 summary: "Encontrar archivos idénticos y copias parecidas, y quedarte con la mejor."
 section: Your photos
 order: 6
-review: machine
+review: ai-reviewed
 source: 7fde0a7267ff
 ---
 
-Los archivos acumulan copias: la misma foto subida dos veces, una exportación junto a su original, un JPEG guardado otra vez, la misma carpeta en dos discos. **Duplicados** las encuentra y te sugiere cuál conservar.
+Los archivos fotográficos acumulan copias: la misma foto subida dos veces, una exportación junto a su original, un JPEG guardado otra vez, la misma carpeta en dos discos. **Duplicados** las encuentra y te sugiere cuál conservar.
 
 ## Dos tipos
 
@@ -28,7 +28,7 @@ Cada grupo muestra todas las copias con su tamaño en píxeles, el tamaño del a
 4. **Tu elección**, y después la **mejor valorada**.
 5. Si no, la que llegó primero.
 
-El motivo se muestra para que puedas no estar de acuerdo: elige otra copia antes de pulsar el botón.
+El motivo se muestra para que puedas discrepar: elige otra copia antes de pulsar el botón.
 
 ## Conservar una
 

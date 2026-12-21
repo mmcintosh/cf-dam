@@ -3,11 +3,11 @@ title: "Aufträge"
 summary: "Jede Arbeit für einen Kunden von der Buchung bis zur Lieferung verfolgen: Shooting-Termine, Phasen, Alben, Galerien und was Aufmerksamkeit braucht."
 section: Sharing
 order: 4
-review: machine
+review: ai-reviewed
 source: 11fbcafb70a0
 ---
 
-Ein **Auftrag** ist eine Arbeit für einen Kunden: eine Hochzeit, ein Porträtshooting, ein Produktshooting. Er hält die Shooting-Termine fest, den Ort, wie weit die Arbeit ist, und seine Alben. Seine Galerien sind die Galerien seiner Alben. **Aufträge** ist der erste Reiter von **Kundenarbeit** im Menü, neben **Kunden** und **Kundengalerien**; wie Kunden sehen das nur **Administratoren**.
+Ein **Auftrag** ist eine Arbeit für einen Kunden: eine Hochzeit, ein Porträtshooting, ein Produktshooting. Er hält die Shooting-Termine fest, den Ort, wie weit die Arbeit ist, und seine Alben. Seine Galerien sind die Galerien seiner Alben. **Aufträge** ist der erste Reiter von **Kundenarbeit** im Menü, neben **Kunden** und **Kundengalerien**; wie bei den Kunden haben nur **Administratoren** Zugriff darauf.
 
 ## Einen Auftrag anlegen
 
@@ -28,16 +28,16 @@ Zwei Wechsel passieren von selbst, und der Verlauf vermerkt sie:
 - **Gebucht → Fotografiert**, wenn Fotos, die an den Shooting-Terminen aufgenommen wurden, im Archiv ankommen.
 - **→ Geliefert**, wenn du aus einem Album des Auftrags eine Galerie erstellst und dabei **Endgültige Lieferung** anhakst (siehe [Kundengalerien](/help/client-galleries)).
 
-Alles andere liegt bei dir. **Abgeschlossen** ist für den Moment, wenn die Arbeit erledigt und bezahlt ist.
+Alles andere liegt bei dir. **Abgeschlossen** ist für Aufträge, die erledigt und bezahlt sind.
 
 ## Alben und Galerien
 
 Auf der Seite des Auftrags listet **Alben** seine Alben mit ihren Fotos und Galerien:
 
 - **Album hinzufügen** nimmt ein vorhandenes Album in den Auftrag auf. Ein Album gehört höchstens zu einem Auftrag; ein Foto kann in mehreren sein.
-- **Neues Album mit den Fotos vom Shooting-Datum** erstellt eines aus allen Fotos, die an diesen Tagen aufgenommen wurden.
+- **Neues Album mit den Fotos von den Shooting-Tagen** erstellt eines aus allen Fotos, die an diesen Tagen aufgenommen wurden.
 - **Galerie erstellen** öffnet das Album mit dem Galerieformular, bereit zum Ausfüllen.
-- **Aus dem Auftrag nehmen** lässt das Album und seine Galerien, wie sie sind.
+- **Aus dem Auftrag nehmen** nimmt das Album aus dem Auftrag; das Album und seine Galerien bleiben, wie sie sind.
 
 Ein Album, das zu einem Auftrag gehört, zeigt oben auf seiner Seite einen Link zum Auftrag.
 
@@ -66,8 +66,8 @@ Wenn **Gelieferte Aufträge archivieren** eingeschaltet ist (auf der Seite **Spe
 
 - Bevor du es einschaltest, zeigt **Was würde jetzt archiviert?**, wie viele Aufträge, Originale und GB auf einmal kopiert würden (jeder Auftrag, der schon lange genug geliefert ist, zählt mit), was das Aufbewahren im Monat kostet und was das Hochladen einmalig kostet.
 - Jeder Teil einer Kopie wird beim Ankommen geprüft, und am Ende wird die Größe der Kopie verglichen. Eine unterbrochene Kopie macht dort weiter, wo sie stehen geblieben ist.
-- Wenn du einen Auftrag erneut lieferst, etwa nachdem du ihn zurück auf **Bearbeitung** gesetzt hast, beginnen seine Tage von vorn.
-- **Warm halten** auf der Seite eines Auftrags sorgt dafür, dass er nie automatisch archiviert wird (Nachbestellungen, Alben in Arbeit).
+- Wenn du einen Auftrag erneut lieferst, etwa nachdem du ihn zurück auf **Bearbeitung** gesetzt hast, beginnt die Frist von vorn.
+- **Schnell verfügbar halten** auf der Seite eines Auftrags sorgt dafür, dass er nie automatisch archiviert wird (Nachbestellungen, Alben in Arbeit).
 - **Jetzt archivieren** kopiert einen Auftrag sofort, in der Klasse, die du wählst (braucht die Berechtigung, Speicherverbindungen zu verwalten).
 - Originale, die nur auf einem Computer oder NAS liegen, archiviert dessen Helfer, wenn dieser Ordner nach S3 archiviert (**Computer und NAS**); sonst zeigt der Auftrag, wie viele außen vor bleiben.
 - Originale, die nach drei Versuchen nicht kopiert werden konnten, erscheinen als Warnung.

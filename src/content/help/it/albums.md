@@ -3,7 +3,7 @@ title: "Album"
 summary: "Raggruppare le foto a mano, per un lavoro, una storia o un cliente."
 section: Your photos
 order: 9
-review: machine
+review: ai-reviewed
 source: 10e13cc1a5c2
 ---
 
@@ -20,12 +20,12 @@ In **Album**, scrivi un nome in **Nome del nuovo album** e premi **Crea album**.
 
 La pagina Album mostra ogni album con la sua copertina (la prima foto, a meno che tu non ne scelga una) e quanti elementi contiene. Aprine uno per vederne le foto.
 
-## Rinominare, la copertina, togliere foto
+## Rinominare, scegliere la copertina, togliere foto
 
 In cima a un album:
 
 - **Rinomina** ne cambia il nome e la descrizione (la riga sotto il nome).
-- **Rimuovi foto o scegli la copertina…** mostra le foto dell’album con una casella su ciascuna. Spunta quelle da togliere e premi **Togli … dall’album**. Spuntane una sola e premi **Rendila copertina** per mostrarla nella pagina Album. Togliere una foto da un album non la elimina mai: resta nella libreria e negli altri album.
+- **Rimuovi foto o scegli la copertina…** mostra le foto dell’album con una casella di spunta su ciascuna. Spunta quelle da togliere e premi **Togli … dall’album**. Spuntane una sola e premi **Rendila copertina** per mostrarla nella pagina Album. Togliere una foto da un album non la elimina mai: resta nella libreria e negli altri album.
 - Anche la pagina di una foto elenca i suoi album: **×** accanto a uno la toglie da quell’album.
 
 ## Eliminare un album

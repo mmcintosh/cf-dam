@@ -3,7 +3,7 @@ title: "Correo"
 summary: "Enviar invitaciones, restablecimientos de contraseña y correos de galerías desde tu propio dominio: configurarlo, activarlo y qué hacer cuando se detiene."
 section: Settings
 order: 2
-review: machine
+review: ai-reviewed
 source: a8d41006e12b
 ---
 
@@ -15,7 +15,7 @@ El correo se configura en **Configuración → Correo**. Solo lo ven los adminis
 
 - Tu dominio en **Cloudflare DNS** (la misma cuenta de Cloudflare en la que funciona cf-dam).
 - El plan **Workers Paid**. El envío está incluido hasta 3.000 correos al mes; por encima, Cloudflare cobra una pequeña cantidad.
-- Una dirección desde la que enviar. Lo mejor es un **subdominio**, por ejemplo `cf-dam@dam.yourstudio.com`: el correo hacia y desde tu dirección principal queda exactamente como está, y los correos a clientes construyen su propia reputación.
+- Una dirección desde la que enviar. Lo mejor es un **subdominio**, por ejemplo `cf-dam@dam.yourstudio.com`: el correo hacia y desde tu dirección principal queda exactamente como está, y los correos a clientes se ganan su propia reputación.
 
 ## Configurarlo
 
@@ -24,7 +24,7 @@ El correo se configura en **Configuración → Correo**. Solo lo ven los adminis
    - **No** dejes que añada ni sustituya un registro `_dmarc` si ya tienes uno. Dos registros DMARC rompen DMARC para todo tu correo.
    - **No** actives **Email Routing** para un dominio cuyo correo se gestiona en otro sitio (Google, Microsoft, Purelymail…): se quedaría con el correo entrante de ese dominio.
 3. Junto al código de cf-dam, en un archivo llamado `.env.deploy`, pon la dirección de envío: `MAIL_FROM=cf-dam@dam.yourstudio.com`.
-4. Vuelve a desplegar. El despliegue comprueba que el dominio puede enviar y añade el correo solo si puede; si no, dice por qué y sigue sin él.
+4. Vuelve a desplegar. El despliegue comprueba que el dominio puede enviar y solo activa el correo si puede; si no, explica por qué y continúa sin él.
 5. Abre **Configuración → Correo**, rellena el **Nombre del estudio** y la dirección de **Las respuestas van a** (tu bandeja de entrada real) y pulsa **Activar el correo**.
 
 Activar el correo fija la dirección web a la que apuntan los enlaces de los correos: la que estás usando en ese momento, que se muestra en la página. Si más adelante mueves cf-dam a una dirección nueva, abre Configuración → Correo desde la dirección nueva y pulsa **Usar esta dirección**.
@@ -53,8 +53,8 @@ Todos los correos salen con el nombre de tu estudio, y las respuestas van a la d
 
 ## Qué se guarda
 
-Cada correo espera en una bandeja de salida hasta que se envía. Los enlaces que inician sesión o establecen una contraseña se quitan de ella en cuanto el correo ha salido, y un mensaje cuyo enlace ha caducado nunca se envía. La bandeja de salida no forma parte de las copias de seguridad del catálogo, y las entradas se borran a los 90 días.
+Cada correo espera en una bandeja de salida hasta que se envía. Los enlaces para iniciar sesión o establecer una contraseña se quitan de ella en cuanto el correo ha salido, y un mensaje cuyo enlace ha caducado nunca se envía. La bandeja de salida no forma parte de las copias de seguridad del catálogo, y las entradas se borran a los 90 días.
 
 ## La copia de staging
 
-Una copia de staging de cf-dam puede contener copias de clientes reales, así que solo envía correo a las direcciones de su lista de permitidas (`STAGING_MAIL_ALLOW_TO` en `.env.deploy`). Todo lo demás se descarta, nunca se envía.
+Una copia de staging de cf-dam puede contener copias de clientes reales, así que solo envía correo a las direcciones de su lista de direcciones permitidas (`STAGING_MAIL_ALLOW_TO` en `.env.deploy`). Todo lo demás se descarta, nunca se envía.

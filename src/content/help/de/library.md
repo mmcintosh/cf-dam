@@ -3,23 +3,23 @@ title: "Die Bibliothek"
 summary: "Deine Fotos durchsehen, eingrenzen, bewerten und markieren, und viele auf einmal bearbeiten."
 section: Your photos
 order: 1
-review: machine
-source: d2c045af1f21
+review: ai-reviewed
+source: ff95eca62f71
 ---
 
 Die **Bibliothek** zeigt jedes Foto und Video, das neueste zuerst, in Reihen, die die Form jedes Fotos beibehalten. Scroll nach unten und drücke **Mehr laden**, um weiter zurückzugehen.
 
 ## Eingrenzen
 
-- **Filter** links: Stichwörter, Bewertung, Farbmarkierung, ausgewählt oder abgelehnt, Jahr, Kamera, Objektiv, Ort, Urheber, Dateityp, wo das Original liegt, Quer- oder Hochformat, mit oder ohne GPS und mehr. Jeder zeigt, wie viele Fotos passen. Wähle so viele, wie du willst; **Alle entfernen** fängt neu an. Administratoren sehen außerdem **Kunden** und **Aufträge**: Die Fotos eines Auftrags sind die in seinen Alben.
-- **Personen:** **Mit Personen**, oder wie viele (eine, 2–5, 6 oder mehr), oder **Ohne Personen**. Jede sichtbare Person zählt, auch weit weg in einer Menge oder einer Landschaft. Siehe [Personen auf Fotos](/help/ai-review). Falsch? Auf der Seite des Fotos korrigieren, oder Fotos auswählen und **Personen…** wählen.
+- **Filter** links: Stichwörter, Bewertung, Farbmarkierung, ausgewählt oder abgelehnt, Jahr, Kamera, Objektiv, Ort, Urheber, Dateityp, wo das Original liegt, Quer- oder Hochformat, mit oder ohne GPS und mehr. Jeder zeigt, wie viele Fotos passen. Wähle so viele, wie du willst; **Alle entfernen** setzt alles zurück. Administratoren sehen außerdem **Kunden** und **Aufträge**: Die Fotos eines Auftrags sind die in seinen Alben.
+- **Personen:** **Mit Personen**, oder wie viele (eine, 2–5, 6 oder mehr), oder **Ohne Personen**. Jede sichtbare Person zählt, auch weit weg in einer Menge oder einer Landschaft. Siehe [Personen auf Fotos](/help/ai-review#personen-auf-fotos). Falsch? Auf der Seite des Fotos korrigieren, oder Fotos auswählen und **Personen…** wählen.
 - **Stichwörter:** Tippe in **Stichwort suchen**, um eines in einer langen Liste zu finden. Die meistgenutzten stehen oben; **Alle anzeigen** zeigt den Rest.
 - **Die Zeitleiste** oben zeigt, wie viele Fotos du pro Monat hast. Klick auf einen Monat, um nur diese zu sehen.
 - **Sortierung** nach **Aufnahmedatum** oder **Zuletzt hinzugefügt**.
 - **Suche** mit dem Feld oben auf jeder Seite. Siehe [Suchen](/help/search).
 - **Gespeicherte Suchen:** Drücke **Diese Suche speichern** bei den Filtern, um die aktuellen Filter und Suchwörter unter einem Namen oben bei den Filtern aufzubewahren.
 
-Die Adresse der Seite enthält deine Filter, so kannst du eine Ansicht als Lesezeichen speichern oder an eine Kollegin oder einen Kollegen schicken, die auch Zugang haben.
+Die Adresse der Seite enthält deine Filter, so kannst du eine Ansicht als Lesezeichen speichern oder an eine Kollegin oder einen Kollegen schicken, die oder der ebenfalls Zugang hat.
 
 ## Genauer hinsehen
 
@@ -41,15 +41,15 @@ Bei einem geöffneten oder im Raster ausgewählten Foto:
 | **I** | Details zeigen oder verbergen |
 | **Esc** | Schließen |
 
-Im Raster bewegen die Pfeiltasten zwischen den Fotos, **Enter** öffnet eines, **Space** wählt es aus, **Shift+A** wählt alles Angezeigte aus, und **Esc** hebt die Auswahl auf.
+Im Raster springen die Pfeiltasten von Foto zu Foto, **Enter** öffnet eines, **Leertaste** wählt es aus, **Umschalt+A** wählt alles Angezeigte aus, und **Esc** hebt die Auswahl auf.
 
 ## Viele Fotos auf einmal bearbeiten
 
-Wähle Fotos mit **⌘-click** (Mac) oder **Ctrl-click** (Windows) aus, oder mit **Shift-click** eine ganze Reihe. Eine Leiste erscheint mit allem, was du mit allen auf einmal tun kannst:
+Wähle Fotos mit **⌘-Klick** (Mac) oder **Strg-Klick** (Windows) aus, oder mit **Umschalt-Klick** eine ganze Reihe. Eine Leiste erscheint mit allem, was du mit allen auf einmal tun kannst:
 
 - bewerten, markieren, auswählen oder ablehnen;
 - Stichwörter hinzufügen (**Verschlagworten**);
-- **Zum Album hinzufügen**;
+- **Zum Album hinzufügen…**;
 - in allen eine Person benennen (**Person benennen…**, dann **Hinzufügen** oder **Entfernen**): siehe [Personen auf Fotos](/help/people-in-photos);
 - eine **Vorlage…** anwenden (leere Felder füllen oder überschreiben): siehe [Vorlagen](/help/presets);
 - **KI…**: noch einmal analysieren oder Alternativtext, Bildunterschriften oder Stichwörter der KI dort nutzen, wo sie leer sind: siehe [KI-Prüfung](/help/ai-review);

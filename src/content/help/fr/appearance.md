@@ -3,21 +3,21 @@ title: "Apparence et accessibilité"
 summary: "Clair ou sombre, texte plus grand, contraste renforcé, une police plus lisible, et utiliser cf-dam au clavier ou avec un lecteur d’écran."
 section: Settings
 order: 1
-review: machine
+review: ai-reviewed
 source: be805092e49a
 ---
 
-cf-dam doit être confortable pour tout le monde, y compris les personnes malvoyantes, daltoniennes, sensibles aux mouvements, ou qui utilisent un clavier ou un lecteur d’écran. Vos choix sont conservés dans votre compte : ils vous suivent sur tous les ordinateurs où vous vous connectez.
+cf-dam doit être agréable à utiliser pour tout le monde, y compris les personnes malvoyantes, daltoniennes, sensibles aux mouvements, ou qui utilisent un clavier ou un lecteur d’écran. Vos choix sont conservés dans votre compte : ils vous suivent sur tous les ordinateurs où vous vous connectez.
 
 ## Langue
 
-cf-dam parle français, anglais, espagnol, allemand et italien. Choisissez la vôtre dans la **liste des langues en bas du menu**, ou dans **Compte → Langue**, où **Celle de mon navigateur** suit la langue de votre navigateur. Le choix est conservé avec votre compte.
+cf-dam parle français, anglais, espagnol, allemand et italien. Choisissez la vôtre dans la **liste des langues en bas du menu**, ou dans **Compte → Langue**, où **Celle de mon navigateur** suit la langue de votre navigateur. Le choix est conservé dans votre compte.
 
 Les détails de vos photos, les mots-clés et les albums restent tels qu’ils ont été écrits. Les suggestions de l’IA sont rédigées dans la langue choisie dans **Analyse par IA**.
 
 ## Clair ou sombre
 
-Le **bouton soleil/lune** en bas du menu passe immédiatement du clair au sombre. Le sombre convient pour regarder des photos ; le clair peut être plus confortable pour lire et dans les pièces lumineuses.
+Le **bouton soleil/lune** en bas du menu bascule immédiatement entre clair et sombre. Le thème sombre convient pour regarder des photos ; le clair peut être plus confortable pour lire et dans les pièces lumineuses.
 
 Sous **Compte → Apparence → Thème**, vous pouvez aussi choisir **Comme cet ordinateur**, qui suit le réglage clair ou sombre de votre ordinateur.
 
@@ -41,9 +41,9 @@ Le zoom de votre navigateur (**Ctrl** ou **⌘** et **+**) fonctionne aussi, en 
 ## Utiliser le clavier
 
 - **Tab** passe d’un lien ou d’un bouton à l’autre ; un contour bien visible montre où vous êtes.
-- Le premier **Tab** sur n’importe quelle page propose **Aller au contenu**, qui saute le menu.
+- Sur n’importe quelle page, le premier appui sur **Tab** propose **Aller au contenu**, qui saute le menu.
 - **⌘K** (Mac) ou **Ctrl+K** (Windows) mène à la recherche.
-- La photothèque a des raccourcis pour se déplacer, ouvrir, noter et attribuer des libellés aux photos : voir [La photothèque](/help/library).
+- La photothèque a des raccourcis pour se déplacer entre les photos, les ouvrir, les noter et leur attribuer des libellés : voir [La photothèque](/help/library).
 
 ## Lecteurs d’écran
 

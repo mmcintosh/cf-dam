@@ -3,7 +3,7 @@ title: "Computer und NAS"
 summary: "Der kleine Helfer, der Fotos auf deinem NAS oder Computer katalogisiert, ohne sie zu verschieben, und wie du ihn einrichtest."
 section: Computers and NAS
 order: 1
-review: machine
+review: ai-reviewed
 source: 0e388b9de416
 ---
 
@@ -14,21 +14,21 @@ Du kannst mehrere Helfer haben, zum Beispiel einen auf dem NAS und einen auf ein
 ## Was der Helfer macht
 
 - Er liest die Details jedes Fotos (Kamera, Datum, Ort, Stichwörter, Bildunterschriften) und erstellt ein Vorschaubild und eine Vorschau.
-- Er liest auch die XMP-Begleitdatei des Fotos, falls es eine hat (`IMG_1234.xmp` neben einer RAW-Datei, wie Lightroom sie speichert, oder `IMG_1234.CR2.xmp`). Was in der Begleitdatei steht (Bildunterschrift, Stichwörter, Bewertung, Farbmarkierung, Ort), hat Vorrang vor dem, was in der Datei steht. Lightroom schreibt Begleitdateien nur, wenn in den Katalogeinstellungen **Änderungen automatisch in XMP speichern** (*Automatically write changes into XMP*) eingeschaltet ist, oder nach **Metadaten › Metadaten in Datei speichern** (*Metadata › Save Metadata to File*). Wird eine Begleitdatei später erneut gespeichert, liest der Helfer, was jetzt darin steht, ohne neue Vorschauen zu erstellen. Ein Feld, das auch in cf-dam geändert wurde, behält die neuere der beiden Bearbeitungen; die andere steht auf der Seite des Fotos unter **Frühere Werte**. In Lightroom hinzugefügte oder entfernte Stichwörter werden auch hier hinzugefügt oder entfernt, es sei denn, ein Stichwort wurde seitdem in cf-dam hinzugefügt.
+- Er liest auch die XMP-Begleitdatei des Fotos, falls es eine hat (`IMG_1234.xmp` neben einer RAW-Datei, wie Lightroom sie speichert, oder `IMG_1234.CR2.xmp`). Was in der Begleitdatei steht (Bildunterschrift, Stichwörter, Bewertung, Farbmarkierung, Ort), hat Vorrang vor dem, was in der Datei steht. Lightroom schreibt Begleitdateien nur, wenn in den Katalogeinstellungen **Änderungen automatisch in XMP speichern** (*Automatically write changes into XMP*) eingeschaltet ist, oder nach **Metadaten › Metadaten in Datei speichern** (*Metadata › Save Metadata to File*). Wird eine Begleitdatei später erneut gespeichert, liest der Helfer, was jetzt darin steht, ohne neue Vorschauen zu erstellen. Ein Feld, das auch in cf-dam geändert wurde, behält die neuere der beiden Bearbeitungen; die andere steht auf der Seite des Fotos unter **Frühere Werte**. In Lightroom hinzugefügte oder entfernte Stichwörter werden auch hier hinzugefügt oder entfernt, es sei denn, das Stichwort wurde seitdem in cf-dam hinzugefügt.
 - Er schickt sie an cf-dam, damit die Fotos in der Bibliothek erscheinen und sich durchsuchen, verschlagworten und teilen lassen.
 - Er scannt regelmäßig neu und erfasst neue, geänderte, umbenannte und gelöschte Fotos. Verschwindet die Datei eines Fotos, wird es als **fehlend** markiert, aber nie aus dem Katalog gelöscht. Eine erneut gespeicherte Datei (retuschiert, zugeschnitten, mit korrigiertem Datum) bleibt dasselbe Foto. Ein anderes Foto, das unter einem Namen gespeichert wird, den cf-dam schon kennt (etwa weil die Nummerierung einer Kamera wieder von vorn beginnt), wird zu einem neuen Foto, wenn die Datei das eindeutig zeigt: eine andere Kamera oder ein anderes Bild, zu einer anderen Zeit aufgenommen. Das frühere Foto wird dann als fehlend markiert und behält seine Stichwörter, Bildunterschriften und eine etwaige archivierte Kopie.
 - Auf Wunsch kopiert er Originale in einen Archiv-Bucket (siehe [Originale archivieren und wiederherstellen](/help/archiving)).
 - Beim ersten großen Scan schickt er zuerst alle Vorschaubilder, damit sich die Bibliothek schnell füllt, und danach die größeren Vorschauen.
 
-Er **liest** deine Fotoordner nur. Die eigenen Ordner von Synology (`@eaDir`, `#recycle`), Mac- und Windows-Kram und Lightroom-Caches werden immer übersprungen.
+Er **liest** deine Fotoordner nur. Die eigenen Ordner von Synology (`@eaDir`, `#recycle`), Systemdateien von Mac und Windows und Lightroom-Caches werden immer übersprungen.
 
 ## Einen Helfer hinzufügen
 
-Drücke auf **Computer und NAS** auf **Computer oder NAS hinzufügen** und wähle, wo er laufen soll. Die Seite zeigt dir für jeden Fall die genauen Schritte; hier ist der Überblick.
+Drücke auf der Seite **Computer und NAS** auf **Computer oder NAS hinzufügen** und wähle, wo er laufen soll. Die Seite zeigt dir für jeden Fall die genauen Schritte; hier ist der Überblick.
 
 ### Auf einem NAS
 
-Der Helfer läuft als **Docker-Container**, ein übliches Verfahren, um kleine Programme auf einem NAS laufen zu lassen. Wähle dein NAS unter **Welches NAS?**, und cf-dam zeigt dir die Schritte dafür, mit einer fertigen Einrichtungsdatei (einer „Compose-Datei“) zum Kopieren:
+Der Helfer läuft als **Docker-Container**; so lässt man üblicherweise kleine Programme auf einem NAS laufen. Wähle dein NAS unter **Welches NAS?**, und cf-dam zeigt dir die Schritte dafür, mit einer fertigen Einrichtungsdatei (einer „Compose-Datei“) zum Kopieren:
 
 | NAS | Wohin die Einrichtungsdatei kommt |
 | --- | --- |
@@ -50,10 +50,10 @@ NAS-Modelle von **WD My Cloud und Buffalo** können kein Docker ausführen. Lass
 
 ### Auf einem Mac oder Windows-PC
 
-1. Installiere **Node.js 24** (den LTS-Installer) von [nodejs.org](https://nodejs.org), falls es noch nicht da ist.
+1. Installiere **Node.js 24** (den LTS-Installer) von [nodejs.org](https://nodejs.org), falls es noch nicht installiert ist.
 2. Entpacke den Helfer und öffne in seinem Ordner ein Terminal (Mac: **Terminal**; Windows: **PowerShell**).
 3. Führe den Befehl aus, den die Seite zeigt. Er enthält schon die Adresse deines Archivs.
-4. Wenn macOS auf dem Mac fragt, ob `node` deinen Bilder-Ordner, Laufwerke oder Netzwerkvolumes lesen darf, **erlaube es**.
+4. Wenn macOS fragt, ob `node` deinen Bilder-Ordner, Laufwerke oder Netzwerkvolumes lesen darf, **erlaube es**.
 
 Der Helfer startet von selbst, sobald du dich am Computer anmeldest, und zwar als du, damit er deine Laufwerke und Freigaben sieht.
 
@@ -68,7 +68,7 @@ Der Helfer bekommt einen Schlüssel, mit dem er nur Fotos an dieses Archiv schic
 
 ## Ordner auswählen
 
-Wähle unter dem Helfer bei **Ordner** einen Ordner aus der Liste (sie zeigt die freigegebenen Ordner deines NAS und die Ordner darin, so wie das NAS sie benennt, etwa `/volume1/photo/2024`) und drücke **Diesen Ordner indizieren**. Der erste Scan startet sofort. Bei jedem Ordner steht, wann er zuletzt gescannt wurde. Ordner auf Wechsellaufwerken sind als solche gekennzeichnet und erscheinen offline, solange das Laufwerk nicht angeschlossen ist.
+Wähle unter dem Helfer bei **Ordner** einen Ordner aus der Liste (sie zeigt die freigegebenen Ordner deines NAS und die Ordner darin, so wie das NAS sie benennt, etwa `/volume1/photo/2024`) und drücke **Diesen Ordner indizieren**. Der erste Scan startet sofort. Bei jedem Ordner steht, wann er zuletzt gescannt wurde. Ordner auf Wechsellaufwerken sind als solche gekennzeichnet und werden als offline angezeigt, solange das Laufwerk nicht angeschlossen ist.
 
 **Entfernen** beendet die Indizierung eines Ordners. Seine Fotos bleiben in cf-dam, als fehlend markiert.
 

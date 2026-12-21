@@ -3,13 +3,13 @@ title: "Amazon S3 verbinden"
 summary: "Eine Schritt-für-Schritt-Anleitung, vom Eröffnen eines Amazon-Web-Services-Kontos bis dahin, dass cf-dam dort Originale ablegt."
 section: Where photos are kept
 order: 2
-review: machine
+review: ai-reviewed
 source: 63cdd90c1d97
 ---
 
 Amazon kennt man vor allem als Shop, aber über ein eigenes Geschäft, **Amazon Web Services (AWS)**, vermietet es auch Speicherplatz. Der Speicherdienst heißt **S3**. Viele Fotografen nutzen ihn, weil ein Teil davon, **Glacier Deep Archive**, ein Terabyte für etwa einen Dollar im Monat aufbewahrt.
 
-Diese Anleitung bringt dich von null bis dahin, dass cf-dam Originale in S3 speichert. Plane beim ersten Mal etwa 30 Minuten ein. Du brauchst eine E-Mail-Adresse, ein Telefon und eine Kredit- oder Debitkarte.
+Diese Anleitung führt dich vom allerersten Schritt bis dahin, dass cf-dam Originale in S3 speichert. Plane beim ersten Mal etwa 30 Minuten ein. Du brauchst eine E-Mail-Adresse, ein Telefon und eine Kredit- oder Debitkarte.
 
 > Für cf-dam brauchst du Amazon nicht. Originale können im eigenen Speicher von Cloudflare bleiben oder auf deinem NAS. Komm hierher zurück, wenn du günstigen Langzeitspeicher möchtest.
 
@@ -19,7 +19,7 @@ Dein AWS-Konto ist von jedem Amazon-Einkaufskonto getrennt, auch wenn es dieselb
 
 1. Geh zu [aws.amazon.com](https://aws.amazon.com) und wähle **Create an AWS account**.
 2. Gib eine E-Mail-Adresse und einen Kontonamen an (der Name deines Studios passt gut). AWS schickt dir einen Code, um die Adresse zu bestätigen.
-3. Wähle ein starkes Passwort. Diese erste Anmeldung ist der **root user**: der allmächtige Besitzer des Kontos. Bewahre sein Passwort in deinem Passwortmanager auf.
+3. Wähle ein starkes Passwort. Diese erste Anmeldung ist der **root user**: der allmächtige Besitzer des Kontos. Bewahre sein Passwort in deinem Passwort-Manager auf.
 4. Trag deine Kontaktdaten und eine Zahlungskarte ein. AWS belastet die Karte eventuell kurz mit einem kleinen Betrag, um sie zu prüfen.
 5. Bestätige deine Telefonnummer mit dem Code, den AWS schickt.
 6. Wähle einen Tarif. Neue Konten starten in jedem Fall mit etwas Gratisguthaben.
@@ -55,7 +55,7 @@ Du brauchst deine **AWS account ID**: die 12-stellige Zahl im Menü unter deinem
 
 1. Öffne in cf-dam **Speicher** und drücke **Verbindung hinzufügen**.
 2. Wähle **Amazon S3**, dann **Schlüssellos: eine IAM-Rolle (empfohlen)**.
-3. Trag einen **Name**, den Namen des **Bucket**, den Code der **Region** und, wenn du magst, einen **Ordner im Bucket** wie `cf-dam` ein.
+3. Trag unter **Name** einen Namen ein, unter **Bucket** den Namen des Buckets, unter **Region** den Code der Region und, wenn du magst, unter **Ordner im Bucket** einen Ordner wie `cf-dam`.
 4. **Rollen-ARN:** Tippe `arn:aws:iam::`, dann deine 12-stellige Konto-ID, dann `:role/cf-dam`. Zum Beispiel: `arn:aws:iam::123456789012:role/cf-dam`. (Die Rolle legst du gleich an.)
 5. Drücke **Hinzufügen und testen**. cf-dam öffnet die Seite der neuen Verbindung.
 6. Auf dieser Seite ist **AWS-Einrichtung für diese schlüssellose Verbindung** aufgeklappt. Dort stehen drei Dinge zum Kopieren: eine **URL und Audience des Identitätsanbieters**, eine **Vertrauensrichtlinie** und eine **Berechtigungsrichtlinie**.
@@ -65,14 +65,14 @@ Jetzt in der AWS-Konsole:
 7. Such nach **IAM** und öffne es. Wähle **Identity providers**, dann **Add provider**.
 8. Wähle **OpenID Connect**. Füge die **Provider-URL** und die **Audience** aus cf-dam ein. Wähle **Add provider**.
 9. Wähle in IAM **Roles**, dann **Create role**.
-10. Wähle **Custom trust policy**, lösche, was im Feld steht, und füge die **Vertrauensrichtlinie** aus cf-dam ein (der Knopf **Kopieren** kopiert sie). Wähle **Next**.
-11. Überspring die Liste der Berechtigungen (wähle **Next**). Nenne die Rolle genau `cf-dam`, dann **Create role**.
+10. Wähle **Custom trust policy**, lösche, was im Feld steht, und füge die **Vertrauensrichtlinie** aus cf-dam ein (die Schaltfläche **Kopieren** kopiert sie). Wähle **Next**.
+11. Überspring die Liste der Berechtigungen (wähle **Next**). Nenne die Rolle genau `cf-dam` und wähle dann **Create role**.
 12. Öffne die neue Rolle. Wähle unter **Permissions** die Option **Add permissions**, dann **Create inline policy**.
-13. Wähle **JSON**, lösche, was dort steht, und füge die **Berechtigungsrichtlinie** aus cf-dam ein. Wähle **Next**, nenne sie `cf-dam-bucket` und dann **Create policy**.
+13. Wähle **JSON**, lösche, was dort steht, und füge die **Berechtigungsrichtlinie** aus cf-dam ein. Wähle **Next**, nenne sie `cf-dam-bucket` und wähle **Create policy**.
 
 Zurück in cf-dam drückst du bei der Verbindung auf **Testen**. „Verbunden: Ein Testobjekt wurde geschrieben, zurückgelesen und gelöscht.“ heißt, du bist fertig.
 
-Die Berechtigungsrichtlinie lässt cf-dam nur in **diesen einen Bucket** (und Ordner): Es kann dort Dateien hinzufügen, lesen, löschen und wiederherstellen und sie auflisten. Alles andere in deinem AWS-Konto kann es nicht anfassen.
+Die Berechtigungsrichtlinie lässt cf-dam nur in **diesen einen Bucket** (und Ordner): cf-dam kann dort Dateien hinzufügen, lesen, löschen und wiederherstellen und sie auflisten. Alles andere in deinem AWS-Konto kann es nicht anfassen.
 
 ### Mit Zugriffsschlüsseln
 
@@ -96,10 +96,10 @@ Die Berechtigungsrichtlinie lässt cf-dam nur in **diesen einen Bucket** (und Or
 
 4. Nenne die Richtlinie `cf-dam-bucket` und leg sie an.
 5. Wähle auf dem Reiter **Security credentials** des Benutzers **Create access key**, nimm **Application running outside AWS** und leg ihn an.
-6. AWS zeigt eine **Access key ID** und einen **Secret access key**. Das Geheimnis wird **nur ein einziges Mal** angezeigt: Lass diese Seite offen.
+6. AWS zeigt eine **Access key ID** und einen **Secret access key**. Der geheime Schlüssel wird **nur ein einziges Mal** angezeigt: Lass diese Seite offen.
 7. In cf-dam: **Speicher → Verbindung hinzufügen → Amazon S3 → Zugriffsschlüssel**. Trag Name, Bucket, Region und Ordner ein, füge beide Schlüssel ein und drücke **Hinzufügen und testen**.
 
-cf-dam verschlüsselt das Geheimnis, bevor es gespeichert wird, und zeigt es nie wieder an. Schick Schlüssel nie per E-Mail und füge sie nirgendwo sonst ein.
+cf-dam verschlüsselt den geheimen Schlüssel, bevor er gespeichert wird, und zeigt es nie wieder an. Schick Schlüssel nie per E-Mail und füge sie nirgendwo sonst ein.
 
 ## 5. Wenn du direkt in diesen Bucket hochlädst
 
@@ -108,7 +108,7 @@ Wenn du im Browser zu einer S3-Verbindung hochlädst, gehen die Dateien direkt v
 1. Drücke in cf-dam auf der Seite der Verbindung unter **Hochladen aus dem Browser** neben der Regel auf **Kopieren**.
 2. Öffne in der AWS-Konsole den Bucket, dann **Permissions**, scroll zu **Cross-origin resource sharing (CORS)** und wähle **Edit**.
 3. Füge die Regel ein und wähle **Save changes**.
-4. Drücke zurück in cf-dam auf **Hochladen aus diesem Browser testen**.
+4. Drücke dann in cf-dam auf **Hochladen aus diesem Browser testen**.
 
 Das brauchst du nicht, wenn deine Fotos nur durch Importieren oder Verschieben nach S3 gelangen.
 
@@ -138,4 +138,4 @@ Die Preise für deine Region findest du auf [Amazons S3-Preisseite](https://aws.
 | Die Rolle wird nicht gefunden | Im Rollen-ARN ist ein Tippfehler, oder die Rolle heißt nicht `cf-dam`. |
 | Uploads scheitern mit einem Netzwerkfehler | Die CORS-Regel des Buckets fehlt (Schritt 5): **Hochladen aus diesem Browser testen** sagt es dir. |
 
-Kommst du immer noch nicht weiter? Das [Glossar](/help/glossary) erklärt die AWS-Begriffe. Einen Tippfehler in der Rolle oder den Schlüsseln behebst du mit **Bearbeiten** auf der Seite der Verbindung. Eine Verbindung, die nie funktioniert hat, kannst du auch **Entfernen** und neu anfangen (cf-dam entfernt keine, die noch Originale enthält oder die etwas nutzt: Die Seite sagt, was).
+Kommst du immer noch nicht weiter? Das [Glossar](/help/glossary) erklärt die AWS-Begriffe. Einen Tippfehler in der Rolle oder den Schlüsseln behebst du mit **Bearbeiten** auf der Seite der Verbindung. Eine Verbindung, die nie funktioniert hat, kannst du auch mit **Entfernen** löschen und neu anfangen (cf-dam entfernt keine, die noch Originale enthält oder von etwas genutzt wird: Die Seite sagt dir, wovon).

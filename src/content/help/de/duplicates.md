@@ -3,7 +3,7 @@ title: "Duplikate"
 summary: "Identische Dateien und Doppelgänger finden und die beste Fassung behalten."
 section: Your photos
 order: 6
-review: machine
+review: ai-reviewed
 source: 7fde0a7267ff
 ---
 
@@ -28,7 +28,7 @@ Jede Gruppe zeigt jede Kopie mit Größe in Pixeln, Dateigröße, Dateityp, Datu
 4. **Deine Auswahl**, dann die **höher bewertete**.
 5. Sonst die, die zuerst hinzugekommen ist.
 
-Die Begründung wird angezeigt, damit du widersprechen kannst: Wähle einfach eine andere Kopie, bevor du den Knopf drückst.
+Die Begründung wird angezeigt, damit du widersprechen kannst: Wähle einfach eine andere Kopie, bevor du auf die Schaltfläche drückst.
 
 ## Eine behalten
 

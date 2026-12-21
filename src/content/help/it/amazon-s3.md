@@ -1,15 +1,15 @@
 ---
 title: "Collegare Amazon S3"
-summary: "Una guida passo passo, dall’apertura di un account Amazon Web Services fino a cf-dam che ci conserva gli originali."
+summary: "Una guida passo passo, dall’apertura di un account Amazon Web Services fino a quando cf-dam vi conserva gli originali."
 section: Where photos are kept
 order: 2
-review: machine
+review: ai-reviewed
 source: 63cdd90c1d97
 ---
 
 Amazon è nota soprattutto come negozio, ma noleggia anche spazio di archiviazione tramite un’attività separata, **Amazon Web Services (AWS)**. Il suo servizio di archiviazione si chiama **S3**. Molti fotografi lo usano perché una sua parte, **Glacier Deep Archive**, conserva un terabyte per circa un dollaro al mese.
 
-Questa guida ti porta da zero a cf-dam che archivia gli originali in S3. La prima volta conta circa 30 minuti. Ti servono un indirizzo email, un telefono e una carta di credito o di debito.
+Questa guida ti accompagna da zero fino a quando cf-dam conserva gli originali in S3. La prima volta calcola circa 30 minuti. Ti servono un indirizzo email, un telefono e una carta di credito o di debito.
 
 > Non ti serve Amazon per usare cf-dam. Gli originali possono restare nell’archiviazione di Cloudflare o sul tuo NAS. Torna qui quando vuoi un’archiviazione economica a lungo termine.
 
@@ -24,7 +24,7 @@ Il tuo account AWS è separato da qualsiasi account per gli acquisti su Amazon, 
 5. Conferma il tuo numero di telefono con il codice che AWS ti invia.
 6. Scegli un piano. I nuovi account partono comunque con un po’ di credito gratuito.
 
-> **Sul piano Free:** al momento in cui scriviamo, il piano Free termina dopo sei mesi (o quando finisce il credito), e un account non aggiornato entro allora viene chiuso, insieme ai suoi file. Un archivio deve durare: scegli il piano **Paid** fin dall’inizio, oppure imposta un promemoria per aggiornarlo. Paghi solo ciò che usi.
+> **Sul piano Free:** al momento in cui scriviamo, il piano Free termina dopo sei mesi (o quando finisce il credito), e un account che entro quella data non è passato al piano a pagamento viene chiuso, insieme ai suoi file. Un archivio deve durare: scegli il piano **Paid** fin dall’inizio, oppure imposta un promemoria per passarci. Paghi solo ciò che usi.
 
 ## 2. Proteggi l’account
 
@@ -72,7 +72,7 @@ Ora nella console AWS:
 
 Torna in cf-dam e premi **Prova** sulla connessione. «Connesso: un oggetto di prova è stato scritto, riletto ed eliminato» vuol dire che hai finito.
 
-La policy di autorizzazioni fa entrare cf-dam solo in **quel bucket** (e in quella cartella): lì può aggiungere, leggere, eliminare e ripristinare file, ed elencarli. Non può toccare nient’altro nel tuo account AWS.
+La policy di autorizzazioni consente a cf-dam di accedere solo a **quel bucket** (e in quella cartella): lì può aggiungere, leggere, eliminare e ripristinare file, ed elencarli. Non può toccare nient’altro nel tuo account AWS.
 
 ### Con le chiavi di accesso
 
@@ -105,16 +105,16 @@ cf-dam cifra il segreto prima di salvarlo e non lo mostra mai più. Non inviare 
 
 Quando carichi dal browser su una connessione S3, i file vanno direttamente dal tuo computer ad Amazon. Il bucket deve consentirlo:
 
-1. Nella pagina della connessione in cf-dam, sotto **Caricare dal browser**, premi **Copia** accanto alla regola.
+1. Nella pagina della connessione in cf-dam, sotto **Caricamento dal browser**, premi **Copia** accanto alla regola.
 2. Nella console AWS, apri il bucket, poi **Permissions**, scorri fino a **Cross-origin resource sharing (CORS)** e scegli **Edit**.
 3. Incolla la regola e scegli **Save changes**.
-4. Tornato in cf-dam, premi **Provare il caricamento da questo browser**.
+4. Di nuovo in cf-dam, premi **Prova il caricamento da questo browser**.
 
 Non ti serve se le tue foto arrivano in S3 solo tramite importazione o spostamento.
 
 ## 6. Rendilo predefinito (facoltativo)
 
-Nella pagina della connessione, premi **Imposta come predefinita** per mandarci i nuovi caricamenti. Puoi comunque scegliere un’altra destinazione nella finestra di caricamento.
+Nella pagina della connessione, premi **Imposta come predefinita** per mandarci i nuovi caricamenti. Puoi comunque scegliere un’altra destinazione nel riquadro di caricamento.
 
 ## Quanto costa
 
@@ -123,8 +123,8 @@ Nella pagina della connessione, premi **Imposta come predefinita** per mandarci 
 | Archiviare in S3 Standard | 23 $ per terabyte al mese |
 | Archiviare in Glacier Deep Archive | 1 $ per terabyte al mese (permanenza minima di 180 giorni) |
 | Recuperare un file da Deep Archive | circa 20 $ per terabyte (opzione «Bulk», più economica: circa 2,50 $), più un’attesa fino a 12 o 48 ore |
-| Scaricare fuori da AWS | circa 90 $ per terabyte dopo i primi 100 GB al mese |
-| Miniature e anteprime di cf-dam | niente da Amazon: sono in Cloudflare |
+| Scaricare dati da AWS verso l’esterno | circa 90 $ per terabyte dopo i primi 100 GB al mese |
+| Miniature e anteprime di cf-dam | nessun costo presso Amazon: sono in Cloudflare |
 
 Controlla la [pagina dei prezzi di S3 di Amazon](https://aws.amazon.com/s3/pricing/) per la tua regione. Vedi [Archiviare e ripristinare](/help/archiving) per spostare le foto in Glacier e recuperarle.
 
@@ -136,6 +136,6 @@ Controlla la [pagina dei prezzi di S3 di Amazon](https://aws.amazon.com/s3/prici
 | Un messaggio sulla regione, o un «redirect» | Il codice della regione in cf-dam non corrisponde alla regione del bucket. |
 | Not authorized to perform `sts:AssumeRoleWithWebIdentity` | Senza chiavi: l’URL o l’audience del provider di identità, o la policy di attendibilità del ruolo, non corrispondono a ciò che ha mostrato cf-dam. Copiali di nuovo. |
 | The role can't be found | L’ARN del ruolo ha un errore di battitura, oppure il ruolo non si chiama `cf-dam`. |
-| I caricamenti non riescono con un errore di rete | Manca la regola CORS del bucket (passo 5): **Provare il caricamento da questo browser** lo segnala. |
+| I caricamenti non riescono con un errore di rete | Manca la regola CORS del bucket (passo 5): **Prova il caricamento da questo browser** lo segnala. |
 
-Ancora bloccato? Il [glossario](/help/glossary) spiega i termini di AWS. Un errore di battitura nel ruolo o nelle chiavi si corregge con **Modifica** nella pagina della connessione. Con **Rimuovi** puoi anche togliere una connessione che non ha mai funzionato e ricominciare (cf-dam non rimuove una connessione che contiene ancora originali o che qualcosa usa: la pagina dice cosa).
+Ancora problemi? Il [glossario](/help/glossary) spiega i termini di AWS. Un errore di battitura nel ruolo o nelle chiavi si corregge con **Modifica** nella pagina della connessione. Con **Rimuovi** puoi anche togliere una connessione che non ha mai funzionato e ricominciare (cf-dam non rimuove una connessione che contiene ancora originali o che qualcosa usa: la pagina indica cosa).
