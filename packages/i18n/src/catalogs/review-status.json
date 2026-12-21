@@ -1000,9 +1000,9 @@
     "it": "machine"
   },
   "act.signedOutElsewhere.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "act.signedOutElsewhere.one": {
     "es": "machine",
@@ -1521,9 +1521,9 @@
     "it": "machine"
   },
   "albumTools.links.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "albumTools.links.one": {
     "es": "machine",
@@ -1586,9 +1586,9 @@
     "it": "machine"
   },
   "albumTools.takeOutCount.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "albumTools.takeOutCount.one": {
     "es": "machine",
@@ -1650,9 +1650,9 @@
     "it": "machine"
   },
   "alert.aiFailed.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.aiFailed.one": {
     "de": "machine",
@@ -1679,9 +1679,9 @@
     "it": "machine"
   },
   "alert.archiveStalled.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.archiveStalled.one": {
     "de": "machine",
@@ -1726,9 +1726,9 @@
     "it": "machine"
   },
   "alert.deniedMore.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.deniedMore.one": {
     "es": "machine",
@@ -1791,9 +1791,9 @@
     "it": "machine"
   },
   "alert.previewsStuck.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.previewsStuck.one": {
     "es": "machine",
@@ -1808,9 +1808,9 @@
     "it": "machine"
   },
   "alert.processingFailed.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.processingFailed.one": {
     "de": "machine",
@@ -1825,9 +1825,9 @@
     "it": "machine"
   },
   "alert.processingStuck.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.processingStuck.one": {
     "de": "machine",
@@ -1956,9 +1956,9 @@
     "it": "machine"
   },
   "alert.storageProblems.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.storageProblems.one": {
     "es": "machine",
@@ -1973,9 +1973,9 @@
     "it": "machine"
   },
   "alert.storageUnreadable.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "alert.storageUnreadable.one": {
     "es": "machine",
@@ -2308,9 +2308,9 @@
     "it": "machine"
   },
   "archive.files.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "archive.files.one": {
     "es": "machine",
@@ -2583,9 +2583,9 @@
     "it": "machine"
   },
   "auth.guard.locked.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "auth.guard.locked.one": {
     "es": "machine",
@@ -2822,9 +2822,9 @@
     "it": "machine"
   },
   "backup.failedTries.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "backup.failedTries.one": {
     "es": "machine",
@@ -3102,9 +3102,9 @@
     "it": "machine"
   },
   "clientPeople.galleries.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "clientPeople.galleries.one": {
     "es": "machine",
@@ -3425,9 +3425,9 @@
     "it": "machine"
   },
   "clientsPage.eraseNamedPeople.many": {
-    "fr": "machine",
-    "es": "machine",
-    "it": "machine"
+    "fr": "ai-reviewed",
+    "es": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "clientsPage.eraseNamedPeople.one": {
     "fr": "machine",
@@ -3772,9 +3772,9 @@
     "it": "machine"
   },
   "common.days.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "common.days.one": {
     "es": "machine",
@@ -4045,9 +4045,9 @@
     "it": "machine"
   },
   "common.stars.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "common.stars.one": {
     "es": "machine",
@@ -4272,9 +4272,9 @@
     "it": "machine"
   },
   "conn.newFiles.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "conn.newFiles.one": {
     "es": "machine",
@@ -5093,9 +5093,9 @@
     "it": "machine"
   },
   "editor.people.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "editor.people.one": {
     "es": "machine",
@@ -8119,9 +8119,9 @@
     "it": "machine"
   },
   "jobArchive.blocked.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobArchive.blocked.one": {
     "es": "machine",
@@ -8154,9 +8154,9 @@
     "it": "machine"
   },
   "jobArchive.failed.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobArchive.failed.one": {
     "es": "machine",
@@ -8236,9 +8236,9 @@
     "it": "machine"
   },
   "jobStorage.confirm.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobStorage.confirm.one": {
     "es": "machine",
@@ -8283,9 +8283,9 @@
     "it": "machine"
   },
   "jobStorage.estimate.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobStorage.estimate.one": {
     "es": "machine",
@@ -8376,8 +8376,8 @@
   },
   "jobStorage.readable.many": {
     "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobStorage.readable.one": {
     "es": "machine",
@@ -8398,9 +8398,9 @@
     "it": "machine"
   },
   "jobStorage.restore.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobStorage.restore.one": {
     "es": "machine",
@@ -8491,9 +8491,9 @@
     "it": "machine"
   },
   "jobs.albumMade.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.albumMade.one": {
     "es": "machine",
@@ -8514,9 +8514,9 @@
     "it": "machine"
   },
   "jobs.albumOfThese.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.albumOfThese.one": {
     "es": "machine",
@@ -8645,9 +8645,9 @@
     "it": "machine"
   },
   "jobs.fromDay.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.fromDay.one": {
     "es": "machine",
@@ -8668,9 +8668,9 @@
     "it": "machine"
   },
   "jobs.fromRange.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.fromRange.one": {
     "es": "machine",
@@ -8685,9 +8685,9 @@
     "it": "machine"
   },
   "jobs.fromUndated.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.fromUndated.one": {
     "es": "machine",
@@ -8702,9 +8702,9 @@
     "it": "machine"
   },
   "jobs.galleries.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "jobs.galleries.one": {
     "es": "machine",
@@ -9552,9 +9552,9 @@
     "it": "machine"
   },
   "library.confirmDelete.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "library.confirmDelete.one": {
     "es": "machine",
@@ -11695,9 +11695,9 @@
     "it": "machine"
   },
   "people.onTeam.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "people.onTeam.one": {
     "es": "machine",
@@ -11724,9 +11724,9 @@
     "it": "machine"
   },
   "people.passkeys.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "people.passkeys.one": {
     "es": "machine",
@@ -11843,9 +11843,9 @@
     "it": "machine"
   },
   "people.signedInOn.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "people.signedInOn.one": {
     "es": "machine",
@@ -12837,9 +12837,9 @@
     "it": "machine"
   },
   "restore.emptied.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "restore.emptied.one": {
     "es": "machine",
@@ -12872,9 +12872,9 @@
     "it": "machine"
   },
   "restore.leftOut.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "restore.leftOut.one": {
     "es": "machine",
@@ -12901,9 +12901,9 @@
     "it": "machine"
   },
   "restore.noLocation.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "restore.noLocation.one": {
     "es": "machine",
@@ -13134,9 +13134,9 @@
     "it": "ai-reviewed"
   },
   "sessions.signedOutOthers.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "sessions.signedOutOthers.one": {
     "es": "machine",
@@ -13380,7 +13380,7 @@
   },
   "share.opens.many": {
     "es": "ai-reviewed",
-    "fr": "machine",
+    "fr": "ai-reviewed",
     "it": "ai-reviewed"
   },
   "share.opens.one": {
@@ -13402,9 +13402,9 @@
     "it": "machine"
   },
   "share.originalsArchived.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "share.originalsArchived.one": {
     "es": "machine",
@@ -13431,9 +13431,9 @@
     "it": "machine"
   },
   "share.originalsNasOnly.many": {
-    "es": "machine",
-    "fr": "machine",
-    "it": "machine"
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   },
   "share.originalsNasOnly.one": {
     "es": "machine",

@@ -14,17 +14,17 @@ source: 7efb6966cc91
 - **Titel** und **Bildunterschrift**: Was jeder wissen sollte, der etwas über das Foto liest.
 - **Alternativtext**: eine kurze Beschreibung für Menschen, die das Bild nicht sehen können (Screenreader lesen sie vor). Galerien und Downloads nutzen ihn.
 - **Bewertung**, **Auswählen oder Ablehnen** und **Farbmarkierung**.
-- **Schlagwörter** (Stichwörter): Tippe, um eines aus deiner Stichwortliste zu finden, oder füge ein neues hinzu. Siehe [Stichwörter](/help/keywords).
+- **Stichwörter**: Tippe, um eines aus deiner Stichwortliste zu finden, oder füge ein neues hinzu. Siehe [Stichwörter](/help/keywords).
 - **Alben**: die Alben, in denen das Foto ist. Wähle eines unter **Zu einem Album hinzufügen…** und drücke **Hinzufügen**; mit **×** neben einem Album nimmst du das Foto heraus (es bleibt in deiner Bibliothek und in seinen anderen Alben).
 
 Änderungen werden sofort gespeichert und sind gleich durchsuchbar.
 
 ## KI-Vorschläge
 
-Hat die [KI-Prüfung](/help/ai-review) sich das Foto angesehen, zeigt **KI-Vorschläge**, was sie geschrieben hat: Alternativtext, eine Bildunterschrift, eine längere Beschreibung dessen, **was das Modell gesehen hat**, **Text im Bild** und vorgeschlagene Schlagwörter. Nichts davon ersetzt deine eigenen Angaben, außer du willst es:
+Hat die [KI-Prüfung](/help/ai-review) sich das Foto angesehen, zeigt **KI-Vorschläge**, was sie geschrieben hat: Alternativtext, eine Bildunterschrift, eine längere Beschreibung dessen, **was das Modell gesehen hat**, **Text im Bild** und vorgeschlagene Stichwörter. Nichts davon ersetzt deine eigenen Angaben, außer du willst es:
 
 - **Übernehmen** kopiert einen Vorschlag in ein leeres Feld; **Meins ersetzen** überschreibt, was du geschrieben hast.
-- Vorgeschlagene Schlagwörter sind sofort durchsuchbar: **✓** übernimmt eines als dein eigenes, **×** verwirft es, **Alle übernehmen** übernimmt alle.
+- Vorgeschlagene Stichwörter sind sofort durchsuchbar: **✓** übernimmt eines als dein eigenes, **×** verwirft es, **Alle übernehmen** übernimmt alle.
 - **Analysieren** lässt die KI (noch einmal) hinsehen.
 
 ## Personen

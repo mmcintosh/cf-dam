@@ -13,7 +13,7 @@ Stichwörter, die schon in deinen Dateien stehen (aus Lightroom, Photo Mechanic,
 
 ## Stichwörter zu Fotos hinzufügen
 
-- Auf der [Seite eines Fotos](/help/photo-page) tippst du in **Schlagwörter**: Passende Stichwörter aus deiner Liste erscheinen beim Tippen.
+- Auf der [Seite eines Fotos](/help/photo-page) tippst du in **Stichwörter**: Passende Stichwörter aus deiner Liste erscheinen beim Tippen.
 - In der [Bibliothek](/help/library) wählst du Fotos aus und nutzt **Verschlagworten**, um allen Stichwörter hinzuzufügen.
 
 Um ein Stichwort an seiner Stelle im Baum hinzuzufügen, gib seinen Pfad mit `>` ein: `Places > Norway > Bergen`. Jede Ebene, die es noch nicht gibt, wird angelegt.
