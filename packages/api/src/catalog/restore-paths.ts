@@ -43,11 +43,13 @@ function below(key: string, base: string): string | null {
   return key.startsWith(prefix) && key.length > prefix.length ? key.slice(prefix.length) : null
 }
 
-/** The target for a key below `base`, which keeps its own name. Null when the result isn't safe. */
-export function targetBelow(key: string, base: string): string | null {
+/**
+ * The target for a key below `base`, which keeps its own name (or the one `baseNames` gave it). Null when the result
+ * isn't safe.
+ */
+export function targetBelow(key: string, base: string, name: string | null = folderName(base)): string | null {
   const rest = below(key, base)
   if (rest === null) return null
-  const name = folderName(base)
   const target = name ? `${name}/${rest}` : rest
   return safeTarget(target) ? target : null
 }
@@ -80,6 +82,44 @@ export function groupOf(dir: string, anchors: readonly string[]): string {
   const parts = dir.split('/').filter(Boolean)
   const keep = unc ? 3 : 2
   return parts.length <= keep ? dir : `${unc ? '//' : '/'}${parts.slice(0, keep).join('/')}`
+}
+
+/**
+ * The name each folder takes in the destination, so two folders with the same name never merge into one (everything
+ * from '/volume1/photo' and '/volume2/photo', or two chosen '2014' folders). The page shows the same rule:
+ *
+ * - folders in path order (plain string sort); the first with a name keeps it;
+ * - a later one whose name is already taken (after case folding and NFC, as on a case-insensitive disk) gets
+ *   'name (parent)', where parent is the nearest of its parent folders that differs from the parent at the same
+ *   distance above the folder that took the name first ('/volume2/photo' → 'photo (volume2)';
+ *   '/Volumes/B/Pictures/photo' after '/Volumes/A/Pictures/photo' → 'photo (B)'); a drive's parent is its letter;
+ * - if that is taken too (or there is no differing parent), ' (2)', ' (3)'... is added until it is free.
+ *
+ * Only folders whose name changes are in the map.
+ */
+export function baseNames(bases: readonly string[]): Map<string, string> {
+  const renamed = new Map<string, string>()
+  const firstWith = new Map<string, string>()
+  const used = new Set<string>()
+  const parents = (base: string) => base.split('/').filter(Boolean).slice(0, -1).reverse().map((p) => p.replace(/:$/, ''))
+  for (const base of [...new Set(bases)].sort()) {
+    const name = folderName(base)
+    if (!name) continue
+    const fold = foldTarget(name)
+    if (!used.has(fold)) {
+      used.add(fold)
+      firstWith.set(fold, base)
+      continue
+    }
+    const theirs = parents(firstWith.get(fold)!)
+    const differs = parents(base).find((p, i) => foldTarget(p) !== foldTarget(theirs[i] ?? ''))
+    const first = differs ? `${name} (${differs})` : name
+    let chosen = first
+    for (let n = 2; used.has(foldTarget(chosen)); n++) chosen = `${first} (${n})`
+    used.add(foldTarget(chosen))
+    renamed.set(base, chosen)
+  }
+  return renamed
 }
 
 /** Folders as chosen, without any inside another chosen one (that one's photos come with it). */

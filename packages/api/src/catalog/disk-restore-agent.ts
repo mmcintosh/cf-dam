@@ -11,7 +11,7 @@
 import type { DamBindings } from '../env'
 import { nowIso } from '../lib/time'
 import { AgentError, type SourceRow } from './agents'
-import { checkThawing, finishStatement, providers, SENDING_STALE_MS, EXPIRY_MARGIN_MS, type DiskRestoreRow } from './disk-restore'
+import { checkThawing, finishStatement, providers, staleSending, EXPIRY_MARGIN_MS, type DiskRestoreRow } from './disk-restore'
 import { safeTarget } from './restore-paths'
 
 /** A download URL lasts an hour; the helper asks for a fresh one (sign) when it runs out. */
@@ -23,7 +23,10 @@ const CHECKS_PER_NEXT = 40
 const CHECK_EVERY_MS = 15 * 60_000
 export const MAX_NEXT = 50
 export const MAX_DONE = 200
-const RESULTS = new Set(['written', 'already_there', 'beside', 'failed'])
+/** 'expired': the thawed copy ran out mid-download (S3 InvalidObjectState); "thaw again" brings it back. */
+const RESULTS = new Set(['written', 'already_there', 'beside', 'failed', 'expired'])
+/** An item is handed out once and its URL signed again at most this many times more, then given up. */
+export const MAX_SIGNS = 5
 
 export interface RestoreItem {
   assetId: string
@@ -94,8 +97,7 @@ export async function nextItems(env: DamBindings, source: SourceRow, body: Recor
   const stores = providers(env, { minCredentialLifeMs: URL_CREDENTIAL_LIFE_MS })
   const checks = await checkThawing(env, restore.id, CHECKS_PER_NEXT, CHECK_EVERY_MS, stores)
   const answers = await db.batch([
-    db.prepare("UPDATE disk_restore_items SET state = 'ready', updated_at = ? WHERE restore_id = ? AND state = 'sending' AND updated_at < ?")
-      .bind(now, restore.id, new Date(Date.now() - SENDING_STALE_MS).toISOString()),
+    staleSending(db, 'restore_id = ?', now, restore.id),
     db.prepare("UPDATE disk_restore_items SET state = 'expired', updated_at = ? WHERE restore_id = ? AND state = 'ready' AND thaw_until IS NOT NULL AND thaw_until <= ?")
       .bind(now, restore.id, new Date(Date.now() + EXPIRY_MARGIN_MS).toISOString()),
     ...checks,
@@ -139,27 +141,34 @@ async function settle(db: D1Database, restoreId: string, statements: D1PreparedS
 export async function signItem(env: DamBindings, source: SourceRow, body: Record<string, unknown>, origin: string): Promise<RestoreItem> {
   const db = env.DB
   const restore = await restoreOf(db, source, body.restoreId, ['running'])
+  // Not its time: an item handed out three hours ago and never reported still goes back (signing isn't progress).
   const row = typeof body.assetId === 'string'
     ? await db
         .prepare(
-          `UPDATE disk_restore_items SET updated_at = ? WHERE restore_id = ? AND asset_id = ? AND state = 'sending'
-           RETURNING asset_id, connection_id, key, size, sha256, target, mtime`,
+          `UPDATE disk_restore_items SET attempts = attempts + 1 WHERE restore_id = ? AND asset_id = ? AND state = 'sending'
+           RETURNING asset_id, connection_id, key, size, sha256, target, mtime, attempts`,
         )
-        .bind(nowIso(), restore.id, body.assetId)
-        .first<ItemRow>()
+        .bind(restore.id, body.assetId)
+        .first<ItemRow & { attempts: number }>()
     : null
   if (!row) throw new AgentError('That photo isn\'t being fetched in this restore: ask for the next ones.', 404, 'no_restore')
+  const fail = async (why: string) => {
+    await db.prepare("UPDATE disk_restore_items SET state = 'failed', error = ?, updated_at = ? WHERE restore_id = ? AND asset_id = ?").bind(why, nowIso(), restore.id, row.asset_id).run()
+    // 409: this item failed (the helper goes on to the next ones).
+    return new AgentError(why, 409, 'no_restore')
+  }
+  // Handed out once (an attempt), then signed again at most MAX_SIGNS times.
+  if (row.attempts > MAX_SIGNS + 1) throw await fail(`Its download URL was signed ${MAX_SIGNS} times again without the file arriving.`)
   try {
     return await sign(env, providers(env, { minCredentialLifeMs: URL_CREDENTIAL_LIFE_MS }), restore.id, row, origin)
   } catch (error) {
-    await db.prepare("UPDATE disk_restore_items SET state = 'failed', error = ?, updated_at = ? WHERE restore_id = ? AND asset_id = ?").bind(errorText(error), nowIso(), restore.id, row.asset_id).run()
-    throw new AgentError(errorText(error), 409, 'no_restore')
+    throw await fail(errorText(error))
   }
 }
 
 /**
  * What the helper did with items: written, already there (same bytes), written beside under another name (`target`
- * says which), or failed. Items not being fetched in this restore are ignored; after a cancel, all are. After the
+ * says which), failed, or expired (its thawed copy ran out mid-download). Items not being fetched in this restore are ignored; after a cancel, all are. After the
  * helper stopped, the files it was finishing are still recorded.
  */
 export async function reportDone(env: DamBindings, source: SourceRow, body: Record<string, unknown>) {
@@ -169,7 +178,7 @@ export async function reportDone(env: DamBindings, source: SourceRow, body: Reco
   if (!Array.isArray(items) || items.length > MAX_DONE) throw new AgentError(`items is a list of up to ${MAX_DONE} results.`)
   const parsed = items.map((raw) => {
     const item = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
-    if (typeof item.assetId !== 'string' || !RESULTS.has(item.result as string)) throw new AgentError('Each item has an assetId and a result: written, already_there, beside or failed.')
+    if (typeof item.assetId !== 'string' || !RESULTS.has(item.result as string)) throw new AgentError('Each item has an assetId and a result: written, already_there, beside, failed or expired.')
     const target = typeof item.target === 'string' && safeTarget(item.target) ? item.target : null
     if (item.result === 'beside' && !target) throw new AgentError('A file written beside says where: target.')
     return { a: item.assetId, r: item.result as string, t: target, e: typeof item.error === 'string' ? item.error.slice(0, 500) : null }
@@ -210,7 +219,10 @@ export function parseRange(header: string | undefined, size: number): { offset: 
   return { offset, length: end - offset + 1 }
 }
 
-/** An R2 copy's bytes for the helper, through the Worker: only an item of this helper's running restore being fetched. */
+/**
+ * An R2 copy's bytes for the helper, through the Worker: only an item of this helper's running restore being fetched
+ * (404 otherwise). A copy no longer there: the item fails, 410.
+ */
 export async function restoreFile(env: DamBindings, source: SourceRow, restoreId: string, assetId: string, range: string | undefined): Promise<Response> {
   const db = env.DB
   const row = await db
@@ -222,16 +234,23 @@ export async function restoreFile(env: DamBindings, source: SourceRow, restoreId
     .first<{ connection_id: string; key: string; size: number | null }>()
   const notFound = () => Response.json({ error: 'not_found', message: 'That photo isn\'t being fetched in a restore for this helper.' }, { status: 404 })
   if (!row) return notFound()
+  // The item is this helper's, but the copy isn't there any more: it fails (410), and the helper goes on to the next.
+  const gone = async () => {
+    const why = 'The copy in the archive is gone.'
+    await db.prepare("UPDATE disk_restore_items SET state = 'failed', error = ?, updated_at = ? WHERE restore_id = ? AND asset_id = ? AND state = 'sending'").bind(why, nowIso(), restoreId, assetId).run()
+    return Response.json({ error: 'gone', message: why }, { status: 410 })
+  }
   const stores = providers(env)
   const connection = await stores.connection(row.connection_id)
-  if (!connection || connection.provider !== 'r2-binding') return notFound()
+  if (!connection) return gone()
+  if (connection.provider !== 'r2-binding') return notFound()
   const provider = stores.provider(connection)
   const size = row.size ?? (await provider.head(row.key))?.size
-  if (size === undefined) return notFound()
+  if (size === undefined) return gone()
   const wanted = parseRange(range, size)
   if (wanted === 'bad') return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } })
   const object = await provider.get(row.key, wanted ?? undefined)
-  if (!object) return notFound()
+  if (!object) return gone()
   const headers: Record<string, string> = { 'Content-Type': 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Length': String(wanted ? wanted.length : size), 'Cache-Control': 'no-store' }
   if (!wanted) return new Response(object.body, { status: 200, headers })
   return new Response(object.body, { status: 206, headers: { ...headers, 'Content-Range': `bytes ${wanted.offset}-${wanted.offset + wanted.length - 1}/${size}` } })
