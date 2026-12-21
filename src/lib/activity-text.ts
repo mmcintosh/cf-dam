@@ -253,6 +253,12 @@ export function describeActivity(e: ActivityEntry): string {
       return t('act.archiveSettings', { who })
     case 'job.restore':
       return t('act.jobRestore', { who, count: count(d.photos), title: str(d.title) || t('act.aJob') })
+    case 'disk_restore.started':
+      return t('act.diskRestoreStarted', { who, count: count(d.photos), from: str(d.from) || t('act.aHelper'), to: str(d.to) || t('act.aHelper') })
+    case 'disk_restore.cancelled':
+      return t('act.diskRestoreCancelled', { who })
+    case 'disk_restore.thaw_again':
+      return t('act.diskRestoreThawAgain', { who, count: count(d.photos) })
     case 'job.album_added':
       return t('act.jobAlbumAdded', { who, title: str(d.title) || t('act.aJob') })
     case 'job.stage': {
