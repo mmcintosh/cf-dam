@@ -289,7 +289,7 @@
   "alert.archivedUnreadable.one": "Ya no se puede leer {count} archivo que «{name}» ha archivado. Su copia archivada se conserva; revisa el archivo.",
   "alert.archivedUnreadable.other": "Ya no se pueden leer {count} archivos que «{name}» ha archivado. Sus copias archivadas se conservan; revisa los archivos.",
   "alert.bucketRefusing": "El bucket de archivo rechaza a «{name}»: {code}. El archivado espera y vuelve a intentarlo; revisa el bucket y su rol o sus claves.",
-  "alert.manyChanged": "En el último día han cambiado {changed} originales archivados en «{name}» y {unreadable} ya no se pueden leer. Puede tratarse de ransomware, de una sincronización que salió mal o de un disco que falla. Las copias anteriores se conservan; revisa los archivos antes de que se vuelvan a archivar.",
+  "alert.manyChanged": "En el último día, entre sus originales archivados, «{name}» encontró: modificados, {changed}; ilegibles, {unreadable}. Puede tratarse de ransomware, de una sincronización que salió mal o de un disco que falla. Las copias anteriores se conservan; revisa los archivos antes de que se vuelvan a archivar.",
   "alert.archiveStalled.many": "{count} originales esperan a archivarse y no se ha copiado nada en más de un día.",
   "alert.archiveStalled.one": "{count} original espera a archivarse y no se ha copiado nada en más de un día.",
   "alert.archiveStalled.other": "{count} originales esperan a archivarse y no se ha copiado nada en más de un día.",

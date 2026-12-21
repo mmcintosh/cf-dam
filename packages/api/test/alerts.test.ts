@@ -59,7 +59,7 @@ describe('alerts', () => {
     const { open } = await list()
     expect(open.map((a) => a.message).sort()).toEqual([
       '“Never” was connected but has never checked in.',
-      '“Studio NAS” hasn’t checked in for over half an hour. Is the agent running, and the NAS online?',
+      '“Studio NAS” hasn’t checked in for over half an hour. Is the helper running, and the NAS online?',
     ])
     expect(open[0]!.link).toBe('/sources')
 
@@ -69,7 +69,7 @@ describe('alerts', () => {
     expect(await checkAlerts(h.env, NOW)).toEqual({ opened: 0, resolved: 1 })
     const after = await list()
     expect(after.open).toHaveLength(1)
-    expect(after.resolved.map((a) => a.message)).toEqual(['“Studio NAS” hasn’t checked in for over half an hour. Is the agent running, and the NAS online?'])
+    expect(after.resolved.map((a) => a.message)).toEqual(['“Studio NAS” hasn’t checked in for over half an hour. Is the helper running, and the NAS online?'])
 
     // A Mac asleep for over a day.
     await h.env.DB.prepare("UPDATE sources SET last_seen_at = ? WHERE name = 'Laptop'").bind(ago(25 * HOUR)).run()
@@ -113,7 +113,7 @@ describe('alerts', () => {
     await h.env.DB.prepare('UPDATE sources SET status = ? WHERE id = ?').bind(JSON.stringify(counts(50, 3)), nas).run()
     await checkAlerts(h.env, NOW)
     expect((await list()).open.map((a) => a.message)).toEqual([
-      'In the last day 50 archived originals on “Studio NAS” changed and 3 can no longer be read. That can be ransomware, a sync gone wrong or a failing disk. The earlier copies are kept; check the files before they’re archived again.',
+      'In the last day, “Studio NAS” found 50 changed and 3 unreadable among its archived originals. That can be ransomware, a sync gone wrong or a failing disk. The earlier copies are kept; check the files before they’re archived again.',
     ])
     // A small archive: 1%, but never under 10.
     expect([manyChangedThreshold(300), manyChangedThreshold(2_000), manyChangedThreshold(1_000_000)]).toEqual([10, 20, 50])

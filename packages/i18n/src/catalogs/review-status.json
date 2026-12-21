@@ -12826,7 +12826,7 @@
   },
   "restore.backLead": {
     "es": "machine",
-    "de": "ai-reviewed",
+    "de": "machine",
     "fr": "machine",
     "it": "machine"
   },
@@ -14116,13 +14116,13 @@
   "sources.waitingAgent": {
     "es": "machine",
     "de": "machine",
-    "fr": "ai-reviewed",
+    "fr": "machine",
     "it": "machine"
   },
   "sources.waitingAgentOn": {
     "es": "ai-reviewed",
     "de": "machine",
-    "fr": "ai-reviewed",
+    "fr": "machine",
     "it": "machine"
   },
   "sources.whereRuns": {
@@ -15229,10 +15229,10 @@
     "it": "ai-reviewed"
   },
   "alert.manyChanged": {
-    "de": "ai-reviewed",
-    "es": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
   },
   "archive.gaveUp.one": {
     "de": "ai-reviewed",
