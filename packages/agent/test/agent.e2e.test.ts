@@ -195,6 +195,46 @@ describe('the agent, end to end', () => {
     expect(withSidecar.iptc).toMatchObject({ city: 'Ålesund', creator: 'Mark Photographer' })
   }, 120_000)
 
+  it('makes another photo saved under a known name a new photo, and the first one missing', async () => {
+    // Pictures with detail enough to tell apart (one circle on a plain ground is too plain to judge): a grid of
+    // grey blocks, laid out differently for each picture.
+    const blocks = async (day: number, seed: number, quality = 80) => {
+      const cells = Array.from({ length: 72 }, (_, i) => {
+        const [x, y] = [i % 9, Math.floor(i / 9)]
+        const grey = ((x * 7 + y * 13 + seed * 29 + x * y * seed) % 11) * 23
+        return `<rect x="${Math.round((x * 1600) / 9)}" y="${y * 125}" width="${Math.ceil(1600 / 9)}" height="125" fill="rgb(${grey},${grey},${grey})"/>`
+      }).join('')
+      await sharp({ create: { width: 1600, height: 1000, channels: 3, background: { r: 0, g: 0, b: 0 } } })
+        .composite([{ input: Buffer.from(`<svg width="1600" height="1000">${cells}</svg>`) }])
+        .jpeg({ quality })
+        .withExif({ IFD0: { Make: 'Nikon', Model: 'Z 8' }, IFD2: { DateTimeOriginal: `2023:05:${String(day).padStart(2, '0')} 12:00:00` } })
+        .toFile(join(photos, '2023', 'IMG_0001.jpg'))
+    }
+    mkdirSync(join(photos, '2023'))
+    await blocks(1, 1)
+    const agent = newAgent()
+    await pairAndAddRoot(agent)
+    await agent.scanAll()
+    const first = (await list()).assets[0]!
+    // Saved again (here, at another quality): the same photo.
+    await blocks(1, 1, 60)
+    await agent.scanAll()
+    expect((await list()).assets.map((a) => a.id)).toEqual([first.id])
+    // The card's numbers started again: another picture, taken on another day, under the same name.
+    await blocks(9, 4)
+    await agent.scanAll()
+    const after = await list()
+    expect(after.total).toBe(2)
+    const now = after.assets.find((a) => a.id !== first.id)!
+    expect(now).toMatchObject({ filename: 'IMG_0001.jpg', status: 'ready' })
+    const was = (await (await h.fetch(`/api/assets/${first.id}`, { cookie: admin })).json()) as { locations: { state: string }[] }
+    expect(was.locations[0]!.state).toBe('missing')
+    // Nothing changed since: nothing sent.
+    calls.length = 0
+    await agent.scanAll()
+    expect(calls.filter((c) => c.includes('/assets/'))).toEqual([])
+  }, 120_000)
+
   it('picks up a sidecar saved again in Lightroom, without reading the photo again', async () => {
     mkdirSync(join(photos, '2023'))
     copyFileSync(new URL('../../api/test/fixtures/iptc.jpg', import.meta.url).pathname, join(photos, '2023', 'boats.jpg'))
