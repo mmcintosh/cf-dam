@@ -19,7 +19,7 @@ Nichts, was die KI schreibt, ersetzt deine eigenen Worte, außer du willst es. A
 - Vorgeschlagene Stichwörter sind sofort durchsuchbar und als die der KI markiert. **✓** übernimmt eines als dein eigenes, **×** verwirft es, **Alle übernehmen** übernimmt alle.
 - **Analysieren** lässt sie noch einmal laufen (zum Beispiel, nachdem du die Angaben unten geändert hast).
 
-Um Vorschläge für viele Fotos auf einmal zu übernehmen, wähle sie in der Bibliothek aus und nutze **KI…**: **KI-Bildunterschriften nutzen, wo leer**, **KI-Alternativtext nutzen, wo leer**, **KI-Schlagwörter übernehmen** oder **Erneut analysieren**.
+Um Vorschläge für viele Fotos auf einmal zu übernehmen, wähle sie in der Bibliothek aus und nutze **KI…**: **KI-Bildunterschriften nutzen, wo leer**, **KI-Alternativtext nutzen, wo leer**, **KI-Stichwörter übernehmen** oder **Erneut analysieren**.
 
 ## Die Seite KI-Prüfung
 
