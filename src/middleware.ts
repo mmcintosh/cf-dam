@@ -30,6 +30,7 @@ const PAGE_PERMISSIONS: [string, string][] = [
   ['/settings/ai', 'ai:run'],
   ['/settings/email', 'settings:manage'],
   ['/sources', 'sources:manage'],
+  ['/get-it-back', 'sources:manage'],
   ['/albums', 'assets:read'],
   ['/people', 'assets:read'],
   ['/assets', 'assets:read'],

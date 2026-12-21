@@ -235,7 +235,10 @@
 
 <div class="stack sources">
   {#if !adding}
-    <div><button class="btn btn-primary" type="button" onclick={startAdding}>{t('sources.add')}</button></div>
+    <div class="row">
+      <button class="btn btn-primary" type="button" onclick={startAdding}>{t('sources.add')}</button>
+      <a class="btn" href="/get-it-back">{t('getBack.link')}</a>
+    </div>
   {:else}
     <section class="card stack add">
       <header class="row"><h2>{t('sources.add')}</h2><span class="spacer"></span><button class="btn btn-sm" type="button" onclick={() => (adding = false)}>{t('common.close')}</button></header>
@@ -365,6 +368,9 @@
       <div class="numbers">
         <a href={`/?on=${encodeURIComponent(`nas-${s.id}`)}`}><strong>{n(s.photos.total)}</strong><span class="muted">{t('sources.photos')}</span></a>
         <a href={`/?on=${encodeURIComponent(`nas-${s.id}`)}&missing=1`}><strong>{n(s.photos.missing)}</strong><span class="muted">{t('sources.missing')}</span></a>
+        {#if s.photos.missing > 0}
+          <a class="get-back" href={`/get-it-back?from=${encodeURIComponent(s.id)}`}>{t('getBack.linkHelper')}</a>
+        {/if}
         {#if s.status.phase === 'scanning'}
           <div><strong>{n(s.status.sent)} / {n(s.status.queued)}</strong><span class="muted">{s.status.failed ? t('sources.thisScanFailed', { count: s.status.failed }) : t('sources.thisScan')}</span></div>
         {/if}
@@ -523,6 +529,11 @@
   }
   .numbers a:hover {
     text-decoration: none;
+  }
+  .numbers a.get-back {
+    align-self: end;
+    color: var(--accent);
+    font-size: 0.85rem;
   }
   .numbers strong {
     font-size: 1.4rem;

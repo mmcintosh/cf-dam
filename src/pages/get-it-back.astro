@@ -1,0 +1,12 @@
+---
+import AppLayout from '../layouts/AppLayout.astro'
+import { getT } from '@cf-dam/i18n'
+import GetItBack from '../components/GetItBack.svelte'
+
+// "Get the missing ones back" on Computers and NAS links here with the helper chosen.
+const from = new URL(Astro.url).searchParams.get('from')
+const t = getT(Astro.locals.lang)
+---
+<AppLayout help="get-it-back" title={t('getBack.title')} subtitle={t('getBack.subtitle')}>
+  <GetItBack client:load initialFrom={from} />
+</AppLayout>
