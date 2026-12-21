@@ -17,7 +17,7 @@ Nothing the AI writes replaces your own words unless you say so. On a [photo's p
 - Suggested keywords are searchable straight away, marked as the AI's. **✓** keeps one as your own, **×** drops it, **Keep all** keeps them all.
 - **Analyse** runs it again (after you've changed the context below, for example).
 
-To accept suggestions for many photos at once, select them in the library and use **AI…**: **Use AI captions where empty**, **Use AI alt text where empty**, **Keep AI tags**, or **Analyse again**.
+To accept suggestions for many photos at once, select them in the library and use **AI…**: **Use AI captions where empty**, **Use AI alt text where empty**, **Keep AI keywords**, or **Analyse again**.
 
 ## The AI review page
 

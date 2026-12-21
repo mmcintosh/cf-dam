@@ -11,7 +11,7 @@ Keywords already in your files (from Lightroom, Photo Mechanic, Bridge and other
 
 ## Adding keywords to photos
 
-- On a [photo's page](/help/photo-page), type in **Tags**: matching keywords from your list appear as you type.
+- On a [photo's page](/help/photo-page), type in **Keywords**: matching keywords from your list appear as you type.
 - In the [library](/help/library), select photos and use **Tag** to add keywords to all of them.
 
 To add a keyword in its place in the tree, type its path with `>`: `Places > Norway > Bergen`. Any level that doesn't exist yet is made.

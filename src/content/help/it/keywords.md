@@ -4,7 +4,7 @@ summary: "Il tuo elenco di parole chiave come albero, i sinonimi, e come metterl
 section: Your photos
 order: 7
 review: ai-reviewed
-source: 68a12b601297
+source: 9ac3c43368e7
 ---
 
 Le parole chiave (chiamate anche tag) dicono cosa c’è in una foto e di cosa parla. cf-dam le organizza in un **albero**, come fa Lightroom: *Luoghi › Norvegia › Bergen*, *Persone › Famiglia › Anna*, *Uccelli › Aironi*.
@@ -13,8 +13,8 @@ Le parole chiave già presenti nei tuoi file (da Lightroom, Photo Mechanic, Brid
 
 ## Aggiungere parole chiave alle foto
 
-- Nella [pagina di una foto](/help/photo-page), scrivi in **Tag**: mentre scrivi compaiono le parole chiave corrispondenti del tuo elenco.
-- Nella [libreria](/help/library), seleziona le foto e usa **Aggiungi tag** per aggiungere parole chiave a tutte.
+- Nella [pagina di una foto](/help/photo-page), scrivi in **Parole chiave**: mentre scrivi compaiono le parole chiave corrispondenti del tuo elenco.
+- Nella [libreria](/help/library), seleziona le foto, scrivi le parole chiave e premi **Aggiungi** per aggiungerle a tutte.
 
 Per aggiungere una parola chiave al suo posto nell’albero, scrivi il percorso con `>`: `Luoghi > Norvegia > Bergen`. Ogni livello che non esiste ancora viene creato.
 

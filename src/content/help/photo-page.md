@@ -12,17 +12,17 @@ Open a photo in the library and press **Open details** (or click a photo anywher
 - **Title** and **Caption**: what anyone reading about the photo should know.
 - **Alt text**: a short description for people who can't see the image (screen readers read it out). Galleries and downloads use it.
 - **Rating**, **pick or reject**, and **Colour label**.
-- **Tags** (keywords): type to find one from your keyword list, or add a new one. See [Keywords](/help/keywords).
+- **Keywords**: type to find one from your keyword list, or add a new one. See [Keywords](/help/keywords).
 - **Albums**: the albums the photo is in. Choose one under **Add to an album…** and press **Add**; press **×** beside an album to take the photo out of it (the photo stays in your library and its other albums).
 
 Changes are saved as you make them, and become searchable straight away.
 
 ## AI suggestions
 
-If [AI review](/help/ai-review) has looked at the photo, **AI suggestions** shows what it wrote: alt text, a caption, a longer description of **what the model saw**, any **text in the picture**, and suggested tags. Nothing it writes replaces yours unless you say so:
+If [AI review](/help/ai-review) has looked at the photo, **AI suggestions** shows what it wrote: alt text, a caption, a longer description of **what the model saw**, any **text in the picture**, and suggested keywords. Nothing it writes replaces yours unless you say so:
 
 - **Use this** copies a suggestion into an empty field; **Replace mine** overwrites what you wrote.
-- Suggested tags are searchable at once: **✓** keeps one as your own, **×** drops it, **Keep all** keeps them all.
+- Suggested keywords are searchable at once: **✓** keeps one as your own, **×** drops it, **Keep all** keeps them all.
 - **Analyse** asks the AI to look (again).
 
 ## People

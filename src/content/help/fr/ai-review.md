@@ -4,7 +4,7 @@ summary: "Laisser un modèle d’IA décrire vos photos, ce que cela coûte, et 
 section: Your photos
 order: 5
 review: ai-reviewed
-source: bae228056176
+source: a55d24fd2733
 ---
 
 L’analyse par IA examine chaque photo et rédige des suggestions : un **texte alternatif**, une **légende**, une description plus longue de **ce qu’elle a vu**, tout **texte dans l’image** (panneaux, documents), des **mots-clés** suggérés et une note sur la qualité. Elle permet de retrouver par la recherche n’importe quelle photo d’une grande archive, un travail que personne n’a le temps de faire à la main, et c’est ce que lit la [recherche par le sens](/help/search).
@@ -19,7 +19,7 @@ Rien de ce que l’IA écrit ne remplace vos propres mots sans votre accord. Sur
 - Les mots-clés suggérés sont tout de suite pris en compte par la recherche, marqués comme venant de l’IA. **✓** en fait l’un des vôtres, **×** le retire, **Tout garder** les garde tous.
 - **Analyser** relance l’analyse (après avoir modifié le contexte ci-dessous, par exemple).
 
-Pour accepter les suggestions de nombreuses photos à la fois, sélectionnez-les dans la photothèque et utilisez **IA…** : **Utiliser les légendes de l’IA là où elles sont vides**, **Utiliser le texte alternatif de l’IA là où il est vide**, **Garder les tags de l’IA** ou **Analyser à nouveau**.
+Pour accepter les suggestions de nombreuses photos à la fois, sélectionnez-les dans la photothèque et utilisez **IA…** : **Utiliser les légendes de l’IA là où elles sont vides**, **Utiliser le texte alternatif de l’IA là où il est vide**, **Garder les mots-clés de l’IA** ou **Analyser à nouveau**.
 
 ## La page Analyse par IA
 

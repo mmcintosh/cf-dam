@@ -4,7 +4,7 @@ summary: "Far descrivere le tue foto a un modello di IA, quanto costa e come res
 section: Your photos
 order: 5
 review: ai-reviewed
-source: bae228056176
+source: a55d24fd2733
 ---
 
 La revisione IA guarda ogni foto e scrive dei suggerimenti: **testo alternativo**, una **didascalia**, una descrizione più lunga di **ciò che ha visto**, l’eventuale **testo nell’immagine** (cartelli, documenti), **parole chiave** suggerite e una nota sulla qualità. Rende ricercabile un grande archivio come nessuno avrebbe il tempo di fare a mano, ed è ciò che legge la [ricerca per significato](/help/search).
@@ -16,10 +16,10 @@ Funziona con **Workers AI nel tuo account Cloudflare**. Le tue foto non vengono 
 Niente di ciò che scrive l’IA sostituisce le tue parole, a meno che tu non lo voglia. Nella [pagina di una foto](/help/photo-page), sotto **Suggerimenti IA**:
 
 - **Usa questo** copia un suggerimento in un campo vuoto; **Sostituisci il mio testo** sovrascrive ciò che c’è.
-- Le parole chiave suggerite sono subito ricercabili, contrassegnate come suggerite dall’IA. **✓** ne mantiene una come tua, **×** la scarta, **Mantieni tutti** le mantiene tutte.
+- Le parole chiave suggerite sono subito ricercabili, contrassegnate come suggerite dall’IA. **✓** ne mantiene una come tua, **×** la scarta, **Mantieni tutte** le mantiene tutte.
 - **Analizza** rilancia l’analisi (per esempio dopo che hai cambiato il contesto qui sotto).
 
-Per accettare i suggerimenti di molte foto insieme, selezionale nella libreria e usa **IA…**: **Usa le didascalie IA dove sono vuote**, **Usa il testo alternativo IA dove è vuoto**, **Mantieni i tag IA** oppure **Analizza di nuovo**.
+Per accettare i suggerimenti di molte foto insieme, selezionale nella libreria e usa **IA…**: **Usa le didascalie IA dove sono vuote**, **Usa il testo alternativo IA dove è vuoto**, **Mantieni le parole chiave IA** oppure **Analizza di nuovo**.
 
 ## La pagina Revisione IA
 

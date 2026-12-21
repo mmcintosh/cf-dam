@@ -4,7 +4,7 @@ summary: "Tutto su una foto: dettagli, parole chiave, crediti e diritti, rotazio
 section: Your photos
 order: 4
 review: ai-reviewed
-source: a22bb3e36674
+source: 68dde9304a0f
 ---
 
 Apri una foto nella libreria e premi **Apri i dettagli** (o fai clic su una foto ovunque la foto sia un link) per arrivare alla sua pagina. La foto è a sinistra; tutto ciò che la riguarda è a destra.
@@ -14,17 +14,17 @@ Apri una foto nella libreria e premi **Apri i dettagli** (o fai clic su una foto
 - **Titolo** e **Didascalia**: ciò che deve sapere chiunque legga della foto.
 - **Testo alternativo**: una breve descrizione per chi non può vedere l’immagine (i lettori di schermo la leggono ad alta voce). Le gallerie e i download la usano.
 - **Valutazione**, **scelta o scartata** ed **Etichetta colore**.
-- **Tag** (parole chiave): scrivi per trovarne una nel tuo elenco di parole chiave, o aggiungine una nuova. Vedi [Parole chiave](/help/keywords).
+- **Parole chiave**: scrivi per trovarne una nel tuo elenco di parole chiave, o aggiungine una nuova. Vedi [Parole chiave](/help/keywords).
 - **Album**: gli album in cui si trova la foto. Scegline uno in **Aggiungi a un album…** e premi **Aggiungi**; premi **×** accanto a un album per togliere la foto da quell’album (la foto resta nella libreria e negli altri album).
 
 Le modifiche si salvano mentre le fai e diventano subito ricercabili.
 
 ## Suggerimenti IA
 
-Se la [revisione IA](/help/ai-review) ha esaminato la foto, **Suggerimenti IA** mostra cosa ha scritto: testo alternativo, una didascalia, una descrizione più lunga di **cosa ha visto il modello**, l’eventuale **testo nell’immagine** e dei tag suggeriti. Niente di ciò che scrive sostituisce il tuo, a meno che tu non lo decida:
+Se la [revisione IA](/help/ai-review) ha esaminato la foto, **Suggerimenti IA** mostra cosa ha scritto: testo alternativo, una didascalia, una descrizione più lunga di **cosa ha visto il modello**, l’eventuale **testo nell’immagine** e delle parole chiave suggerite. Niente di ciò che scrive sostituisce il tuo, a meno che tu non lo decida:
 
 - **Usa questo** copia un suggerimento in un campo vuoto; **Sostituisci il mio testo** sovrascrive ciò che hai scritto.
-- I tag suggeriti sono subito ricercabili: **✓** ne tiene uno come tuo, **×** lo scarta, **Mantieni tutti** li tiene tutti.
+- Le parole chiave suggerite sono subito ricercabili: **✓** ne tiene una come tua, **×** la scarta, **Mantieni tutte** le tiene tutte.
 - **Analizza** chiede all’IA di esaminarla (di nuovo).
 
 ## Persone

@@ -4,7 +4,7 @@ summary: "Votre liste de mots-clés en arborescence, les synonymes, et la remett
 section: Your photos
 order: 7
 review: ai-reviewed
-source: 68a12b601297
+source: 9ac3c43368e7
 ---
 
 Les mots-clés (aussi appelés tags) disent ce que montre une photo et de quoi elle parle. cf-dam les range en **arborescence**, comme Lightroom : *Lieux › Norvège › Bergen*, *Personnes › Famille › Anna*, *Oiseaux › Hérons*.
@@ -13,7 +13,7 @@ Les mots-clés déjà présents dans vos fichiers (venus de Lightroom, Photo Mec
 
 ## Ajouter des mots-clés aux photos
 
-- Sur la [page d’une photo](/help/photo-page), tapez dans **Tags** : les mots-clés correspondants de votre liste apparaissent au fil de la frappe.
+- Sur la [page d’une photo](/help/photo-page), tapez dans **Mots-clés** : les mots-clés correspondants de votre liste apparaissent au fil de la frappe.
 - Dans la [photothèque](/help/library), sélectionnez des photos et utilisez **Taguer** pour ajouter des mots-clés à toutes.
 
 Pour ajouter un mot-clé à sa place dans l’arborescence, tapez son chemin avec `>` : `Lieux > Norvège > Bergen`. Tout niveau qui n’existe pas encore est créé.

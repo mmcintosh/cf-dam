@@ -4,7 +4,7 @@ summary: "Tu lista de palabras clave en forma de árbol, los sinónimos y cómo 
 section: Your photos
 order: 7
 review: ai-reviewed
-source: 68a12b601297
+source: 9ac3c43368e7
 ---
 
 Las palabras clave (también llamadas etiquetas) dicen qué hay en una foto y de qué trata. cf-dam las guarda como un **árbol**, igual que Lightroom: *Lugares › Noruega › Bergen*, *Personas › Familia › Anna*, *Aves › Garzas*.
@@ -13,7 +13,7 @@ Las palabras clave que ya están en tus archivos (de Lightroom, Photo Mechanic, 
 
 ## Añadir palabras clave a las fotos
 
-- En la [página de una foto](/help/photo-page), escribe en **Etiquetas**: mientras escribes aparecen las palabras clave de tu lista que coinciden.
+- En la [página de una foto](/help/photo-page), escribe en **Palabras clave**: mientras escribes aparecen las palabras clave de tu lista que coinciden.
 - En la [biblioteca](/help/library), selecciona fotos y usa **Etiquetar** para añadir palabras clave a todas ellas.
 
 Para añadir una palabra clave en su sitio del árbol, escribe su ruta con `>`: `Lugares > Noruega > Bergen`. Los niveles que aún no existan se crean.

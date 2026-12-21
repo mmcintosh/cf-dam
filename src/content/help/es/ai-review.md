@@ -4,7 +4,7 @@ summary: "Dejar que un modelo de IA describa tus fotos, cuánto cuesta y cómo s
 section: Your photos
 order: 5
 review: ai-reviewed
-source: bae228056176
+source: a55d24fd2733
 ---
 
 La revisión con IA mira cada foto y escribe sugerencias: **texto alternativo**, un **pie de foto**, una descripción más larga de **lo que vio**, cualquier **texto en la imagen** (carteles, documentos), **palabras clave** sugeridas y una nota sobre la calidad. Hace que un archivo grande se pueda buscar de una forma que nadie tiene tiempo de hacer a mano, y es lo que lee la [búsqueda por significado](/help/search).
@@ -19,7 +19,7 @@ Nada de lo que escribe la IA sustituye tus propias palabras a menos que tú lo d
 - Las palabras clave sugeridas se pueden buscar enseguida, marcadas como de la IA. **✓** conserva una como tuya, **×** la descarta y **Conservar todas** las conserva todas.
 - **Analizar** vuelve a analizar la foto (por ejemplo, después de cambiar el contexto que se explica más abajo).
 
-Para aceptar sugerencias de muchas fotos a la vez, selecciónalas en la biblioteca y usa **IA…**: **Usar los pies de foto de la IA donde estén vacíos**, **Usar el texto alternativo de la IA donde esté vacío**, **Conservar las etiquetas de la IA** o **Volver a analizar**.
+Para aceptar sugerencias de muchas fotos a la vez, selecciónalas en la biblioteca y usa **IA…**: **Usar los pies de foto de la IA donde estén vacíos**, **Usar el texto alternativo de la IA donde esté vacío**, **Conservar las palabras clave de la IA** o **Volver a analizar**.
 
 ## La página Revisión con IA
 

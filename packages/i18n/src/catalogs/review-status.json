@@ -457,14 +457,14 @@
   },
   "act.clientCreated": {
     "es": "ai-reviewed",
-    "de": "ai-reviewed",
+    "de": "machine",
     "fr": "ai-reviewed",
     "it": "ai-reviewed"
   },
   "act.clientCurrent": {
     "es": "ai-reviewed",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
+    "fr": "machine",
     "it": "ai-reviewed"
   },
   "act.clientErased": {
@@ -622,31 +622,19 @@
     "fr": "ai-reviewed",
     "it": "ai-reviewed"
   },
-  "act.jobArchived": {
-    "es": "ai-reviewed",
-    "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
-  },
   "act.jobCreated": {
     "es": "ai-reviewed",
-    "de": "ai-reviewed",
+    "de": "machine",
     "fr": "ai-reviewed",
     "it": "ai-reviewed"
   },
   "act.jobDeleted": {
     "es": "ai-reviewed",
-    "de": "ai-reviewed",
+    "de": "machine",
     "fr": "ai-reviewed",
     "it": "ai-reviewed"
   },
   "act.jobDelivered": {
-    "es": "ai-reviewed",
-    "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
-  },
-  "act.jobRestore": {
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
@@ -1233,10 +1221,10 @@
     "it": "ai-reviewed"
   },
   "ai.aboutNote": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "ai.aboutPlaceholder": {
     "es": "ai-reviewed",
@@ -1323,10 +1311,10 @@
     "it": "ai-reviewed"
   },
   "ai.footer": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "ai.inQueue": {
     "es": "ai-reviewed",
@@ -1407,10 +1395,10 @@
     "it": "ai-reviewed"
   },
   "ai.subtitle": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "ai.switch": {
     "es": "ai-reviewed",
@@ -1443,10 +1431,10 @@
     "it": "ai-reviewed"
   },
   "aiModel.llama": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "aiModel.mistral": {
     "es": "ai-reviewed",
@@ -1455,10 +1443,10 @@
     "it": "ai-reviewed"
   },
   "aiModel.moondream": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "album.emptyLead": {
     "es": "ai-reviewed",
@@ -4703,16 +4691,16 @@
     "it": "ai-reviewed"
   },
   "dupes.choose": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "dupes.counts": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "dupes.exact": {
     "es": "ai-reviewed",
@@ -4733,10 +4721,10 @@
     "it": "ai-reviewed"
   },
   "dupes.kept": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "dupes.kind": {
     "es": "ai-reviewed",
@@ -4913,10 +4901,10 @@
     "it": "ai-reviewed"
   },
   "editor.aiTags": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "editor.albums": {
     "es": "ai-reviewed",
@@ -4988,7 +4976,7 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "editor.keepTag": {
     "es": "ai-reviewed",
@@ -5104,10 +5092,10 @@
     "it": "ai-reviewed"
   },
   "editor.tags": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "editor.takeOutOf": {
     "es": "ai-reviewed",
@@ -6379,10 +6367,10 @@
     "it": "ai-reviewed"
   },
   "facets.tag": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "facets.tier.cold": {
     "es": "ai-reviewed",
@@ -9142,7 +9130,7 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "keywords.organisingNote": {
     "es": "ai-reviewed",
@@ -9160,7 +9148,7 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "keywords.saveNames": {
     "es": "ai-reviewed",
@@ -9208,13 +9196,13 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "keywords.taggedWithBelow": {
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "keywords.topLevel": {
     "es": "ai-reviewed",
@@ -9414,16 +9402,16 @@
     "it": "ai-reviewed"
   },
   "library.addTags": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.addTagsPlaceholder": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.addToAlbum": {
     "es": "ai-reviewed",
@@ -9474,10 +9462,10 @@
     "it": "ai-reviewed"
   },
   "library.aiTags": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.allShown": {
     "es": "ai-reviewed",
@@ -9842,13 +9830,13 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "library.say.tagsKept": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.say.theAlbum": {
     "es": "ai-reviewed",
@@ -9896,19 +9884,19 @@
     "es": "ai-reviewed",
     "de": "ai-reviewed",
     "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "it": "machine"
   },
   "library.tagsPlaceholder": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.tagsToAdd": {
-    "es": "ai-reviewed",
+    "es": "machine",
     "de": "ai-reviewed",
-    "fr": "ai-reviewed",
-    "it": "ai-reviewed"
+    "fr": "machine",
+    "it": "machine"
   },
   "library.useSuggestion": {
     "es": "ai-reviewed",
@@ -15564,6 +15552,99 @@
     "it": "machine"
   },
   "connPage.blockRestores.many": {
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.clientCreatedUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.clientCurrentUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.clientLinkedUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.clientUnlinkedUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchived.one": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchived.other": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchivedUnnamed.one": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchivedUnnamed.other": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobCreatedUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobDeletedUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobRestore.one": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobRestore.other": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobStageAutoUnnamed": {
+    "de": "machine",
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchived.many": {
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobArchivedUnnamed.many": {
+    "es": "machine",
+    "fr": "machine",
+    "it": "machine"
+  },
+  "act.jobRestore.many": {
     "es": "machine",
     "fr": "machine",
     "it": "machine"
