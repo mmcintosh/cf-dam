@@ -78,6 +78,32 @@ export interface ArchiveUpload {
   started_at: string
 }
 
+export type RestoreResult = 'written' | 'already_there' | 'beside' | 'failed' | 'expired'
+
+/** A photo a restore handed this helper (restore.ts). */
+export interface RestoreRow {
+  restore_id: string
+  asset_id: string
+  /** Where cf-dam asked for it, relative to the destination. */
+  target: string
+  size: number
+  sha256: string | null
+  mtime: string | null
+  /** Its part file, absolute, once the helper made it (null: none made yet). */
+  part: string | null
+  /** The part file the helper made ('device:inode:birthtime'): only that file is resumed or removed. */
+  part_ino: string | null
+  /** Passes that ended without finishing it (an error, or the helper dying mid-way); a few, and it fails. */
+  tries: number
+  /** 1 while it's being written: still 1 at the next start, the helper died on it. */
+  busy: number
+  result: RestoreResult | null
+  /** Where it was written, relative to the destination (a beside name differs from the target). */
+  placed: string | null
+  error: string | null
+  reported: number
+}
+
 export interface Credentials {
   url: string
   apiKey: string
@@ -135,7 +161,35 @@ export class State {
         quick_hash TEXT,
         PRIMARY KEY (root_id, path)
       );
+      -- Get it back (restore.ts): the restores this helper is writing, and each photo it was handed, so a restart
+      -- neither fetches a written photo again nor forgets a half-written one (its part file is resumed).
+      CREATE TABLE IF NOT EXISTS restores (
+        id          TEXT PRIMARY KEY,
+        destination TEXT NOT NULL,
+        started_at  TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS restore_items (
+        restore_id TEXT NOT NULL,
+        asset_id   TEXT NOT NULL,
+        target     TEXT NOT NULL,
+        size       INTEGER NOT NULL,
+        sha256     TEXT,
+        mtime      TEXT,
+        part       TEXT,
+        result     TEXT,
+        placed     TEXT,
+        error      TEXT,
+        reported   INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (restore_id, asset_id)
+      );
     `)
+    const restoreColumns = (this.db.prepare('PRAGMA table_info(restore_items)').all() as { name: string }[]).map((c) => c.name)
+    if (!restoreColumns.includes('part_ino')) this.db.exec('ALTER TABLE restore_items ADD COLUMN part_ino TEXT')
+    if (!restoreColumns.includes('tries')) this.db.exec('ALTER TABLE restore_items ADD COLUMN tries INTEGER NOT NULL DEFAULT 0')
+    if (!restoreColumns.includes('busy')) this.db.exec('ALTER TABLE restore_items ADD COLUMN busy INTEGER NOT NULL DEFAULT 0')
+    // Photos being written when the helper died: each counts as a try, so one that kills it every time is given up.
+    this.db.exec('UPDATE restore_items SET tries = tries + 1, busy = 0 WHERE busy = 1')
     // Archiving: the fingerprint of the file as last archived (none: never), and failed tries.
     const columns = (this.db.prepare('PRAGMA table_info(files)').all() as { name: string }[]).map((c) => c.name)
     if (!columns.includes('archived_hash')) this.db.exec('ALTER TABLE files ADD COLUMN archived_hash TEXT')
@@ -249,6 +303,8 @@ export class State {
   /** Stopping on purpose (SIGTERM): whatever was being read wasn't at fault. */
   clearReading(): void {
     this.db.exec('DELETE FROM reading')
+    // Nor is a photo being restored: stopping isn't a failed try.
+    this.db.exec('UPDATE restore_items SET busy = 0 WHERE busy = 1')
   }
 
   /**
@@ -480,6 +536,88 @@ export class State {
 
   dropUpload(assetId: string): void {
     this.db.prepare('DELETE FROM archive_uploads WHERE asset_id = ?').run(assetId)
+  }
+
+  /** A restore this helper is writing (kept until cf-dam no longer names it). */
+  restoreStarted(id: string, destination: string): void {
+    this.db.prepare('INSERT OR IGNORE INTO restores (id, destination, started_at) VALUES (?, ?, ?)').run(id, destination, new Date().toISOString())
+  }
+
+  restores(): { id: string; destination: string }[] {
+    return this.db.prepare('SELECT id, destination FROM restores ORDER BY started_at').all() as unknown as { id: string; destination: string }[]
+  }
+
+  restoreItem(restoreId: string, assetId: string): RestoreRow | null {
+    return (this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND asset_id = ?').get(restoreId, assetId) as unknown as RestoreRow | undefined) ?? null
+  }
+
+  /** A photo handed out to write: remembered before a byte is fetched. */
+  restoreTake(restoreId: string, item: { assetId: string; target: string; size: number; sha256: string | null; mtime: string | null }): void {
+    this.db
+      .prepare(
+        `INSERT INTO restore_items (restore_id, asset_id, target, size, sha256, mtime, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (restore_id, asset_id) DO UPDATE SET target = excluded.target, size = excluded.size, sha256 = excluded.sha256,
+           mtime = excluded.mtime, updated_at = excluded.updated_at`,
+      )
+      .run(restoreId, item.assetId, item.target, item.size, item.sha256, item.mtime, new Date().toISOString())
+  }
+
+  /** The part file the helper made for a photo (null: none now). */
+  restorePart(restoreId: string, assetId: string, part: { path: string; ino: string } | null): void {
+    this.db.prepare('UPDATE restore_items SET part = ?, part_ino = ? WHERE restore_id = ? AND asset_id = ?').run(part?.path ?? null, part?.ino ?? null, restoreId, assetId)
+  }
+
+  restoreBusy(restoreId: string, assetId: string, busy: boolean): void {
+    this.db.prepare('UPDATE restore_items SET busy = ? WHERE restore_id = ? AND asset_id = ?').run(busy ? 1 : 0, restoreId, assetId)
+  }
+
+  /** A pass ended without finishing it. */
+  restoreTried(restoreId: string, assetId: string, error: string): void {
+    this.db.prepare('UPDATE restore_items SET tries = tries + 1, error = ?, busy = 0 WHERE restore_id = ? AND asset_id = ?').run(clip(error, 300), restoreId, assetId)
+  }
+
+  /** No longer this helper's to write (cf-dam took it back): forgotten. */
+  restoreDrop(restoreId: string, assetId: string): void {
+    this.db.prepare('DELETE FROM restore_items WHERE restore_id = ? AND asset_id = ?').run(restoreId, assetId)
+  }
+
+  /** Handed out and not yet written (the helper stopped part-way): resumed first. */
+  restorePending(restoreId: string): RestoreRow[] {
+    return this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND result IS NULL ORDER BY updated_at').all(restoreId) as unknown as RestoreRow[]
+  }
+
+  restoreResult(restoreId: string, assetId: string, result: RestoreResult, placed: string, error: string | null = null): void {
+    this.db
+      .prepare('UPDATE restore_items SET result = ?, placed = ?, error = ?, reported = 0, busy = 0, part = NULL, part_ino = NULL, updated_at = ? WHERE restore_id = ? AND asset_id = ?')
+      .run(result, placed, clip(error, 300), new Date().toISOString(), restoreId, assetId)
+  }
+
+  /** cf-dam handed out a photo already written: tell it again. */
+  restoreReportAgain(restoreId: string, assetId: string): void {
+    this.db.prepare('UPDATE restore_items SET reported = 0 WHERE restore_id = ? AND asset_id = ? AND result IS NOT NULL').run(restoreId, assetId)
+  }
+
+  restoreUnreported(restoreId: string, limit: number): RestoreRow[] {
+    return this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND result IS NOT NULL AND reported = 0 LIMIT ?').all(restoreId, limit) as unknown as RestoreRow[]
+  }
+
+  restoreReported(restoreId: string, assetIds: string[]): void {
+    this.db.prepare('UPDATE restore_items SET reported = 1 WHERE restore_id = ? AND asset_id IN (SELECT value FROM json_each(?))').run(restoreId, JSON.stringify(assetIds))
+  }
+
+  restoreCounts(restoreId: string): Record<RestoreResult, number> {
+    const rows = this.db.prepare('SELECT result, COUNT(*) AS n FROM restore_items WHERE restore_id = ? AND result IS NOT NULL GROUP BY result').all(restoreId) as { result: RestoreResult; n: number }[]
+    const counts = { written: 0, already_there: 0, beside: 0, failed: 0, expired: 0 }
+    for (const r of rows) counts[r.result] = r.n
+    return counts
+  }
+
+  /** A restore cf-dam no longer names (done, cancelled, stopped): forgotten. Returns the part files it made, to be removed. */
+  restoreForget(restoreId: string): { path: string; ino: string }[] {
+    const parts = this.db.prepare('SELECT part AS path, part_ino AS ino FROM restore_items WHERE restore_id = ? AND part IS NOT NULL AND part_ino IS NOT NULL').all(restoreId) as { path: string; ino: string }[]
+    this.db.prepare('DELETE FROM restore_items WHERE restore_id = ?').run(restoreId)
+    this.db.prepare('DELETE FROM restores WHERE id = ?').run(restoreId)
+    return parts
   }
 
   counts(): { done: number; error: number; previewsLater: number } {

@@ -35,6 +35,7 @@ import { emailOffRoutes } from './routes/email-off'
 import { meRoutes } from './routes/me'
 import { setupRoutes } from './routes/setup'
 import { shareRoutes } from './routes/shares'
+import { restoreRoutes } from './routes/restores'
 import { sourceRoutes } from './routes/sources'
 import { uploadRoutes } from './routes/uploads'
 import { roleRoutes, userRoutes } from './routes/users'
@@ -122,6 +123,7 @@ export function createDamApi() {
   api.route('/ai', aiRoutes)
   api.route('/agent', agentRoutes)
   api.route('/sources', sourceRoutes)
+  api.route('/restores', restoreRoutes)
 
   api.onError((error, c) => {
     // Middleware such as csrf() rejects by throwing; keep its status instead of turning it into a 500.

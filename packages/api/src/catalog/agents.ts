@@ -29,7 +29,7 @@ import { mimeTypeFor, safeFilename } from './uploads'
  * What the helper can act on, beyond the status: archiving's refusals each say which one they are
  * (PLAN-HELPER-ARCHIVE-v2 A.1), so a helper can tell "the file changed" from "that upload is gone".
  */
-export type AgentErrorCode = 'not_archiving' | 'changed' | 'twin_mismatch' | 'no_upload' | 'other_bucket' | 'no_photo' | 'bad_request'
+export type AgentErrorCode = 'not_archiving' | 'changed' | 'twin_mismatch' | 'no_upload' | 'other_bucket' | 'no_photo' | 'bad_request' | 'no_restore'
 
 export class AgentError extends Error {
   constructor(
@@ -205,6 +205,8 @@ export interface SourceRow {
   rescan: number
   revoked_at: string | null
   created_at: string
+  /** Folders the helper can write to (Get it back), JSON. */
+  writable?: string
   /** Archive settings, JSON (catalog/archive.ts). */
   archive: string
   /** "Try them again" asked, not yet passed to the helper. */
@@ -379,11 +381,18 @@ export async function removeRoot(db: D1Database, source: SourceRow, rootId: stri
   return true
 }
 
-/** Revoke an agent: its key stops working at once. Its photos stay, still pointing at the NAS. */
+/**
+ * Revoke an agent: its key stops working at once. Its photos stay, still pointing at the NAS. A restore it was writing
+ * is cancelled (URLs it was given die within their hour); one getting its photos back onto another helper goes on.
+ */
 export async function revokeSource(db: D1Database, id: string): Promise<boolean> {
   const source = await getSource(db, id)
   if (!source || source.revoked_at) return false
-  await db.prepare('UPDATE sources SET revoked_at = ?, key_hash = NULL WHERE id = ?').bind(nowIso(), id).run()
+  const now = nowIso()
+  await db.batch([
+    db.prepare('UPDATE sources SET revoked_at = ?, key_hash = NULL WHERE id = ?').bind(now, id),
+    db.prepare("UPDATE disk_restores SET status = 'cancelled', error = 'The helper was disconnected.', finished_at = ? WHERE to_source_id = ? AND status IN ('building', 'running')").bind(now, id),
+  ])
   return true
 }
 
@@ -408,7 +417,7 @@ export async function unknownAssets(db: D1Database, assetIds: unknown): Promise<
 /** The heartbeat: what the agent is doing. The reply tells it to pause or rescan. */
 export const MAX_STATUS_CHARS = 8000
 
-export async function heartbeat(db: D1Database, source: SourceRow, input: { version?: unknown; platform?: unknown; status?: unknown }) {
+export async function heartbeat(db: D1Database, source: SourceRow, input: { version?: unknown; platform?: unknown; status?: unknown; restore?: unknown }) {
   let status = source.status
   if (typeof input.status === 'object' && input.status !== null) {
     const sent = JSON.stringify(input.status)
@@ -419,7 +428,10 @@ export async function heartbeat(db: D1Database, source: SourceRow, input: { vers
   const retry = !!source.archive_retry_at
   const held = source.archive_held_choice === 'archive' || source.archive_held_choice === 'keep' ? source.archive_held_choice : null
   const again = toArchiveAgain(db, source)
-  const [, asked, bad] = await db.batch([
+  // The helper says it stopped the restore it was writing, and why (it also calls restore/stop; either is enough).
+  const doing = typeof input.restore === 'object' && input.restore !== null ? (input.restore as Record<string, unknown>) : null
+  const stopped = doing?.status === 'stopped' && typeof doing.id === 'string' ? doing : null
+  const [, asked, restoring, bad] = await db.batch([
     db
       .prepare(
         `UPDATE sources SET last_seen_at = ?, version = COALESCE(?, version), platform = COALESCE(?, platform), status = ?, rescan = 0,
@@ -429,10 +441,18 @@ export async function heartbeat(db: D1Database, source: SourceRow, input: { vers
       .bind(nowIso(), shortText(input.version, 40), shortText(input.platform, 40), status?.startsWith('{') ? status : '{}', source.archive_retry_at ?? null, source.archive_held_choice ?? null, source.id),
     // Photos whose previews went missing (catalog/previews.ts): the agent sends those files again.
     askAgent(db, source.id),
+    // Get it back (catalog/disk-restore.ts): the restore this helper is to write, while it runs.
+    stopped
+      ? db
+          .prepare("UPDATE disk_restores SET status = 'stopped', error = ?, finished_at = ? WHERE id = ? AND to_source_id = ? AND status = 'running' RETURNING NULL AS id, NULL AS destination")
+          .bind(typeof stopped.error === 'string' && stopped.error.trim() ? stopped.error.trim().slice(0, 500) : 'The helper stopped.', nowIso(), stopped.id, source.id)
+      : db.prepare("SELECT id, destination FROM disk_restores WHERE to_source_id = ? AND status = 'running' ORDER BY created_at DESC LIMIT 1").bind(source.id),
     ...(again ? [again] : []),
   ])
   const resend = (asked!.results as { asset_id: string }[]).map((r) => r.asset_id)
   const archiveAgain = ((bad?.results ?? []) as { asset_id: string }[]).map((r) => r.asset_id)
+  const running = (restoring!.results as { id: string | null; destination: string | null }[])[0]
+  const restore = running?.id ? { id: running.id, destination: running.destination! } : null
   return {
     paused: source.paused === 1,
     rescan: source.rescan === 1 || resend.length > 0,
@@ -440,10 +460,14 @@ export async function heartbeat(db: D1Database, source: SourceRow, input: { vers
     ...(retry ? { archiveRetry: true } : {}),
     ...(held ? { archiveHeld: held } : {}),
     ...(archiveAgain.length > 0 ? { archiveAgain } : {}),
+    ...(restore ? { restore } : {}),
   }
 }
 
-export async function reportFolders(db: D1Database, source: SourceRow, folders: unknown, volumes: unknown = []): Promise<number> {
+/** Writable folders a helper may report (Get it back); more are left off. */
+export const MAX_WRITABLE = 50
+
+export async function reportFolders(db: D1Database, source: SourceRow, folders: unknown, volumes: unknown = [], writable?: unknown): Promise<number> {
   if (!Array.isArray(folders) || folders.length > 500) throw new AgentError('folders is a list of up to 500 paths.')
   if (!Array.isArray(volumes) || volumes.length > 100) throw new AgentError('volumes is a list of up to 100 volumes.')
   const clean = [...new Set(folders.map(cleanAgentPath))].sort()
@@ -453,7 +477,13 @@ export async function reportFolders(db: D1Database, source: SourceRow, folders: 
     if (!id) throw new AgentError('Each volume needs an id.')
     return { id, label: shortText(o.label, 100), path: cleanAgentPath(o.path), removable: o.removable === true }
   })
-  await db.prepare('UPDATE sources SET folders = ?, volumes = ? WHERE id = ?').bind(JSON.stringify(clean), JSON.stringify(vols), source.id).run()
+  // Folders it can write to (a helper before 0.2.0 sends none, and keeps what it had).
+  if (writable !== undefined && (!Array.isArray(writable) || writable.length > 500)) throw new AgentError('writable is a list of folders the helper can write to.')
+  const canWrite = writable === undefined ? null : [...new Set((writable as unknown[]).map(cleanAgentPath))].sort().slice(0, MAX_WRITABLE)
+  await db
+    .prepare('UPDATE sources SET folders = ?, volumes = ?, writable = COALESCE(?, writable) WHERE id = ?')
+    .bind(JSON.stringify(clean), JSON.stringify(vols), canWrite ? JSON.stringify(canWrite) : null, source.id)
+    .run()
   return clean.length
 }
 
@@ -478,7 +508,7 @@ export async function agentConfig(db: D1Database, source: SourceRow) {
     defaultExcludes: DEFAULT_EXCLUDES,
     archive: archiveConfig(source),
     // What this Worker understands, so a newer helper uses each new behaviour only where it's offered (PLAN-HELPER-ARCHIVE-v2 B.4).
-    capabilities: { archiveCodes: 1 },
+    capabilities: { archiveCodes: 1, restore: 1 },
   }
 }
 

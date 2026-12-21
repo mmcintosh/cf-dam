@@ -17,16 +17,17 @@ import { aiAvailable, analyzeAsset } from './ai'
 import { archiveOne } from './archive-jobs'
 import { claimFacets, facetAsset, facetsOn } from './jev-facets'
 import { askRestores } from './job-storage'
+import { askThaws } from './disk-restore'
 import { processAsset } from './process'
 import { MAIL_CLAIM, sendDueMail } from '../mail/outbox'
 
-export type WorkKind = 'ai' | 'process' | 'restore' | 'archive' | 'facets' | 'mail'
+export type WorkKind = 'ai' | 'process' | 'restore' | 'thaw' | 'archive' | 'facets' | 'mail'
 export interface WorkMessage {
   kind: WorkKind
 }
 
 /** Photos one message takes: a few model calls' time, well inside one invocation's limits. */
-export const CLAIM = { ai: 8, process: 4, restore: 20, archive: 1, facets: 8, mail: MAIL_CLAIM } as const
+export const CLAIM = { ai: 8, process: 4, restore: 20, thaw: 20, archive: 1, facets: 8, mail: MAIL_CLAIM } as const
 /** Model calls at once within one message. */
 const AI_PARALLEL = 4
 /** Chains started for a lot of waiting work; each carries on until nothing is left. */
@@ -115,6 +116,12 @@ export async function doWork(env: DamBindings, kind: WorkKind): Promise<number> 
     if (result !== 'none') await nudge(env, 'archive')
     return result === 'none' ? 0 : 1
   }
+  if (kind === 'thaw') {
+    // Get it back's cold copies, asked of S3 a handful at a time (disk-restore.ts).
+    const asked = await askThaws(env, CLAIM.thaw)
+    if (asked === CLAIM.thaw) await nudge(env, 'thaw')
+    return asked
+  }
   if (kind === 'restore') {
     // A job restore's photos, asked of S3 a handful at a time (job-storage.ts).
     const asked = await askRestores(env, CLAIM.restore)
@@ -135,7 +142,7 @@ export async function doWork(env: DamBindings, kind: WorkKind): Promise<number> 
 export async function handleWork(env: DamBindings, batch: MessageBatch<WorkMessage>): Promise<void> {
   for (const message of batch.messages) {
     const kind = message.body?.kind
-    if (kind !== 'ai' && kind !== 'process' && kind !== 'restore' && kind !== 'archive' && kind !== 'facets' && kind !== 'mail') {
+    if (kind !== 'ai' && kind !== 'process' && kind !== 'restore' && kind !== 'thaw' && kind !== 'archive' && kind !== 'facets' && kind !== 'mail') {
       message.ack()
       continue
     }

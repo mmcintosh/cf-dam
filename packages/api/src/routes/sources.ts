@@ -68,6 +68,8 @@ async function sourceJson(db: D1Database, s: SourceRow) {
     status: parse<Record<string, unknown>>(s.status, {}),
     folders: parse<string[]>(s.folders, []),
     volumes: parse<{ id: string; label: string | null; path: string; removable: boolean }[]>(s.volumes, []),
+    // Folders it can write to (Get it back); none before helper 0.2.0.
+    writable: parse<string[]>(s.writable ?? '[]', []),
     roots: roots.map(rootJson),
     archive: parseArchiveSettings(s.archive),
     photos: { total: counts?.total ?? 0, missing: counts?.missing ?? 0, processing: counts?.processing ?? 0 },
@@ -206,7 +208,7 @@ sourceRoutes.delete('/:id/roots/:rootId', async (c) => {
  * The agent image the compose file names: a tag the agent's release workflow publishes
  * (.github/workflows/agent.yml). Before 1.0 that's major.minor; there is no '0'.
  */
-export const AGENT_IMAGE_TAG = '0.1'
+export const AGENT_IMAGE_TAG = '0.2'
 
 /**
  * Where each kind of NAS keeps its shared folders (the drive the helper may read), and where the
@@ -246,6 +248,8 @@ services:
     volumes:
       - ${nas.root}:${nas.root}:ro
       - cf-dam-agent-data:/data
+      # To get photos back onto the NAS (Get it back), a folder it may write to:
+      # - ${nas.root}/restore:/restore
     ports:
       - "8790:8790"
     cpu_shares: 256
