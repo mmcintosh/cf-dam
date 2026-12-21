@@ -421,6 +421,9 @@
           </label>
           {@const indexed = trees.filter((tr) => tr.root.indexed)}
           {@const removed = trees.filter((tr) => !tr.root.indexed)}
+          {#each indexed.filter((tr) => tr.root.offlineSince) as tr (tr.root.path)}
+            <p class="alert warn-box small">{t('getBack.folderOffline', { path: tr.root.path, date: format().dateTime(tr.root.offlineSince!) })}</p>
+          {/each}
           {#if indexed.length > 0}{@render branch(indexed.map((tr) => tr.node), false, 0)}{/if}
           {#if removed.length > 0}
             <div class="removed stack">
@@ -517,6 +520,7 @@
                 <p class="small">{e.downloadHours === null ? t('getBack.downloadUnknown') : t('getBack.downloadTime', { hours: Math.max(1, Math.round(e.downloadHours)) })}</p>
               {/if}
               {#if e.noCopy > 0}<p class="alert warn-box small">{t('getBack.noCopy', { count: e.noCopy })}</p>{/if}
+              {#if e.offline?.length}<p class="alert warn-box small">{t('getBack.offlineChosen', { count: e.offline.length, folders: e.offline.join(', ') })}</p>{/if}
               <p class="muted small">{t('getBack.priceNote', { days: e.days })}</p>
             </div>
             {#if e.photos > 0}

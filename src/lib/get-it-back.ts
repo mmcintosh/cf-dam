@@ -18,6 +18,8 @@ export interface RestoreRoot {
   label: string
   /** False for a folder the helper no longer indexes (it was removed): its photos count as missing. */
   indexed: boolean
+  /** Since when the helper can't reach this folder (a dead or unplugged disk): all its photos are counted. */
+  offlineSince?: string | null
   folders: RestoreFolder[]
 }
 
@@ -41,6 +43,8 @@ export interface RestoreEstimate {
   hours: [number, number]
   downloadHours: number | null
   days: number
+  /** Folders the helper can't reach whose photos are counted. */
+  offline?: string[]
 }
 
 export type RestoreStatus = 'building' | 'running' | 'done' | 'cancelled' | 'stopped'

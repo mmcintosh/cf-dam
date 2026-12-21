@@ -223,8 +223,8 @@ describe('Get it back: folders, estimate, start', () => {
     expect(body).toEqual({
       truncated: false,
       roots: [
-        { path: '/photos/photo', label: null, indexed: true, folders: [{ path: '/photos/photo/2014', missing: 2, bytes: 2000 }] },
-        { path: '/photos/old', label: null, indexed: false, folders: [{ path: '/photos/old/2010', missing: 1, bytes: 1000 }] },
+        { path: '/photos/photo', label: null, indexed: true, offlineSince: null, folders: [{ path: '/photos/photo/2014', missing: 2, bytes: 2000 }] },
+        { path: '/photos/old', label: null, indexed: false, offlineSince: null, folders: [{ path: '/photos/old/2010', missing: 1, bytes: 1000 }] },
       ],
     })
     const writable = async () => (await page<{ sources: { id: string; writable: string[] }[] }>('/api/sources')).body.sources.find((s) => s.id === nas.id)?.writable
@@ -313,6 +313,41 @@ describe('Get it back: building the list', () => {
     // The SHA-256 describes the copy (same fingerprint and size); the file's date comes with it.
     expect(list[0]).toMatchObject({ sha256: 'a'.repeat(64), size: 1000, mtime: '2014-06-01T10:00:00.000Z' })
     expect((await page(`/api/restores/${body.id}`)).body).toMatchObject({ status: 'running', counts: { ready: 1, waiting: 1, no_copy: 1 } })
+  })
+
+  it("counts every photo in a folder the helper can't reach, fixed when the restore starts", async () => {
+    const nas = await pair('Studio NAS')
+    await withRoot(nas, '/photos/photo')
+    await withRoot(nas, '/photos/usb')
+    const gone = await photo(nas, '/photos/photo/2014/gone.NEF', { copies: [r2()] })
+    await photo(nas, '/photos/photo/2014/here.NEF', { present: true, copies: [r2()] })
+    const usbA = await photo(nas, '/photos/usb/2015/a.NEF', { present: true, copies: [r2()] })
+    const usbB = await photo(nas, '/photos/usb/2015/b.NEF', { present: true, copies: [r2()] })
+    const db = h.env.DB
+    const offline = (since: string | null) => db.prepare("UPDATE source_roots SET offline_since = ? WHERE path = '/photos/usb'").bind(since).run()
+
+    // Reachable: only the missing photo is offered.
+    let folders = (await page(`/api/restores/folders?from=${nas.id}`)).body
+    expect(folders.roots.flatMap((r: any) => r.folders.map((f: any) => [f.path, f.missing]))).toEqual([['/photos/photo/2014', 1]])
+
+    // Out of reach: all its photos are offered, the folder says since when, and the estimate names it.
+    await offline('2026-12-20T08:00:00.000Z')
+    folders = (await page(`/api/restores/folders?from=${nas.id}`)).body
+    expect(folders.roots.find((r: any) => r.path === '/photos/usb')).toMatchObject({ indexed: true, offlineSince: '2026-12-20T08:00:00.000Z', folders: [{ path: '/photos/usb/2015', missing: 2 }] })
+    expect(folders.roots.find((r: any) => r.path === '/photos/photo')).toMatchObject({ offlineSince: null })
+    expect((await page('/api/restores/estimate', { from: nas.id, folders: ['/photos/photo'], tier: 'Bulk' })).body).toMatchObject({ photos: 1, offline: [] })
+    expect((await page('/api/restores/estimate', { from: nas.id, folders: ['/photos/usb/2015'], tier: 'Bulk' })).body).toMatchObject({ photos: 2, offline: ['/photos/usb'] })
+    expect((await page('/api/restores/estimate', { from: nas.id, everything: true, tier: 'Bulk' })).body).toMatchObject({ photos: 3, offline: ['/photos/usb'] })
+
+    // Started while out of reach: the disk coming back before the list is built changes nothing in it.
+    const { body } = await page('/api/restores', { from: nas.id, to: nas.id, destination: '/restore', everything: true, tier: 'Bulk' })
+    await offline(null)
+    await build()
+    expect((await items(body.id)).map((i) => [i.asset_id, i.target])).toEqual([
+      [gone, 'photo/2014/gone.NEF'],
+      [usbA, 'usb/2015/a.NEF'],
+      [usbB, 'usb/2015/b.NEF'],
+    ])
   })
 
   it('maps removed folders under their top folder, settles name clashes and refuses hostile paths', async () => {

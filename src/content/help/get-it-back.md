@@ -17,6 +17,8 @@ Choose the helper the photos were on. cf-dam shows its folders as a tree, with h
 
 **No longer indexed** lists folders that were removed from the helper's folders. Their photos count as missing even if the files are still on its disk, so they start unticked: tick them only if the files are really gone.
 
+**A folder the helper can't reach** (its disk died, or is only unplugged or asleep) lists all its photos, with a note saying since when it has been out of reach. The helper doesn't count them as missing, in case the disk comes back: if it is only unplugged, connecting it again costs nothing. If it is really lost, tick it like any other folder. Which folders were out of reach is settled when the restore starts: plugging a disk back in afterwards changes nothing in it.
+
 ## 2. Where to write them
 
 Choose the helper that writes the files (the same one, or another, for example a Mac with a new disk) and a folder it can write. You can type a new folder name to make inside it, such as `Restored`. The page shows where one folder's photos will go:
