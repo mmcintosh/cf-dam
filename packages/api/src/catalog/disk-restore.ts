@@ -19,14 +19,18 @@ import { ARCHIVE_CLASSES, type StorageProvider } from '../storage/types'
 import { AgentError, cleanAgentPath, getSource, listRoots, within, type SourceRow } from './agents'
 import { SOUND } from './archive'
 import { DOWNLOAD_GB, RESTORE_PRICES, STANDARD_GB_MONTH } from './job-storage'
-import { deepest, dirOf, foldTarget, groupOf, keyRanges, numbered, outermost, targetBelow, versionAtLeast } from './restore-paths'
+import { baseNames, deepest, dirOf, folderName, foldTarget, groupOf, keyRanges, numbered, outermost, targetBelow, versionAtLeast } from './restore-paths'
 import { nudge } from './work'
 
 /** Helpers older than this can't write files back. */
 export const RESTORE_HELPER_VERSION = '0.2.0'
 export const DISK_RESTORE_TIERS = ['Bulk', 'Standard'] as const
 export type DiskRestoreTier = (typeof DISK_RESTORE_TIERS)[number]
-export type Scope = { folders: string[] } | { everything: true }
+/**
+ * What comes back: some folders, or everything. With everything, `names` holds the folders that take another name in
+ * the destination so two with the same name don't merge (restore-paths.ts baseNames), fixed when the restore starts.
+ */
+export type Scope = { folders: string[] } | { everything: true; names?: Record<string, string> }
 
 /** Item states that still have work to do; a restore with none left is done. */
 const OPEN_STATES = "('waiting', 'thawing', 'ready', 'sending')"
@@ -331,6 +335,10 @@ export async function startDiskRestore(db: D1Database, input: Record<string, unk
   const scope = parseScope(input)
   const tier = parseTier(input.tier)
   const estimate = await estimateDiskRestore(db, from, scope, tier, to)
+  if ('everything' in scope) {
+    const names = await everythingNames(db, from)
+    if (Object.keys(names).length > 0) scope.names = names
+  }
   if (estimate.photos + estimate.noCopy === 0) throw new RestoreError('Nothing to get back there: every photo in it is on the helper.', 400, 'nothing_to_restore')
 
   const id = randomId()
@@ -344,6 +352,23 @@ export async function startDiskRestore(db: D1Database, input: Record<string, unk
     .run()
   if (inserted.meta.changes !== 1) throw new RestoreError(`${to.name} is already getting photos back. Wait for it to finish, or cancel it.`, 409, 'busy')
   return { id, estimate }
+}
+
+/**
+ * For everything: the folders whose name changes in the destination, among the helper's roots and the top folders of
+ * photos no longer under any root (the groups `restoreFolders` lists).
+ */
+async function everythingNames(db: D1Database, source: SourceRow): Promise<Record<string, string>> {
+  const roots = (await listRoots(db, source.id)).map((r) => r.path)
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT rtrim(n.key, replace(n.key, '/', '')) AS dir ${wantedSql({ everything: true }, '?2')}
+       AND NOT EXISTS (SELECT 1 FROM json_each(?2) f WHERE n.key >= json_extract(f.value, '$[0]') AND n.key < json_extract(f.value, '$[1]'))`,
+    )
+    .bind(source.connection_id, JSON.stringify(keyRanges(roots)))
+    .all<{ dir: string }>()
+  const anchors = anchorsOf(source)
+  return Object.fromEntries(baseNames([...roots, ...results.map((r) => groupOf(dirOf(`${r.dir}x`), anchors))]))
 }
 
 // ── Building the item list ───────────────────────────────────────────────────
@@ -385,8 +410,8 @@ function shaFor(photo: PageRow, copy: CopyRow): string | null {
 }
 
 /** What one photo becomes in the list (its target name is settled after, against the others). */
-function itemOf(photo: PageRow, copies: CopyRow[], base: string | null, needUntil: string, now: string): NewItem {
-  const target = base ? targetBelow(photo.nas_key, base) : null
+function itemOf(photo: PageRow, copies: CopyRow[], base: { path: string; name: string | null } | null, needUntil: string, now: string): NewItem {
+  const target = base ? targetBelow(photo.nas_key, base.path, base.name) : null
   const item: NewItem = { a: photo.asset_id, c: null, k: null, s: null, h: null, t: target, f: target ? foldTarget(target) : null, m: null, st: 'no_copy', e: null, u: null }
   if (!target) return { ...item, st: 'failed', e: "This photo's path can't be written safely below the destination." }
   const copy = bestCopy(copies, now)
@@ -460,8 +485,11 @@ export async function buildStep(db: D1Database, more: () => boolean): Promise<nu
   const scope = parse<Scope>(restore.scope, { everything: true })
   const rootPaths = 'everything' in scope ? (await listRoots(db, from.id)).map((r) => r.path) : []
   const anchors = anchorsOf(from)
-  const baseOf = (key: string) =>
-    'folders' in scope ? deepest(key, scope.folders) : (deepest(key, rootPaths) ?? groupOf(dirOf(key), anchors))
+  const names = 'folders' in scope ? baseNames(scope.folders) : new Map(Object.entries(scope.names ?? {}))
+  const baseOf = (key: string) => {
+    const path = 'folders' in scope ? deepest(key, scope.folders) : (deepest(key, rootPaths) ?? groupOf(dirOf(key), anchors))
+    return path === null ? null : { path, name: names.get(path) ?? folderName(path) }
+  }
   let cursor = restore.build_cursor
   let added = 0
   while (more()) {
@@ -686,7 +714,7 @@ export function upkeepStatements(db: D1Database): D1PreparedStatement[] {
   const running = "restore_id IN (SELECT id FROM disk_restores WHERE status = 'running')"
   const loc = 'l.asset_id = disk_restore_items.asset_id AND l.connection_id = disk_restore_items.connection_id'
   return [
-    db.prepare(`UPDATE disk_restore_items SET state = 'ready', updated_at = ? WHERE state = 'sending' AND updated_at < ? AND ${running}`).bind(now, new Date(Date.now() - SENDING_STALE_MS).toISOString()),
+    staleSending(db, running, now),
     db.prepare(`UPDATE disk_restore_items SET state = 'expired', updated_at = ? WHERE state = 'ready' AND thaw_until IS NOT NULL AND thaw_until <= ? AND ${running}`)
       .bind(now, new Date(Date.now() + EXPIRY_MARGIN_MS).toISOString()),
     db
@@ -700,6 +728,18 @@ export function upkeepStatements(db: D1Database): D1PreparedStatement[] {
     finishStatement(db),
   ]
 }
+
+/**
+ * Items handed out three hours ago and never reported go back to ready; or, if their thawed copy has run out (or is
+ * about to), to expired, which only a person's "thaw again" undoes.
+ */
+export const staleSending = (db: D1Database, where: string, now: string, ...binds: unknown[]) =>
+  db
+    .prepare(
+      `UPDATE disk_restore_items SET state = CASE WHEN thaw_until IS NOT NULL AND thaw_until <= ? THEN 'expired' ELSE 'ready' END, updated_at = ?
+       WHERE state = 'sending' AND updated_at < ? AND ${where}`,
+    )
+    .bind(new Date(Date.now() + EXPIRY_MARGIN_MS).toISOString(), now, new Date(Date.now() - SENDING_STALE_MS).toISOString(), ...binds)
 
 /** Running restores with nothing left to fetch are done. */
 export const finishStatement = (db: D1Database, restoreId: string | null = null) =>
@@ -733,6 +773,12 @@ export async function diskRestoreStep(env: DamBindings, more: () => boolean): Pr
 export const ITEM_STATES = ['waiting', 'thawing', 'ready', 'sending', 'written', 'already_there', 'beside', 'failed', 'no_copy', 'expired'] as const
 type ItemState = (typeof ITEM_STATES)[number]
 
+/** An item whose file name in the destination isn't its own (a clash), against its path on the from helper. */
+const RENAMED_SQL = `FROM disk_restore_items i JOIN asset_locations n ON n.asset_id = i.asset_id
+    AND n.connection_id = (SELECT s.connection_id FROM disk_restores r JOIN sources s ON s.id = r.from_source_id WHERE r.id = ?1)
+  WHERE i.restore_id = ?1 AND i.target IS NOT NULL AND i.state != 'beside'
+    AND substr(i.target, length(rtrim(i.target, replace(i.target, '/', ''))) + 1) != substr(n.key, length(rtrim(n.key, replace(n.key, '/', ''))) + 1)`
+
 export interface RestoreView {
   id: string
   from: { id: string; name: string }
@@ -745,11 +791,13 @@ export interface RestoreView {
   error: string | null
   createdAt: string
   finishedAt: string | null
-  counts: Record<ItemState, number>
+  counts: Record<ItemState | 'renamed', number>
   bytes: { total: number; written: number }
   thawUntil: string | null
   failures: { assetId: string; target: string | null; error: string | null }[]
   beside: { target: string | null }[]
+  /** Given another name because another photo would land on its own (first 50): its path on the helper, and where it goes. */
+  renamed: { original: string; target: string }[]
 }
 
 export async function getRestore(db: D1Database, id: string): Promise<DiskRestoreRow | null> {
@@ -757,7 +805,7 @@ export async function getRestore(db: D1Database, id: string): Promise<DiskRestor
 }
 
 export async function restoreView(db: D1Database, id: string): Promise<RestoreView | null> {
-  const [head, counts, failures, beside] = await db.batch([
+  const [head, counts, failures, beside, renamed, renamedCount] = await db.batch([
     db.prepare(
       `SELECT r.*, f.name AS from_name, t.name AS to_name FROM disk_restores r JOIN sources f ON f.id = r.from_source_id JOIN sources t ON t.id = r.to_source_id WHERE r.id = ?`,
     ).bind(id),
@@ -768,11 +816,14 @@ export async function restoreView(db: D1Database, id: string): Promise<RestoreVi
     ).bind(id),
     db.prepare("SELECT asset_id, target, error FROM disk_restore_items WHERE restore_id = ? AND state = 'failed' ORDER BY target LIMIT 50").bind(id),
     db.prepare("SELECT target FROM disk_restore_items WHERE restore_id = ? AND state = 'beside' ORDER BY target LIMIT 50").bind(id),
+    db.prepare(`SELECT n.key AS original, i.target ${RENAMED_SQL} ORDER BY i.target LIMIT 50`).bind(id),
+    db.prepare(`SELECT COUNT(*) AS n ${RENAMED_SQL}`).bind(id),
   ])
   const r = head!.results[0] as (DiskRestoreRow & { from_name: string; to_name: string }) | undefined
   if (!r) return null
   const byState = counts!.results as { state: ItemState; n: number; bytes: number; thaw_until: string | null }[]
-  const count = Object.fromEntries(ITEM_STATES.map((s) => [s, 0])) as Record<ItemState, number>
+  const count = Object.fromEntries([...ITEM_STATES, 'renamed'].map((s) => [s, 0])) as Record<ItemState | 'renamed', number>
+  count.renamed = (renamedCount!.results[0] as { n: number } | undefined)?.n ?? 0
   let total = 0
   let written = 0
   let thawUntil: string | null = null
@@ -799,6 +850,7 @@ export async function restoreView(db: D1Database, id: string): Promise<RestoreVi
     thawUntil,
     failures: (failures!.results as { asset_id: string; target: string | null; error: string | null }[]).map((f) => ({ assetId: f.asset_id, target: f.target, error: f.error })),
     beside: (beside!.results as { target: string | null }[]).map((b) => ({ target: b.target })),
+    renamed: renamed!.results as { original: string; target: string }[],
   }
 }
 

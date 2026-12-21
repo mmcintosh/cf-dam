@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { askThaws, bestCopy, buildStep, diskRestoreStep, thawDays, type CopyRow } from '../src/catalog/disk-restore'
-import { parseRange } from '../src/catalog/disk-restore-agent'
-import { dirOf, foldTarget, folderName, groupOf, numbered, outermost, safeTarget, targetBelow, versionAtLeast } from '../src/catalog/restore-paths'
+import { MAX_SIGNS, parseRange } from '../src/catalog/disk-restore-agent'
+import { baseNames, dirOf, foldTarget, folderName, groupOf, numbered, outermost, safeTarget, targetBelow, versionAtLeast } from '../src/catalog/restore-paths'
 import { createHarness, json, setUpAdmin, type Harness } from './harness'
 
 // ── Paths and choices, without a database ───────────────────────────────────
@@ -41,6 +41,17 @@ describe('where each photo goes', () => {
     expect(numbered('.hidden', 2)).toBe('.hidden (2)')
     expect(foldTarget('2014/A\u030Alesund.JPG')).toBe(foldTarget('2014/\u00E5lesund.jpg'))
     expect(outermost(['/a/b', '/a', '/c/d', '/a/b/c'])).toEqual(['/a', '/c/d'])
+  })
+
+  it('gives folders with the same name distinct names, by their first differing parent', () => {
+    expect([...baseNames(['/volume2/photo', '/volume1/photo'])]).toEqual([['/volume2/photo', 'photo (volume2)']])
+    expect([...baseNames(['/Volumes/A/Pictures/photo', '/Volumes/B/Pictures/photo'])]).toEqual([['/Volumes/B/Pictures/photo', 'photo (B)']])
+    // Case-insensitive, as the disk is; a drive's parent is its letter; nothing to tell them apart: numbered.
+    expect([...baseNames(['/a/Photo', '/b/photo', 'E:/photo'])]).toEqual([['/b/photo', 'photo (b)'], ['E:/photo', 'photo (E)']])
+    expect([...baseNames(['/x/a/2014', '/y/a/2014', '/z/a/2014'])]).toEqual([['/y/a/2014', '2014 (y)'], ['/z/a/2014', '2014 (z)']])
+    expect([...baseNames(['/x/photo', '/x/photo (x)', '/y/x/photo'])]).toEqual([['/y/x/photo', 'photo (y)']])
+    expect([...baseNames(['/photo', '/x/photo'])]).toEqual([['/x/photo', 'photo (x)']])
+    expect(baseNames(['/photos/photo', '/photos/old']).size).toBe(0)
   })
 
   it('compares helper versions as numbers', () => {
@@ -329,6 +340,32 @@ describe('Get it back: building the list', () => {
     for (const hostile of [dots, empty]) expect(await target(hostile)).toMatchObject({ state: 'failed', target: null })
   })
 
+  it('keeps two folders with the same name apart, and lists photos given another name', async () => {
+    const nas = await pair('Studio NAS')
+    await withRoot(nas, '/photos/a/photo')
+    await withRoot(nas, '/photos/b/photo')
+    const first = await photo(nas, '/photos/a/photo/2014/x.NEF', { copies: [r2()] })
+    const second = await photo(nas, '/photos/b/photo/2014/x.NEF', { copies: [r2()] })
+    const clash = await photo(nas, '/photos/b/photo/2014/X.nef', { copies: [r2()] })
+    const { body } = await page('/api/restores', { from: nas.id, to: nas.id, destination: '/restore', everything: true, tier: 'Bulk' })
+    await build()
+    expect((await item(body.id, first))?.target).toBe('photo/2014/x.NEF')
+    // In key order 'X.nef' comes first and keeps its name.
+    expect((await item(body.id, clash))?.target).toBe('photo (b)/2014/X.nef')
+    expect((await item(body.id, second))?.target).toBe('photo (b)/2014/x (2).NEF')
+    const view = (await page(`/api/restores/${body.id}`)).body
+    expect(view.scope).toEqual({ everything: true, names: { '/photos/b/photo': 'photo (b)' } })
+    expect(view.counts.renamed).toBe(1)
+    expect(view.renamed).toEqual([{ original: '/photos/b/photo/2014/x.NEF', target: 'photo (b)/2014/x (2).NEF' }])
+
+    // Two chosen folders with the same name, the same rule.
+    await page(`/api/restores/${body.id}/cancel`, {})
+    const chosen = (await page('/api/restores', { from: nas.id, to: nas.id, destination: '/restore', folders: ['/photos/b/photo/2014', '/photos/a/photo/2014'], tier: 'Bulk' })).body
+    await build()
+    expect((await item(chosen.id, first))?.target).toBe('2014/x.NEF')
+    expect((await item(chosen.id, clash))?.target).toBe('2014 (b)/X.nef')
+  })
+
   it('builds a long list across several sweep runs, a page at a time', async () => {
     const nas = await pair('Studio NAS')
     await withRoot(nas)
@@ -509,6 +546,47 @@ describe('Get it back: the helper', () => {
     expect(await item(restoreId, cold)).toMatchObject({ state: 'expired' })
     // Thawing again is a person's click; it waits for S3 again.
     expect((await page(`/api/restores/${restoreId}/thaw-again`, {})).body.counts).toMatchObject({ expired: 0, waiting: 1 })
+  })
+
+  it('a copy gone from R2 fails its item (410); signing again is limited and doesn\'t keep an item from going back', async () => {
+    const { nas, restoreId, inR2, warm } = await running()
+    await call(nas.key, '/api/agent/restore/next', { restoreId, limit: 20 })
+    await h.env.MEDIA_BUCKET!.delete('originals/a')
+    const gone = await agentFetch(nas.key, `/api/agent/restore/file/${restoreId}/${inR2}`)
+    expect(gone.status).toBe(410)
+    expect(await item(restoreId, inR2)).toMatchObject({ state: 'failed', error: 'The copy in the archive is gone.' })
+    // Now it isn't being fetched: 404.
+    expect((await agentFetch(nas.key, `/api/agent/restore/file/${restoreId}/${inR2}`)).status).toBe(404)
+
+    // Signing isn't progress: an item handed out three hours ago still goes back to ready.
+    const old = new Date(Date.now() - 4 * 60 * 60_000).toISOString()
+    await h.env.DB.prepare('UPDATE disk_restore_items SET updated_at = ? WHERE asset_id = ?').bind(old, warm).run()
+    expect((await call(nas.key, '/api/agent/restore/sign', { restoreId, assetId: warm })).status).toBe(200)
+    await diskRestoreStep(h.env, () => true)
+    expect(await item(restoreId, warm)).toMatchObject({ state: 'ready' })
+
+    // Handed out again, then signed at most MAX_SIGNS times; after that the item fails (409).
+    await call(nas.key, '/api/agent/restore/next', { restoreId, limit: 20 })
+    await h.env.DB.prepare('UPDATE disk_restore_items SET attempts = 1 WHERE asset_id = ?').bind(warm).run()
+    for (let i = 0; i < MAX_SIGNS; i++) expect((await call(nas.key, '/api/agent/restore/sign', { restoreId, assetId: warm })).status).toBe(200)
+    expect((await call(nas.key, '/api/agent/restore/sign', { restoreId, assetId: warm })).status).toBe(409)
+    expect(await item(restoreId, warm)).toMatchObject({ state: 'failed' })
+    expect((await call(nas.key, '/api/agent/restore/sign', { restoreId, assetId: warm })).status).toBe(404)
+  })
+
+  it('a thaw that ran out mid-download comes back expired, from the helper or after three hours', async () => {
+    const { nas, restoreId, inR2, warm } = await running()
+    await call(nas.key, '/api/agent/restore/next', { restoreId, limit: 20 })
+    expect((await call(nas.key, '/api/agent/restore/done', { restoreId, items: [{ assetId: inR2, result: 'expired', target: 'photo/2014/a.NEF' }] })).status).toBe(200)
+    expect(await item(restoreId, inR2)).toMatchObject({ state: 'expired' })
+    // Never reported, and its thawed copy has run out: expired, not ready.
+    await h.env.DB.prepare('UPDATE disk_restore_items SET updated_at = ?, thaw_until = ? WHERE asset_id = ?')
+      .bind(new Date(Date.now() - 4 * 60 * 60_000).toISOString(), new Date(Date.now() - 60_000).toISOString(), warm)
+      .run()
+    await diskRestoreStep(h.env, () => true)
+    expect(await item(restoreId, warm)).toMatchObject({ state: 'expired' })
+    // Both wait to be thawed again, with the cold copy never asked for.
+    expect((await page(`/api/restores/${restoreId}/thaw-again`, {})).body.counts).toMatchObject({ expired: 0, waiting: 3 })
   })
 
   it('the helper stops: the page shows why, and another restore can start', async () => {
