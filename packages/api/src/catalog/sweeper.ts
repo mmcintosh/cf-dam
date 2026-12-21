@@ -7,7 +7,8 @@
  *  3. Run queued AI review (in parallel).
  *  4. Fingerprint photos that have no look-alike hash yet (older uploads), and give photos a helper
  *     indexed before 0036 their quick fingerprint for exact duplicates.
- *  5. Check archived originals with a restore in progress, and mark them restored when ready.
+ *  5. Check archived originals with a restore in progress, and mark them restored when ready. Get it back: build
+ *     restores' item lists, thaw their cold copies, and keep them moving (catalog/disk-restore.ts).
  *  6. Drop gallery images nobody will be shown again (made with an old watermark or a replaced preview).
  *  7. Check originals are still in their stores, unchanged (catalog/checks.ts).
  *  8. Back up the catalog daily, a part per run, and delete old backups (catalog/backups.ts).
@@ -32,6 +33,7 @@ import { nowIso } from '../lib/time'
 import { sweepShot } from './jobs'
 import { archiveStep, jobsLook } from './archive-jobs'
 import { recoverRestoreItems } from './job-storage'
+import { diskRestoreStep } from './disk-restore'
 import { nudge } from './work'
 import { getConnection, providerFor } from '../storage/connections'
 import { ARCHIVE_CLASSES } from '../storage/types'
@@ -68,8 +70,9 @@ export const SLICES = {
   ai: { ms: 25_000, queries: 175 },
   facets: { ms: 2_000, queries: 5 },
   meaning: { ms: 5_000, queries: 10 },
-  hash: { ms: 8_000, queries: 100 },
+  hash: { ms: 8_000, queries: 70 },
   restores: { ms: 5_000, queries: 60 },
+  diskRestores: { ms: 8_000, queries: 30 },
   gallery: { ms: 3_000, queries: 10 },
   checks: { ms: 8_000, queries: 20 },
   backup: { ms: 10_000, queries: 40 },
@@ -112,11 +115,13 @@ export interface SweepResult {
   statsPublished: boolean
   alerts: { opened: number; resolved: number } | null
   restore: { rows: number; status: RestoreStatus } | null
+  /** Get it back: photos added to item lists, and thaws asked, this run. */
+  diskRestore: { built: number; asked: number } | null
   previews: { checking: boolean; queuing: boolean; remade: number }
 }
 
 export async function runSweep(bindings: DamBindings, slices: typeof SLICES = SLICES): Promise<SweepResult> {
-  const result: SweepResult = { indexed: 0, placed: 0, meant: 0, analysed: 0, hashed: 0, processed: 0, restoresChecked: 0, restored: 0, recovered: 0, pruned: 0, checked: 0, checkProblems: 0, backup: { started: null, finished: null, pruned: 0 }, statsPublished: false, alerts: null, restore: null, previews: { checking: false, queuing: false, remade: 0 } }
+  const result: SweepResult = { indexed: 0, placed: 0, meant: 0, analysed: 0, hashed: 0, processed: 0, restoresChecked: 0, restored: 0, recovered: 0, pruned: 0, checked: 0, checkProblems: 0, backup: { started: null, finished: null, pruned: 0 }, statsPublished: false, alerts: null, restore: null, diskRestore: null, previews: { checking: false, queuing: false, remade: 0 } }
   const budget = countQueries(bindings.DB)
   const env: DamBindings = { ...bindings, DB: budget.db }
   const db = env.DB
@@ -362,6 +367,7 @@ export async function runSweep(bindings: DamBindings, slices: typeof SLICES = SL
   // 5. Archived originals being restored: ready yet? Each is looked at when its next check comes (20 minutes
   // apart), so a long restore doesn't hold up the others; restored copies whose time is up are cold again.
   const restoring = slice('restores')
+  let diskRestores = false
   await guarded('restores', async () => {
     if (restoring.more()) {
       const now = nowIso()
@@ -370,10 +376,12 @@ export async function runSweep(bindings: DamBindings, slices: typeof SLICES = SL
         .prepare(
           `SELECT EXISTS (SELECT 1 FROM asset_locations WHERE state = 'restored' AND restore_expires_at <= ?1) AS expired,
              EXISTS (SELECT 1 FROM asset_locations WHERE state = 'restoring' AND (next_check_at IS NULL OR next_check_at <= ?1)) AS due,
-             EXISTS (SELECT 1 FROM restore_items WHERE state IN ('waiting', 'asking')) AS items`,
+             EXISTS (SELECT 1 FROM restore_items WHERE state IN ('waiting', 'asking')) AS items,
+             EXISTS (SELECT 1 FROM disk_restores WHERE status IN ('building', 'running')) AS disk`,
         )
         .bind(now)
-        .first<{ expired: number; due: number; items: number }>())!
+        .first<{ expired: number; due: number; items: number; disk: number }>())!
+      diskRestores = todo.disk === 1
       if (todo.expired) {
         await db.prepare("UPDATE asset_locations SET state = 'archived', restore_expires_at = NULL, updated_at = ? WHERE state = 'restored' AND restore_expires_at <= ?")
           .bind(now, now)
@@ -426,6 +434,14 @@ export async function runSweep(bindings: DamBindings, slices: typeof SLICES = SL
       await indexAssets(db, restored)
     }
   })
+
+  // Get it back: restores being built or running (one look above said whether there are any).
+  if (diskRestores) {
+    const writingBack = slice('diskRestores')
+    await guarded('restores', async () => {
+      result.diskRestore = await diskRestoreStep(env, writingBack.more)
+    })
+  }
 
   // 6. Gallery images made with an old watermark or from a replaced preview.
   if (slice('gallery').more()) {

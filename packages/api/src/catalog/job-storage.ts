@@ -110,8 +110,8 @@ export const RESTORE_PRICES = {
   DEEP_ARCHIVE: { Bulk: { gb: 0.0025, thousand: 0.025, hours: [12, 48] }, Standard: { gb: 0.02, thousand: 0.1, hours: [6, 12] } },
   GLACIER: { Bulk: { gb: 0, thousand: 0.025, hours: [5, 12] }, Standard: { gb: 0.01, thousand: 0.05, hours: [3, 5] } },
 } as const
-const STANDARD_GB_MONTH = 0.023
-const DOWNLOAD_GB = 0.09
+export const STANDARD_GB_MONTH = 0.023
+export const DOWNLOAD_GB = 0.09
 export const JOB_RESTORE_TIERS = ['Bulk', 'Standard'] as const
 export type JobRestoreTier = (typeof JOB_RESTORE_TIERS)[number]
 

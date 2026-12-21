@@ -49,6 +49,8 @@ export const OMITTED_TABLES: Readonly<Record<string, string>> = {
   stripe_events: 'Stripe events already handled',
   archive_items: 'archive copies in progress (the sweep finds the photos again from their jobs)',
   restore_items: 'restores being asked for (the sweep finds the photos again from their locations)',
+  disk_restores: 'photos being written back to a disk (start again after a restore)',
+  disk_restore_items: 'photos being written back to a disk',
   asset_hash_bands: 'rebuilt from assets',
   fts5_stem_meta: 'what the search index was built with (it is rebuilt from assets)',
   backups: 'the list of backups itself',

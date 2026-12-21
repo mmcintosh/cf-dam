@@ -146,7 +146,7 @@ export function whereItWas(path: string, helper: string, modified: string | null
 }
 
 /** A copy the storage check found missing, or not matching what was uploaded, counts as no copy: archived again. */
-const SOUND = "(l.check_result IS NULL OR l.check_result NOT IN ('missing', 'changed'))"
+export const SOUND = "(l.check_result IS NULL OR l.check_result NOT IN ('missing', 'changed'))"
 
 /**
  * Photos of this helper whose copy in its archive bucket the check found missing or changed: it archives them again.

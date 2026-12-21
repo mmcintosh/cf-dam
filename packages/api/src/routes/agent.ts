@@ -22,6 +22,7 @@ import {
   unknownAssets,
 } from '../catalog/agents'
 import { abortArchive, completeArchive, linkArchive, signArchivePart, startArchive, storageScope } from '../catalog/archive'
+import { nextItems, reportDone, restoreFile, signItem, stopRestore } from '../catalog/disk-restore-agent'
 import { claimFaces, FACE_MODEL, facesInstalled, facesSetting, parseFound, parseModel, storeFound } from '../catalog/faces'
 import { isRenditionName, MAX_CLIENT_RENDITION_BYTES, RenditionRejected, storeAgentRendition } from '../catalog/renditions'
 import type { DamEnv } from '../env'
@@ -57,6 +58,8 @@ agentRoutes.use('/faces', limit(256 * KIB))
 agentRoutes.use('/known', limit(64 * KIB))
 // A completion lists up to 10,000 parts.
 agentRoutes.use('/archive/*', limit(2 * 1024 * KIB))
+// Up to 200 results of a restore, each with its path.
+agentRoutes.use('/restore/*', limit(1024 * KIB))
 
 agentRoutes.post('/pair/start', async (c) => {
   const limited = await consumeRateLimit(c, { max: 10, windowMs: 10 * 60_000, keyPrefix: 'agent-pair' })
@@ -108,6 +111,7 @@ agentRoutes.use('/scans/*', requirePermission('agent:sync'), asAgent, notPaused)
 agentRoutes.use('/archive/*', requirePermission('agent:sync'), asAgent, notPaused)
 agentRoutes.use('/faces', requirePermission('agent:sync'), asAgent, notPaused)
 agentRoutes.use('/known', requirePermission('agent:sync'), asAgent)
+agentRoutes.use('/restore/*', requirePermission('agent:sync'), asAgent)
 
 agentRoutes.get('/config', async (c) => c.json(await agentConfig(c.env.DB, c.get('source')!)))
 
@@ -155,7 +159,7 @@ agentRoutes.post('/faces', async (c) => {
 agentRoutes.post('/folders', async (c) => {
   try {
     const body = await readJsonObject(c)
-    return c.json({ folders: await reportFolders(c.env.DB, c.get('source')!, body.folders, body.volumes ?? []) })
+    return c.json({ folders: await reportFolders(c.env.DB, c.get('source')!, body.folders, body.volumes ?? [], body.writable) })
   } catch (error) {
     return failure(c, error)
   }
@@ -224,3 +228,24 @@ archiveRoute('/archive/part', signArchivePart)
 archiveRoute('/archive/complete', completeArchive)
 archiveRoute('/archive/link', linkArchive)
 archiveRoute('/archive/abort', abortArchive)
+
+// Get it back (catalog/disk-restore-agent.ts): the helper writes photos back onto a disk from the archive's copies.
+const restoreRoute = (path: string, run: (c: Context<DamEnv>, body: Record<string, unknown>) => Promise<unknown>) =>
+  agentRoutes.post(path, async (c) => {
+    try {
+      return c.json(await run(c, await readJsonObject(c)))
+    } catch (error) {
+      if (error instanceof StorageError) return c.json({ error: 'storage', code: error.code, scope: storageScope(error.code), message: error.message }, 502)
+      return failure(c, error)
+    }
+  })
+const origin = (c: Context<DamEnv>) => new URL(c.req.url).origin
+restoreRoute('/restore/next', (c, body) => nextItems(c.env, c.get('source')!, body, origin(c)))
+restoreRoute('/restore/sign', (c, body) => signItem(c.env, c.get('source')!, body, origin(c)))
+restoreRoute('/restore/done', (c, body) => reportDone(c.env, c.get('source')!, body))
+restoreRoute('/restore/stop', (c, body) => stopRestore(c.env, c.get('source')!, body))
+
+/** An R2 copy's bytes, honouring a single Range: the helper resumes a cut download where it stopped. */
+agentRoutes.get('/restore/file/:restoreId/:assetId', async (c) =>
+  restoreFile(c.env, c.get('source')!, c.req.param('restoreId'), c.req.param('assetId'), c.req.header('Range')),
+)
