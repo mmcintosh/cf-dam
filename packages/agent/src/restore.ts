@@ -11,11 +11,11 @@
  */
 import { createHash, randomBytes, type Hash } from 'node:crypto'
 import { constants } from 'node:fs'
-import { copyFile, lchown, link, lstat, mkdir, open, realpath, stat, statfs, unlink, utimes, type FileHandle } from 'node:fs/promises'
-import { extname, join, sep } from 'node:path'
+import { lchown, link, lstat, mkdir, open, realpath, stat, statfs, unlink, type FileHandle } from 'node:fs/promises'
+import { dirname, extname, join, sep } from 'node:path'
 import { ApiError, LinkError, Paused, Unpaired, type Api, type FetchLike } from './api.ts'
 import { stayAwake } from './archive.ts'
-import type { RestoreResult, State } from './state.ts'
+import type { RestoreResult, RestoreRow, State } from './state.ts'
 
 /** Left free on the disk after each photo. */
 export const SPARE_BYTES = 1024 ** 3
@@ -26,6 +26,8 @@ const BATCH = 20
 /** Tries for one download through network trouble or a busy archive, and fresh URLs for one photo. */
 const TRIES = 5
 const SIGNINGS = 3
+/** Passes that may end without finishing one photo (errors, or the helper dying on it) before it fails. */
+export const ITEM_PASSES = 3
 
 /** A photo cf-dam hands this helper to write (POST /api/agent/restore/next). */
 export interface RestoreItem {
@@ -55,6 +57,8 @@ export interface RestoreProgress {
   alreadyThere: number
   beside: number
   failed: number
+  /** Their thawed copy ran out before they were fetched: thawed again only when a person asks. */
+  expired: number
   /** Photos cf-dam still has to thaw before they can be fetched. */
   waiting: number
   /** This run. */
@@ -65,7 +69,7 @@ export interface RestoreProgress {
 }
 
 export const newRestoreProgress = (): RestoreProgress => ({
-  id: null, phase: 'idle', destination: null, current: null, written: 0, alreadyThere: 0, beside: 0, failed: 0, waiting: 0,
+  id: null, phase: 'idle', destination: null, current: null, written: 0, alreadyThere: 0, beside: 0, failed: 0, expired: 0, waiting: 0,
   bytesWritten: 0, startedAt: null, speed: 0, lastError: null,
 })
 
@@ -99,10 +103,16 @@ export type RestoreOutcome = 'more' | 'waiting' | 'done' | 'stopped' | 'gone'
 
 /** The helper can't go on with this restore (disk full, the folder gone or not writable): cf-dam is told. */
 export class RestoreStopped extends Error {}
-/** cf-dam no longer runs this restore (cancelled, or this item isn't this helper's to write). */
+/** cf-dam no longer runs this restore (`next` or `done` answered 404). */
 class Gone extends Error {}
 /** This photo can't be written; the rest go on. */
 class ItemFailed extends Error {}
+/** cf-dam has already marked this photo failed (`sign` 409, the file route 410): failed here too, not told again. */
+class GivenUp extends ItemFailed {}
+/** The thawed copy ran out before it was fetched (S3 InvalidObjectState). */
+class ItemExpired extends Error {}
+/** No longer this helper's to write (`sign` or the file route 404): forgotten; `next` may hand it out again. */
+class NotOurs extends Error {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
@@ -163,7 +173,7 @@ async function sha256File(path: string): Promise<string> {
   return hash.digest('hex')
 }
 
-interface Base {
+export interface Base {
   /** The destination, its real path. */
   real: string
   /** Who gets what is made, when running as root. */
@@ -199,7 +209,7 @@ async function makeFolders(dir: string, parts: string[], owner: Base['owner'], s
 }
 
 /** The destination, checked and made: inside a folder this helper can write, no link along the way, writable. */
-async function openDestination(ctx: RestoreCtx): Promise<Base> {
+export async function openDestination(ctx: RestoreCtx): Promise<Base> {
   const dest = ctx.restore.destination
   const top = ctx.writable
     .filter((w) => dest === w || dest.startsWith(w.endsWith('/') ? w : `${w}/`))
@@ -218,7 +228,10 @@ async function openDestination(ctx: RestoreCtx): Promise<Base> {
   } catch (error) {
     throw new RestoreStopped(error instanceof ItemFailed ? error.message : `${dest} can't be made: ${message(error)}`)
   }
-  if (!inside(root, await realpath(real))) throw new RestoreStopped(`${dest} leads outside ${top}.`)
+  // The real path from here on: a disk that ignores case (APFS, exFAT) keeps the name as it was first made
+  // ("Restore" typed as "restore"), and every photo's folder is compared with this.
+  real = await realpath(real)
+  if (!inside(root, real)) throw new RestoreStopped(`${dest} leads outside ${top}.`)
   if (!(await canWrite(real))) throw new RestoreStopped(`The helper can't write in ${dest}.`)
   if (owner) {
     const info = await stat(real)
@@ -251,7 +264,7 @@ export async function restorePass(ctx: RestoreCtx): Promise<RestoreOutcome> {
   state.restoreStarted(restore.id, restore.destination)
   const count = () => {
     const c = state.restoreCounts(restore.id)
-    Object.assign(progress, { written: c.written, alreadyThere: c.already_there, beside: c.beside, failed: c.failed })
+    Object.assign(progress, { written: c.written, alreadyThere: c.already_there, beside: c.beside, failed: c.failed, expired: c.expired })
   }
   count()
   const awake = stayAwake()
@@ -260,12 +273,13 @@ export async function restorePass(ctx: RestoreCtx): Promise<RestoreOutcome> {
     // Handed out before a restart (or a stop), perhaps half written: a fresh URL each, resumed from the part file.
     for (const row of state.restorePending(restore.id)) {
       if (!keepGoing()) return 'more'
+      if (await givenUpAfterPasses(ctx, row)) continue
       let item: RestoreItem
       try {
         item = (await api.call<RestoreItem>('POST', '/api/agent/restore/sign', { restoreId: restore.id, assetId: row.asset_id })).body
       } catch (error) {
-        // No longer this helper's to send (back to ready after hours away, say): it comes round again with `next`.
-        if (error instanceof ApiError && (error.status === 404 || error.status === 409)) continue
+        if (await signRefused(ctx, row, error)) continue
+        if (!(error instanceof Paused || error instanceof Unpaired || error instanceof LinkError)) state.restoreTried(restore.id, row.asset_id, message(error))
         throw error
       }
       await one(ctx, base, item, keepGoing)
@@ -278,7 +292,7 @@ export async function restorePass(ctx: RestoreCtx): Promise<RestoreOutcome> {
       try {
         next = (await api.call<typeof next>('POST', '/api/agent/restore/next', { restoreId: restore.id, limit: BATCH })).body
       } catch (error) {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 409)) throw new Gone(message(error))
+        if (error instanceof ApiError && error.status === 404) throw new Gone(message(error))
         throw error
       }
       progress.waiting = next.waiting
@@ -290,7 +304,7 @@ export async function restorePass(ctx: RestoreCtx): Promise<RestoreOutcome> {
       progress.phase = 'restoring'
       // All of the batch remembered before the first byte: a stop part-way resumes them with fresh URLs.
       for (const item of next.items) {
-        if (!state.restoreItem(restore.id, item.assetId)) state.restoreTake(restore.id, item, null)
+        if (!state.restoreItem(restore.id, item.assetId)) state.restoreTake(restore.id, item)
       }
       for (const item of next.items) {
         if (!keepGoing()) return 'more'
@@ -330,10 +344,36 @@ async function report(ctx: RestoreCtx): Promise<void> {
       })
     } catch (error) {
       // The restore is over on cf-dam's side: nothing more to tell it.
-      if (!(error instanceof ApiError && (error.status === 404 || error.status === 409))) throw error
+      if (!(error instanceof ApiError && error.status === 404)) throw error
     }
     state.restoreReported(restore.id, rows.map((r) => r.asset_id))
   }
+}
+
+/**
+ * `sign` refusing one photo: 409, cf-dam has marked it failed (failed here too); 404, it's no longer this helper's
+ * to send (forgotten, its part file removed). True when handled.
+ */
+async function signRefused(ctx: RestoreCtx, row: RestoreRow, error: unknown): Promise<boolean> {
+  if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 409)) return false
+  await removePart(row)
+  if (error.status === 409) {
+    ctx.state.restoreResult(ctx.restore.id, row.asset_id, 'failed', row.target, message(error))
+    ctx.state.restoreReported(ctx.restore.id, [row.asset_id])
+  } else {
+    ctx.state.restoreDrop(ctx.restore.id, row.asset_id)
+  }
+  return true
+}
+
+/** A photo that has ended passes unfinished too often (errors, or the helper dying on it): failed, so the rest go on. */
+async function givenUpAfterPasses(ctx: RestoreCtx, row: RestoreRow): Promise<boolean> {
+  if (row.tries < ITEM_PASSES) return false
+  await removePart(row)
+  const why = `Tried ${row.tries} times without finishing${row.error ? `: ${row.error}` : ' (the helper stopped on it each time)'}.`
+  ctx.state.restoreResult(ctx.restore.id, row.asset_id, 'failed', row.target, why)
+  ctx.progress.lastError = `${row.target}: ${why}`
+  return true
 }
 
 /** One photo, to a result kept in SQLite (or left pending when the pass stops part-way). */
@@ -347,28 +387,115 @@ async function one(ctx: RestoreCtx, base: Base, item: RestoreItem, keepGoing: ()
   }
   const refused = targetRefusal(item.target)
   if (refused) {
-    state.restoreTake(restore.id, { ...item, target: String(item.target) }, null)
+    state.restoreTake(restore.id, { ...item, target: String(item.target) })
     state.restoreResult(restore.id, item.assetId, 'failed', String(item.target), `Not written: ${refused}.`)
     return
   }
-  const shown = item.target
-  const part = `${join(base.real, ...item.target.split('/'))}${PART_SUFFIX}`
-  state.restoreTake(restore.id, item, part)
-  progress.current = shown
+  state.restoreTake(restore.id, item)
+  const row = state.restoreItem(restore.id, item.assetId)!
+  if (await givenUpAfterPasses(ctx, row)) return
+  progress.current = item.target
+  state.restoreBusy(restore.id, item.assetId, true)
   try {
     const placed = await restoreItem(ctx, base, item, keepGoing)
     if (placed === 'stopped') return
     state.restoreResult(restore.id, item.assetId, placed.result, placed.target)
   } catch (error) {
+    const mine = state.restoreItem(restore.id, item.assetId)
+    if (error instanceof NotOurs) {
+      if (mine) await removePart(mine)
+      state.restoreDrop(restore.id, item.assetId)
+      return
+    }
     if (error instanceof RestoreStopped || error instanceof Gone || error instanceof Paused || error instanceof Unpaired || error instanceof LinkError) throw error
     const code = errno(error)
     if (code === 'ENOSPC' || code === 'EDQUOT') throw new RestoreStopped(`The disk holding ${restore.destination} is full.`)
     if (code === 'EROFS') throw new RestoreStopped(`${restore.destination} is read-only.`)
-    if (error instanceof ApiError && error.status >= 500) throw error
-    progress.lastError = `${shown}: ${message(error)}`
+    if (error instanceof ApiError && error.status >= 500) {
+      // cf-dam failing on this photo: another pass tries it, a few times.
+      state.restoreTried(restore.id, item.assetId, message(error))
+      throw error
+    }
+    if (mine) await removePart(mine)
+    progress.lastError = `${item.target}: ${message(error)}`
     ctx.log?.('Get it back failed:', progress.lastError)
-    state.restoreResult(restore.id, item.assetId, 'failed', item.target, message(error))
+    state.restoreResult(restore.id, item.assetId, error instanceof ItemExpired ? 'expired' : 'failed', item.target, message(error))
+    if (error instanceof GivenUp) state.restoreReported(restore.id, [item.assetId])
+  } finally {
+    state.restoreBusy(restore.id, item.assetId, false)
   }
+}
+
+/** Which file this is: its inode, and when it was made (a freed inode is soon given to a new file). */
+const inoOf = (info: { dev: number; ino: number; birthtimeMs: number }) => `${info.dev}:${info.ino}:${info.birthtimeMs}`
+
+/** A part file the helper made (the same inode, still a plain file with one name) removed; anything else left alone. */
+async function removePart(row: { part: string | null; part_ino: string | null }): Promise<void> {
+  if (!row.part || !row.part_ino) return
+  const info = await lstat(row.part).catch(() => null)
+  if (info?.isFile() && inoOf(info) === row.part_ino) await unlink(row.part).catch(() => {})
+}
+
+/** A part file open for writing: made by this helper, a plain file with one name. */
+interface Part {
+  path: string
+  ino: string
+  handle: FileHandle
+  have: number
+  hash: Hash
+}
+
+const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0
+
+/**
+ * The part file for a photo: the one this helper made for it before (the same inode, a plain file with one name),
+ * resumed; otherwise a new one, made with O_EXCL, beside a name taken by anything else.
+ */
+async function openPart(ctx: RestoreCtx, item: RestoreItem, path: string): Promise<Part> {
+  const { state, restore } = ctx
+  const row = state.restoreItem(restore.id, item.assetId)
+  // Its own part file, under the usual name or the other one it had to take, in the folder the photo goes to.
+  if (row?.part && row.part_ino && dirname(row.part) === dirname(path)) {
+    const handle = await open(row.part, constants.O_RDWR | O_NOFOLLOW).catch(() => null)
+    if (handle) {
+      const info = await handle.stat()
+      if (info.isFile() && info.nlink === 1 && inoOf(info) === row.part_ino) {
+        if (info.size > item.size) await handle.truncate(0)
+        const have = info.size > item.size ? 0 : info.size
+        const hash = createHash('sha256')
+        for (let at = 0; at < have; ) {
+          const buffer = Buffer.alloc(Math.min(4 * 1024 * 1024, have - at))
+          const { bytesRead } = await handle.read(buffer, 0, buffer.length, at)
+          if (bytesRead === 0) break
+          hash.update(buffer.subarray(0, bytesRead))
+          at += bytesRead
+        }
+        return { path: row.part, ino: row.part_ino, handle, have, hash }
+      }
+      await handle.close()
+    }
+  }
+  // Ours no longer (or never made): a new one, never opening a file already there.
+  if (row?.part) await removePart(row)
+  for (let n = 0; n < 5; n++) {
+    const name = n === 0 ? path : `${path.slice(0, -PART_SUFFIX.length)}.${randomBytes(4).toString('hex')}${PART_SUFFIX}`
+    let handle: FileHandle
+    try {
+      handle = await open(name, constants.O_RDWR | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW, 0o644)
+    } catch (error) {
+      if (errno(error) === 'EEXIST') continue
+      throw error
+    }
+    const info = await handle.stat()
+    if (!info.isFile() || info.nlink !== 1) {
+      await handle.close()
+      throw new ItemFailed('Its part file isn’t a plain file of its own; not written.')
+    }
+    const ino = inoOf(info)
+    state.restorePart(restore.id, item.assetId, { path: name, ino })
+    return { path: name, ino, handle, have: 0, hash: createHash('sha256') }
+  }
+  throw new ItemFailed('Other files have its part file’s names; not written.')
 }
 
 async function restoreItem(ctx: RestoreCtx, base: Base, item: RestoreItem, keepGoing: () => boolean): Promise<{ result: RestoreResult; target: string } | 'stopped'> {
@@ -381,24 +508,28 @@ async function restoreItem(ctx: RestoreCtx, base: Base, item: RestoreItem, keepG
   if (free < item.size + SPARE_BYTES) {
     throw new RestoreStopped(`The disk is full: ${gb(free)} free, and ${item.target} needs ${gb(item.size)} with 1 GB to spare.`)
   }
-  const part = join(parent, name + PART_SUFFIX)
-  let hash = await download(ctx, item, part, keepGoing)
-  if (hash === 'stopped') return 'stopped'
-  if (item.sha256 && hash !== item.sha256.toLowerCase()) {
-    // A resumed download can join two different copies; once more from the start before giving up on it.
-    await unlink(part).catch(() => {})
-    hash = await download(ctx, item, part, keepGoing)
+  const part = await openPart(ctx, item, join(parent, name + PART_SUFFIX))
+  try {
+    let hash = await download(ctx, item, part, keepGoing)
     if (hash === 'stopped') return 'stopped'
-    if (hash !== item.sha256.toLowerCase()) {
-      await unlink(part).catch(() => {})
-      throw new ItemFailed('The bytes that came back don’t match the photo’s SHA-256; not written.')
+    if (item.sha256 && hash !== item.sha256.toLowerCase()) {
+      // A resumed download can join two different copies; once more from the start before giving up on it.
+      await part.handle.truncate(0)
+      Object.assign(part, { have: 0, hash: createHash('sha256') })
+      hash = await download(ctx, item, part, keepGoing)
+      if (hash === 'stopped') return 'stopped'
+      if (hash !== item.sha256.toLowerCase()) throw new ItemFailed('The bytes that came back don’t match the photo’s SHA-256; not written.')
     }
+    // Its date and owner set through our own descriptor: whatever is at its path now, only our file changes.
+    const mtime = item.mtime ? new Date(item.mtime) : null
+    const when = mtime && !Number.isNaN(mtime.getTime()) ? mtime : null
+    if (when) await part.handle.utimes(when, when)
+    if (base.owner) await part.handle.chown(base.owner.uid, base.owner.gid)
+    const placed = await place(part, parent, name, item.size, hash, base.owner, when)
+    return { result: placed.result, target: [...parts, placed.name].join('/') }
+  } finally {
+    await part.handle.close().catch(() => {})
   }
-  const mtime = item.mtime ? new Date(item.mtime) : null
-  if (mtime && !Number.isNaN(mtime.getTime())) await utimes(part, mtime, mtime)
-  if (base.owner) await lchown(part, base.owner.uid, base.owner.gid)
-  const placed = await place(part, parent, name, item.size, hash, base.owner, mtime)
-  return { result: placed.result, target: [...parts, placed.name].join('/') }
 }
 
 /** `name (restored).ext`, `name (restored 2).ext`… */
@@ -409,27 +540,23 @@ export function besideName(name: string, n: number): string {
   return `${stem} (restored${n > 1 ? ` ${n}` : ''})${tail}`
 }
 
-/** Link errors meaning this disk can't hard-link (some SMB shares, exFAT): copy instead, still never over a file. */
+/** Link errors meaning this disk can't hard-link (some SMB shares, exFAT): written by copying instead. */
 const NO_LINKS = new Set(['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'EXDEV', 'ENOSYS', 'EMLINK'])
 
 /**
- * The part file takes its name without ever replacing a file: a link (or a copy that refuses an existing name). A name
- * taken by the same bytes is "already there"; by anything else, the next free beside name.
+ * The part file takes its name without ever replacing a file: a hard link, or where links don't work, a file made
+ * new with O_EXCL and filled from the checked part file (removed again if that fails, so no half file is left at a
+ * photo's name). A name taken by the same bytes is "already there"; by anything else, the next free beside name.
  */
-async function place(part: string, dir: string, name: string, size: number, hash: string, owner: Base['owner'], mtime: Date | null): Promise<{ result: RestoreResult; name: string }> {
+async function place(part: Part, dir: string, name: string, size: number, hash: string, owner: Base['owner'], mtime: Date | null): Promise<{ result: RestoreResult; name: string }> {
   let copy = false
   for (let n = 0; n <= 100; n++) {
     const candidate = n === 0 ? name : besideName(name, n)
     const path = join(dir, candidate)
     try {
-      if (copy) {
-        await copyFile(part, path, constants.COPYFILE_EXCL)
-        if (mtime && !Number.isNaN(mtime.getTime())) await utimes(path, mtime, mtime)
-        if (owner) await lchown(path, owner.uid, owner.gid)
-      } else {
-        await link(part, path)
-      }
-      await unlink(part).catch(() => {})
+      if (copy) await copyInto(part, path, owner, mtime)
+      else await linkInto(part, path)
+      await removePart({ part: part.path, part_ino: part.ino })
       return { result: n === 0 ? 'written' : 'beside', name: candidate }
     } catch (error) {
       const code = errno(error)
@@ -440,12 +567,44 @@ async function place(part: string, dir: string, name: string, size: number, hash
       }
       if (code !== 'EEXIST') throw error
       if (await sameBytes(path, size, hash)) {
-        await unlink(part).catch(() => {})
+        await removePart({ part: part.path, part_ino: part.ino })
         return { result: n === 0 ? 'already_there' : 'beside', name: candidate }
       }
     }
   }
   throw new ItemFailed('A hundred files already have its name and "(restored)" names; not written.')
+}
+
+/** A hard link to our part file; if the name turns out to hold another file (the part path swapped), it's undone. */
+async function linkInto(part: Part, path: string): Promise<void> {
+  await link(part.path, path)
+  const info = await lstat(path).catch(() => null)
+  if (!info || inoOf(info) !== part.ino) {
+    if (info?.isFile()) await unlink(path).catch(() => {})
+    throw new ItemFailed('Its part file was replaced while it was written; not written.')
+  }
+}
+
+/** A new file (O_EXCL) filled from our part file's descriptor; removed if anything goes wrong on the way. */
+async function copyInto(part: Part, path: string, owner: Base['owner'], mtime: Date | null): Promise<void> {
+  const out = await open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW, 0o644)
+  try {
+    const buffer = Buffer.alloc(4 * 1024 * 1024)
+    for (let at = 0; ; ) {
+      const { bytesRead } = await part.handle.read(buffer, 0, buffer.length, at)
+      if (bytesRead === 0) break
+      await writeAll(out, buffer.subarray(0, bytesRead))
+      at += bytesRead
+    }
+    if (mtime) await out.utimes(mtime, mtime)
+    if (owner) await out.chown(owner.uid, owner.gid)
+    await out.close()
+  } catch (error) {
+    await out.close().catch(() => {})
+    // Made by us a moment ago with O_EXCL: ours to remove.
+    await unlink(path).catch(() => {})
+    throw error
+  }
 }
 
 /** A regular file (not a link) of this size and SHA-256. */
@@ -455,50 +614,49 @@ async function sameBytes(path: string, size: number, hash: string): Promise<bool
   return (await sha256File(path).catch(() => null)) === hash
 }
 
-/** What the part file already holds, hashed; anything there that isn't a plain file, or too long, is removed. */
-async function partSoFar(part: string, size: number): Promise<{ have: number; hash: Hash }> {
-  const info = await lstat(part).catch(() => null)
-  if (info && (!info.isFile() || info.size > size)) await unlink(part)
-  if (!info?.isFile() || info.size > size || info.size === 0) return { have: 0, hash: createHash('sha256') }
-  const hash = createHash('sha256')
-  const handle = await open(part, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
-  try {
-    for await (const chunk of handle.createReadStream({ highWaterMark: 4 * 1024 * 1024, autoClose: false })) hash.update(chunk as Buffer)
-  } finally {
-    await handle.close()
+async function writeAll(handle: FileHandle, chunk: Uint8Array, position?: number): Promise<void> {
+  for (let at = 0; at < chunk.byteLength; ) {
+    at += (await handle.write(chunk, at, chunk.byteLength - at, position === undefined ? null : position + at)).bytesWritten
   }
-  return { have: info.size, hash }
-}
-
-async function writeAll(handle: FileHandle, chunk: Uint8Array): Promise<void> {
-  for (let at = 0; at < chunk.byteLength; ) at += (await handle.write(chunk, at, chunk.byteLength - at)).bytesWritten
 }
 
 /**
  * Fetch a photo into its part file, from where the part file ends. A cut line or a busy archive is tried again with
  * a wait; an expired URL is signed again; both resume with Range. Returns the SHA-256 of all of it, or 'stopped'
- * when the pass is told to stop (the part file stays, to be resumed).
+ * when the pass is told to stop (the part file stays, to be resumed). Out of tries, the photo fails, unless cf-dam
+ * itself can't be reached (the link: the pass stops and the photo waits).
  */
-async function download(ctx: RestoreCtx, item: RestoreItem, part: string, keepGoing: () => boolean): Promise<string | 'stopped'> {
+async function download(ctx: RestoreCtx, item: RestoreItem, part: Part, keepGoing: () => boolean): Promise<string | 'stopped'> {
   const { api, restore, progress } = ctx
   const fetchImpl = ctx.fetchImpl ?? fetch
   let request = { url: item.url, auth: item.auth }
-  let { have, hash } = await partSoFar(part, item.size)
   let tries = 0
   let signings = 0
   let delay = ctx.retryDelayMs ?? 2000
   const wait = async (why: string) => {
-    if (++tries > TRIES) throw new LinkError(`Fetching ${item.target}: ${why}`)
+    if (++tries > TRIES) {
+      // cf-dam not answering at all is the link, not this photo.
+      const reachable = await fetchImpl(`${api.baseUrl}/`, { method: 'HEAD' }).then(
+        () => true,
+        () => false,
+      )
+      if (!reachable) throw new LinkError(`Fetching ${item.target}: ${why}`)
+      throw new ItemFailed(`Tried ${TRIES + 1} times: ${why}`)
+    }
     await sleep(delay)
     delay = Math.min(delay * 2, 60_000)
   }
+  const restart = async () => {
+    await part.handle.truncate(0)
+    Object.assign(part, { have: 0, hash: createHash('sha256') })
+  }
   for (;;) {
-    if (have === item.size) return hash.digest('hex')
+    if (part.have === item.size) return part.hash.copy().digest('hex')
     if (!keepGoing()) return 'stopped'
     const headers: Record<string, string> = {}
     const url = request.url.startsWith('/') ? `${api.baseUrl}${request.url}` : request.url
     if (request.auth && api.apiKey) Object.assign(headers, { Authorization: `Bearer ${api.apiKey}`, Origin: api.baseUrl })
-    if (have > 0) headers.Range = `bytes=${have}-`
+    if (part.have > 0) headers.Range = `bytes=${part.have}-`
     const controller = new AbortController()
     let res: Response
     try {
@@ -508,32 +666,27 @@ async function download(ctx: RestoreCtx, item: RestoreItem, part: string, keepGo
       continue
     }
     if (res.status === 200 || res.status === 206) {
-      let start = 0
       if (res.status === 206) {
-        start = Number(/^bytes (\d+)-/.exec(res.headers.get('Content-Range') ?? '')?.[1] ?? NaN)
-        if (start !== have) {
+        const start = Number(/^bytes (\d+)-/.exec(res.headers.get('Content-Range') ?? '')?.[1] ?? NaN)
+        if (start !== part.have) {
           controller.abort()
-          throw new ItemFailed(`The archive sent bytes from ${res.headers.get('Content-Range') ?? 'somewhere else'}, not from ${have}.`)
+          throw new ItemFailed(`The archive sent bytes from ${res.headers.get('Content-Range') ?? 'somewhere else'}, not from ${part.have}.`)
         }
-      } else if (have > 0) {
+      } else if (part.have > 0) {
         // Sent whole after all: start the part file again.
-        have = 0
-        hash = createHash('sha256')
+        await restart()
       }
-      const handle = await open(part, constants.O_WRONLY | constants.O_CREAT | (start === 0 ? constants.O_TRUNC : constants.O_APPEND) | (constants.O_NOFOLLOW ?? 0), 0o644)
       let stopped = false
       try {
         if (!res.body) throw new Error('No body')
         for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
-          if (have + chunk.byteLength > item.size) {
+          if (part.have + chunk.byteLength > item.size) {
             controller.abort()
-            await handle.close().catch(() => {})
-            await unlink(part).catch(() => {})
             throw new ItemFailed(`The archive sent more than its ${item.size} bytes; not written.`)
           }
-          hash.update(chunk)
-          await writeAll(handle, chunk)
-          have += chunk.byteLength
+          part.hash.update(chunk)
+          await writeAll(part.handle, chunk, part.have)
+          part.have += chunk.byteLength
           progress.bytesWritten += chunk.byteLength
           progress.speed = Math.round(progress.bytesWritten / Math.max(1, (Date.now() - Date.parse(progress.startedAt ?? new Date().toISOString())) / 1000))
           if (!keepGoing()) {
@@ -545,16 +698,13 @@ async function download(ctx: RestoreCtx, item: RestoreItem, part: string, keepGo
       } catch (error) {
         if (error instanceof ItemFailed) throw error
         const code = errno(error)
-        if (code === 'ENOSPC' || code === 'EDQUOT' || code === 'EROFS' || code === 'EACCES' || code === 'EPERM') throw error
+        if (code === 'ENOSPC' || code === 'EDQUOT' || code === 'EROFS' || code === 'EACCES' || code === 'EPERM' || code === 'EIO') throw error
         // Cut part-way: what arrived stays, the rest is asked for with Range.
-        await handle.close().catch(() => {})
-        if (have < item.size) await wait(message(error))
+        if (part.have < item.size) await wait(message(error))
         continue
-      } finally {
-        await handle.close().catch(() => {})
       }
       if (stopped) return 'stopped'
-      if (have < item.size) await wait(`only ${have} of ${item.size} bytes came`)
+      if (part.have < item.size) await wait(`only ${part.have} of ${item.size} bytes came`)
       continue
     }
     const text = await res.text().catch(() => '')
@@ -563,24 +713,29 @@ async function download(ctx: RestoreCtx, item: RestoreItem, part: string, keepGo
       await wait(code ?? `HTTP ${res.status}`)
       continue
     }
-    if (!request.auth && (res.status === 400 || res.status === 403) && code && SIGN_AGAIN.has(code) && signings < SIGNINGS) {
-      signings++
-      try {
-        const fresh = (await api.call<RestoreItem>('POST', '/api/agent/restore/sign', { restoreId: restore.id, assetId: item.assetId })).body
-        request = { url: fresh.url, auth: fresh.auth }
-      } catch (error) {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 409)) throw new Gone(message(error))
-        throw error
+    if (request.auth) {
+      // Through cf-dam: 410, the copy itself is gone (cf-dam has marked it failed); 404, not this helper's to fetch now.
+      if (res.status === 410) throw new GivenUp('The copy in the archive is gone.')
+      if (res.status === 404) throw new NotOurs(`${item.target}: cf-dam no longer sends it.`)
+    } else {
+      if (code === 'InvalidObjectState') throw new ItemExpired('Its thawed copy ran out before it was fetched.')
+      if (res.status === 404 || code === 'NoSuchKey') throw new ItemFailed('The copy in the archive is gone.')
+      if ((res.status === 400 || res.status === 403) && code && SIGN_AGAIN.has(code) && signings < SIGNINGS) {
+        signings++
+        try {
+          const fresh = (await api.call<RestoreItem>('POST', '/api/agent/restore/sign', { restoreId: restore.id, assetId: item.assetId })).body
+          request = { url: fresh.url, auth: fresh.auth }
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 409) throw new GivenUp(message(error))
+          if (error instanceof ApiError && error.status === 404) throw new NotOurs(message(error))
+          throw error
+        }
+        continue
       }
-      continue
     }
-    // Through cf-dam: this photo isn't this helper's to fetch any more (the restore was cancelled).
-    if (request.auth && res.status === 404) throw new Gone(`${item.target}: cf-dam no longer sends it.`)
     if (res.status === 416) {
-      // The part file doesn't fit what the archive holds: start it again, once.
-      await unlink(part).catch(() => {})
-      have = 0
-      hash = createHash('sha256')
+      // The part file doesn't fit what the archive holds: start it again.
+      await restart()
       await wait('HTTP 416')
       continue
     }
@@ -590,18 +745,16 @@ async function download(ctx: RestoreCtx, item: RestoreItem, part: string, keepGo
 
 /**
  * Restores cf-dam no longer names (done, cancelled, stopped): their leftover part files removed and forgotten. Only
- * our own part files go: a name ending in .cf-dam-part that is a plain file, or a link (removing a link never
- * touches what it points to).
+ * part files this helper made go (the same inode, still a plain file); anything else at their names stays.
  */
 export async function tidyRestores(state: State, keep: string | null, log?: (...args: unknown[]) => void): Promise<number> {
   let removed = 0
   for (const r of state.restores()) {
     if (r.id === keep) continue
     for (const part of state.restoreForget(r.id)) {
-      if (!part.endsWith(PART_SUFFIX)) continue
-      const info = await lstat(part).catch(() => null)
-      if (!info || info.isDirectory()) continue
-      if (await unlink(part).then(() => true, () => false)) removed++
+      const info = await lstat(part.path).catch(() => null)
+      if (!info?.isFile() || inoOf(info) !== part.ino) continue
+      if (await unlink(part.path).then(() => true, () => false)) removed++
     }
   }
   if (removed > 0) log?.(`Get it back: removed ${removed} unfinished files.`)

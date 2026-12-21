@@ -35,6 +35,7 @@ function restoreLines(r: RestoreProgress): string {
   const counts = [`${r.written.toLocaleString()} written`, `${r.alreadyThere.toLocaleString()} already there`]
   if (r.beside) counts.push(`${r.beside.toLocaleString()} written beside a different file`)
   if (r.failed) counts.push(`${r.failed.toLocaleString()} failed`)
+  if (r.expired) counts.push(`${r.expired.toLocaleString()} to thaw again (their thawed copy ran out)`)
   if (r.waiting) counts.push(`${r.waiting.toLocaleString()} still thawing`)
   return `<dt>Get it back</dt><dd>${esc(RESTORE_PHASES[r.phase])} · into ${esc(r.destination)}${r.current ? ` · ${esc(r.current)}` : ''}<br>${counts.join(' · ')}${r.lastError ? `<br>${esc(r.lastError)}` : ''}</dd>`
 }

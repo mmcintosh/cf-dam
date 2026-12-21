@@ -138,7 +138,7 @@ export class Agent {
       status: {
         archive: { ...this.archiveProgress, lastError: clipText(this.archiveProgress.lastError, 300), ...this.state.archiveCounts() },
         ...(r.id
-          ? { restore: { id: r.id, phase: r.phase, current: clipText(r.current, 200), written: r.written, alreadyThere: r.alreadyThere, beside: r.beside, failed: r.failed, waiting: r.waiting, bytesWritten: r.bytesWritten, speed: r.speed, lastError: clipText(r.lastError, 300) } }
+          ? { restore: { id: r.id, phase: r.phase, current: clipText(r.current, 200), written: r.written, alreadyThere: r.alreadyThere, beside: r.beside, failed: r.failed, expired: r.expired, waiting: r.waiting, bytesWritten: r.bytesWritten, speed: r.speed, lastError: clipText(r.lastError, 300) } }
           : {}),
         phase: this.view.phase,
         ...this.view.progress,
