@@ -29,8 +29,10 @@ export type DiskRestoreTier = (typeof DISK_RESTORE_TIERS)[number]
 /**
  * What comes back: some folders, or everything. With everything, `names` holds the folders that take another name in
  * the destination so two with the same name don't merge (restore-paths.ts baseNames), fixed when the restore starts.
+ * `offline` holds the indexed folders the helper couldn't reach when it started (a dead or unplugged disk): their
+ * photos come back too, though cf-dam still counts them as on the helper.
  */
-export type Scope = { folders: string[] } | { everything: true; names?: Record<string, string> }
+export type Scope = ({ folders: string[] } | { everything: true; names?: Record<string, string> }) & { offline?: string[] }
 
 /** Item states that still have work to do; a restore with none left is done. */
 const OPEN_STATES = "('waiting', 'thawing', 'ready', 'sending')"
@@ -112,15 +114,31 @@ export function parseTier(value: unknown): DiskRestoreTier {
   return value as DiskRestoreTier
 }
 
-/** SQL for the photos a scope covers on the from helper's connection (`n`): not on it now, not deleted. */
-function wantedSql(scope: Scope, param: string): string {
-  const inScope = 'folders' in scope
-    ? `AND EXISTS (SELECT 1 FROM json_each(${param}) f WHERE n.key >= json_extract(f.value, '$[0]') AND n.key < json_extract(f.value, '$[1]'))`
-    : ''
+/**
+ * SQL for the photos a scope covers on the from helper's connection (`n`): not on it now, or in a folder it can't
+ * reach (`offlineParam`, bound to `offlineRangesOf`), and not deleted.
+ */
+function wantedSql(scope: Scope, param: string, offlineParam?: string): string {
+  const inRanges = (p: string) => `EXISTS (SELECT 1 FROM json_each(${p}) f WHERE n.key >= json_extract(f.value, '$[0]') AND n.key < json_extract(f.value, '$[1]'))`
+  const inScope = 'folders' in scope ? `AND ${inRanges(param)}` : ''
+  // Always written when bound (an empty list matches nothing): a value bound and not used is an error in D1.
+  const there = offlineParam ? `(n.state != 'present' OR ${inRanges(offlineParam)})` : "n.state != 'present'"
   return `FROM asset_locations n JOIN assets a ON a.id = n.asset_id AND a.deleted_at IS NULL
-          WHERE n.connection_id = ?1 AND n.storage_class = 'NAS' AND n.state != 'present' ${inScope}`
+          WHERE n.connection_id = ?1 AND n.storage_class = 'NAS' AND ${there} ${inScope}`
 }
 const rangesOf = (scope: Scope) => ('folders' in scope ? JSON.stringify(keyRanges(scope.folders)) : null)
+const offlineRangesOf = (scope: Scope) => JSON.stringify(keyRanges(scope.offline ?? []))
+
+/** The helper's indexed folders it can't reach now: their photos can come back though cf-dam counts them as there. */
+async function offlineRoots(db: D1Database, sourceId: string): Promise<string[]> {
+  return (await listRoots(db, sourceId)).filter((r) => r.offline_since).map((r) => r.path)
+}
+
+/** Of the folders the helper can't reach, those a scope touches (a chosen folder inside one, or one inside it). */
+export function offlineInScope(scope: Scope, offline: readonly string[]): string[] {
+  if ('everything' in scope) return [...offline]
+  return offline.filter((root) => scope.folders.some((f) => within(f, root) || within(root, f)))
+}
 
 /**
  * How good a copy is to come back from, lowest first: R2 (no egress fee), warm S3, warm S3 with a retrieval fee, a
@@ -170,6 +188,8 @@ interface FolderGroup {
   path: string
   label: string | null
   indexed: boolean
+  /** Since when the helper can't reach this folder; null when it can (or it is no longer indexed). */
+  offlineSince: string | null
   folders: { path: string; missing: number; bytes: number }[]
 }
 
@@ -179,24 +199,24 @@ const anchorsOf = (source: SourceRow) => [...parse<string[]>(source.folders, [])
 /**
  * Every folder of the helper holding photos whose file isn't on it now, with how many are directly in it (the page
  * adds up subtrees), grouped by the folder they are indexed from. Folders no longer indexed (a removed folder's photos
- * were marked missing) come grouped by their top folder, `indexed: false`.
+ * were marked missing) come grouped by their top folder, `indexed: false`. A folder the helper can't reach counts
+ * all its photos, with `offlineSince` set: the disk may be dead, or only unplugged.
  */
 export async function restoreFolders(db: D1Database, sourceId: string): Promise<{ roots: FolderGroup[]; truncated: boolean }> {
   const source = await getSource(db, sourceId)
   if (!source) throw new RestoreError('No such helper.', 404, 'not_found')
-  const [roots, { results }] = await Promise.all([
-    listRoots(db, source.id),
-    db
-      .prepare(
-        // rtrim(key, key without its slashes) cuts the file name off: what is left ends at the last '/'.
-        `SELECT rtrim(n.key, replace(n.key, '/', '')) AS dir, COUNT(*) AS missing, SUM(COALESCE(n.size, 0)) AS bytes
-         ${wantedSql({ everything: true }, '?2')} GROUP BY dir ORDER BY dir LIMIT ?2`,
-      )
-      .bind(source.connection_id, MAX_FOLDERS + 1)
-      .all<{ dir: string; missing: number; bytes: number }>(),
-  ])
+  const roots = await listRoots(db, source.id)
+  const scope: Scope = { everything: true, offline: roots.filter((r) => r.offline_since).map((r) => r.path) }
+  const { results } = await db
+    .prepare(
+      // rtrim(key, key without its slashes) cuts the file name off: what is left ends at the last '/'.
+      `SELECT rtrim(n.key, replace(n.key, '/', '')) AS dir, COUNT(*) AS missing, SUM(COALESCE(n.size, 0)) AS bytes
+       ${wantedSql(scope, '?2', '?3')} GROUP BY dir ORDER BY dir LIMIT ?2`,
+    )
+    .bind(source.connection_id, MAX_FOLDERS + 1, offlineRangesOf(scope))
+    .all<{ dir: string; missing: number; bytes: number }>()
   const truncated = results.length > MAX_FOLDERS
-  const groups = new Map<string, FolderGroup>(roots.map((r) => [r.path, { path: r.path, label: r.label, indexed: true, folders: [] }]))
+  const groups = new Map<string, FolderGroup>(roots.map((r) => [r.path, { path: r.path, label: r.label, indexed: true, offlineSince: r.offline_since, folders: [] }]))
   const rootPaths = roots.map((r) => r.path)
   const anchors = anchorsOf(source)
   for (const row of results.slice(0, MAX_FOLDERS)) {
@@ -204,7 +224,7 @@ export async function restoreFolders(db: D1Database, sourceId: string): Promise<
     const root = rootPaths.filter((r) => within(dir, r)).sort((a, b) => b.length - a.length)[0]
     const groupPath = root ?? groupOf(dir, anchors)
     let group = groups.get(groupPath)
-    if (!group) groups.set(groupPath, (group = { path: groupPath, label: null, indexed: false, folders: [] }))
+    if (!group) groups.set(groupPath, (group = { path: groupPath, label: null, indexed: false, offlineSince: null, folders: [] }))
     group.folders.push({ path: dir, missing: row.missing, bytes: row.bytes })
   }
   const all = [...groups.values()].sort((a, b) => Number(b.indexed) - Number(a.indexed) || a.path.localeCompare(b.path))
@@ -226,6 +246,8 @@ export interface DiskRestoreEstimate {
   hours: [number, number]
   downloadHours: number | null
   days: number
+  /** Folders the helper can't reach whose photos are counted: if a disk is only unplugged, plugging it in is free. */
+  offline: string[]
 }
 
 /** The helper's measured speed, bytes a second: its archive's last pass (status.archive.speed), if it has one. */
@@ -246,9 +268,10 @@ export function thawDays(maxThawHours: number, bytes: number, speed: number | nu
 /** Cost and time before starting, counted in SQL without building the item list. Money in USD. */
 export async function estimateDiskRestore(db: D1Database, from: SourceRow, scope: Scope, tier: DiskRestoreTier, to: SourceRow | null): Promise<DiskRestoreEstimate> {
   const now = nowIso()
+  scope.offline ??= offlineInScope(scope, await offlineRoots(db, from.id))
   const { results } = await db
     .prepare(
-      `WITH wanted AS (SELECT n.asset_id ${wantedSql(scope, '?2')}),
+      `WITH wanted AS (SELECT n.asset_id ${wantedSql(scope, '?2', '?4')}),
        copies AS (
          SELECT w.asset_id, l.storage_class, COALESCE(l.size, a.size, 0) AS size, ${RANK_SQL} AS rank,
            ROW_NUMBER() OVER (PARTITION BY w.asset_id ORDER BY ${RANK_SQL}, l.connection_id) AS n
@@ -257,7 +280,7 @@ export async function estimateDiskRestore(db: D1Database, from: SourceRow, scope
        SELECT COALESCE(b.rank, -1) AS rank, b.storage_class, COUNT(*) AS photos, SUM(COALESCE(b.size, 0)) AS bytes
        FROM wanted w LEFT JOIN copies b ON b.asset_id = w.asset_id AND b.n = 1 GROUP BY 1, 2`,
     )
-    .bind(from.connection_id, rangesOf(scope), now)
+    .bind(from.connection_id, rangesOf(scope), now, offlineRangesOf(scope))
     .all<{ rank: number; storage_class: string | null; photos: number; bytes: number }>()
 
   const e: DiskRestoreEstimate = {
@@ -269,6 +292,7 @@ export async function estimateDiskRestore(db: D1Database, from: SourceRow, scope
     hours: [0, 0],
     downloadHours: null,
     days: 3,
+    offline: [...scope.offline],
   }
   let thawing = false
   for (const r of results) {
@@ -334,7 +358,9 @@ export async function startDiskRestore(db: D1Database, input: Record<string, unk
   if (!writableOf(to).some((w) => within(destination, w))) throw new RestoreError(`${to.name} can't write to ${destination}: choose one of the folders it can write to.`, 400, 'not_writable')
   const scope = parseScope(input)
   const tier = parseTier(input.tier)
+  // Fixed now, with the restore: a disk plugged back in while the list is built changes nothing in it.
   const estimate = await estimateDiskRestore(db, from, scope, tier, to)
+  if (scope.offline?.length === 0) delete scope.offline
   if ('everything' in scope) {
     const names = await everythingNames(db, from)
     if (Object.keys(names).length > 0) scope.names = names
@@ -499,10 +525,10 @@ export async function buildStep(db: D1Database, more: () => boolean): Promise<nu
     const { results: page } = await db
       .prepare(
         `SELECT n.asset_id, n.key AS nas_key, n.mtime AS nas_mtime, n.quick_hash AS nas_hash,
-           a.sha256, a.sha256_verified, a.quick_hash AS asset_hash, a.size AS asset_size ${wantedSql(scope, '?2')}
+           a.sha256, a.sha256_verified, a.quick_hash AS asset_hash, a.size AS asset_size ${wantedSql(scope, '?2', '?6')}
            AND (n.key > ?3 OR (n.key = ?3 AND n.asset_id > ?4)) ORDER BY n.key, n.asset_id LIMIT ?5`,
       )
-      .bind(from.connection_id, rangesOf(scope), afterKey, afterId, BUILD_PAGE)
+      .bind(from.connection_id, rangesOf(scope), afterKey, afterId, BUILD_PAGE, offlineRangesOf(scope))
       .all<PageRow>()
     const copies = new Map<string, CopyRow[]>()
     if (page.length > 0) {
