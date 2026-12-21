@@ -4,7 +4,7 @@ summary: "Fotos finden über die Wörter, die über sie geschrieben wurden, oder
 section: Your photos
 order: 2
 review: machine
-source: 86eb66d230d4
+source: 238281705b72
 ---
 
 Das Suchfeld steht oben auf jeder Seite (drücke **⌘K** auf einem Mac oder **Strg+K** unter Windows, um dorthin zu springen). Es gibt zwei Arten von Suche.
@@ -21,7 +21,7 @@ Tipp ein oder mehrere Wörter ein und drücke die Eingabetaste. cf-dam findet Fo
 - in dem, was die [KI-Prüfung](/help/ai-review) gesehen hat, und in jedem Text, den sie im Bild gelesen hat (ein Schild, ein Dokument);
 - bei Credit, Urheber, Quelle und Auftragsangaben.
 
-Wörter passen ab ihrem Anfang: `heron` findet *herons*, `port` findet *portrait*. Die Suche lässt sich mit allen gewählten Filtern kombinieren, so kannst du innerhalb eines Jahres oder eines Stichworts suchen.
+Auch andere Formen eines Worts werden gefunden, auf Englisch und in der Sprache des Archivs: `heron` findet *herons*, und in einem deutschen Archiv findet `Hafen` auch *Häfen*. Das zuletzt getippte Wort passt außerdem auf den Anfang längerer Wörter, ab drei Buchstaben: `port` findet *portrait*. Setz Wörter in Anführungszeichen, um sie genau so und in dieser Reihenfolge zu finden (`"rotes Boot"`), ein Minus vor ein Wort, um Fotos damit auszulassen (`Fjord -Winter`), und `OR` zwischen zwei Wörter für das eine oder das andere. Die Suche lässt sich mit allen gewählten Filtern kombinieren, so kannst du innerhalb eines Jahres oder eines Stichworts suchen.
 
 ## Suche nach Bedeutung
 

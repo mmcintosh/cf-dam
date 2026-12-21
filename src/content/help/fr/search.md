@@ -4,7 +4,7 @@ summary: "Trouver des photos grâce aux mots écrits à leur sujet, ou grâce à
 section: Your photos
 order: 2
 review: machine
-source: 86eb66d230d4
+source: 238281705b72
 ---
 
 Le champ de recherche se trouve en haut de chaque page (appuyez sur **⌘K** sur Mac ou **Ctrl+K** sur Windows pour y aller directement). Il existe deux types de recherche.
@@ -21,7 +21,7 @@ Tapez un ou plusieurs mots et appuyez sur Entrée. cf-dam trouve les photos où 
 - ce que l’[analyse par IA](/help/ai-review) a vu, et tout texte qu’elle a lu dans l’image (un panneau, un document) ;
 - le crédit, le créateur, la source et les détails de la commande.
 
-Les mots correspondent à partir de leur début : `heron` trouve *herons*, `port` trouve *portrait*. La recherche se combine avec les filtres que vous avez choisis : vous pouvez donc chercher dans une seule année ou un seul mot-clé.
+Les autres formes d’un mot sont trouvées aussi, en anglais et dans la langue de l’archive : `heron` trouve *herons*, et dans une archive en français `bateau` trouve *bateaux*. Le dernier mot tapé correspond aussi au début de mots plus longs, dès trois lettres : `port` trouve *portrait*. Mettez des mots entre guillemets pour les trouver tels quels et dans cet ordre (`"bateau rouge"`), un moins devant un mot pour écarter les photos qui l’ont (`fjord -hiver`), et `OR` entre deux mots pour l’un ou l’autre. La recherche se combine avec les filtres que vous avez choisis : vous pouvez donc chercher dans une seule année ou un seul mot-clé.
 
 ## La recherche par le sens
 

@@ -50,6 +50,7 @@ export const OMITTED_TABLES: Readonly<Record<string, string>> = {
   archive_items: 'archive copies in progress (the sweep finds the photos again from their jobs)',
   restore_items: 'restores being asked for (the sweep finds the photos again from their locations)',
   asset_hash_bands: 'rebuilt from assets',
+  fts5_stem_meta: 'what the search index was built with (it is rebuilt from assets)',
   backups: 'the list of backups itself',
   alerts: 'found again by the sweep',
   restore_jobs: 'restores into this install',

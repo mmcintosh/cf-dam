@@ -19,7 +19,7 @@ Type one or more words and press Enter. cf-dam finds photos where **every** word
 - what [AI review](/help/ai-review) saw, and any text it read in the picture (a sign, a document);
 - credit, creator, source and job details.
 
-Words match from their start: `heron` finds *herons*, `port` finds *portrait*. The search combines with any filters you've chosen, so you can search within one year or one keyword.
+Other forms of a word are found too, in English and in the archive's language: `heron` finds *herons*, and in a Spanish archive `barco` finds *barcos*. The last word you type also matches the start of longer words, from three letters: `port` finds *portrait*. Put words in quotes to find them exactly and in that order (`"red boat"`), a minus before a word to leave out photos with it (`fjord -winter`), and `OR` between two words for either. The search combines with any filters you've chosen, so you can search within one year or one keyword.
 
 ## Search by meaning
 

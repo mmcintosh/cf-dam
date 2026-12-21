@@ -9,6 +9,7 @@
  * applied it counts as applied. Either way, isolates racing on a fresh database converge.
  */
 
+import { ensureSearchIndex } from '../catalog/search'
 import { CODE_MIGRATIONS } from './repairs'
 
 export interface Migration {
@@ -97,7 +98,8 @@ let pending: Promise<unknown> | null = null
 
 export function ensureMigrated(db: D1Database): Promise<unknown> {
   if (!pending) {
-    pending = migrate(db).catch((error: unknown) => {
+    // Then the search table, rebuilt if this Worker's fts5-stem stems differently from the one that built it.
+    pending = migrate(db).then(() => ensureSearchIndex(db)).catch((error: unknown) => {
       pending = null
       throw error
     })

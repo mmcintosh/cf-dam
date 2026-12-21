@@ -4,7 +4,7 @@ summary: "Trovare le foto in base alle parole scritte su di loro, o a ciò che m
 section: Your photos
 order: 2
 review: machine
-source: 86eb66d230d4
+source: 238281705b72
 ---
 
 La casella di ricerca è in cima a ogni pagina (premi **⌘K** su Mac o **Ctrl+K** su Windows per andarci subito). Ci sono due tipi di ricerca.
@@ -21,7 +21,7 @@ Scrivi una o più parole e premi Invio. cf-dam trova le foto in cui **ogni** par
 - ciò che ha visto la [revisione IA](/help/ai-review), e qualsiasi testo che ha letto nell’immagine (un cartello, un documento);
 - crediti, autore, fonte e dettagli del lavoro.
 
-Le parole corrispondono dall’inizio: `heron` trova *herons*, `port` trova *portrait*. La ricerca si combina con i filtri che hai scelto, così puoi cercare dentro un anno o una parola chiave.
+Si trovano anche altre forme di una parola, in inglese e nella lingua dell’archivio: `heron` trova *herons*, e in un archivio in italiano `barca` trova *barche*. L’ultima parola che scrivi corrisponde anche all’inizio di parole più lunghe, da tre lettere: `port` trova *portrait*. Metti le parole tra virgolette per trovarle esatte e in quell’ordine (`"barca rossa"`), un meno davanti a una parola per escludere le foto che la contengono (`fiordo -inverno`), e `OR` tra due parole per l’una o l’altra. La ricerca si combina con i filtri che hai scelto, così puoi cercare dentro un anno o una parola chiave.
 
 ## Cerca per significato
 

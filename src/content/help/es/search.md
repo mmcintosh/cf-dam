@@ -4,7 +4,7 @@ summary: "Encontrar fotos por las palabras escritas sobre ellas o por lo que mue
 section: Your photos
 order: 2
 review: machine
-source: 86eb66d230d4
+source: 238281705b72
 ---
 
 El cuadro de búsqueda está arriba en todas las páginas (pulsa **⌘K** en un Mac o **Ctrl+K** en Windows para ir a él). Hay dos tipos de búsqueda.
@@ -21,7 +21,7 @@ Escribe una o varias palabras y pulsa Intro. cf-dam encuentra las fotos en las q
 - lo que vio la [revisión con IA](/help/ai-review) y cualquier texto que leyó en la imagen (un cartel, un documento);
 - crédito, autor, fuente y datos del encargo.
 
-Las palabras coinciden desde el principio: `garza` encuentra *garzas*, `retra` encuentra *retrato*. La búsqueda se combina con los filtros que hayas elegido, así que puedes buscar dentro de un año o de una palabra clave.
+También se encuentran otras formas de una palabra, en inglés y en el idioma del archivo: en un archivo en español, `barco` encuentra *barcos* y `garza` encuentra *garzas*. La última palabra que escribes también coincide con el principio de palabras más largas, a partir de tres letras: `retra` encuentra *retrato*. Pon palabras entre comillas para encontrarlas exactas y en ese orden (`"barco rojo"`), un menos delante de una palabra para dejar fuera las fotos que la tienen (`fiordo -invierno`), y `OR` entre dos palabras para una u otra. La búsqueda se combina con los filtros que hayas elegido, así que puedes buscar dentro de un año o de una palabra clave.
 
 ## Búsqueda por significado
 
