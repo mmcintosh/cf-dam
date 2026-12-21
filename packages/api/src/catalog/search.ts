@@ -4,9 +4,41 @@
  * Each asset's row in `search_index` has the asset's `search_id` as its rowid, so replacing or
  * removing it is a lookup, not a scan. `assets.indexed_at` is when it was last written; NULL means
  * it needs (re)writing, which the sweep does for any it finds.
+ *
+ * Words are found in every language cf-dam speaks, not only English (fts5-stem: Snowball stemmers, run
+ * here, since D1 has none). Each row keeps its words as written and, beside each column, their stems,
+ * tagged with their language: "barcos" finds "barco" in Spanish, "Häfen" finds "Hafen" in German, and an
+ * exact word still ranks above a stem. A row is stemmed in the archive's language, in English (keywords
+ * and camera names often are), and in the language its AI text was written in.
  */
+import { defineSearchTable, type Language as Stemmer } from 'fts5-stem'
+import { german } from 'fts5-stem/de'
+import { english } from 'fts5-stem/en'
+import { spanish } from 'fts5-stem/es'
+import { french } from 'fts5-stem/fr'
+import { italian } from 'fts5-stem/it'
+import { asLanguage, type Language } from '@cf-dam/i18n'
+import { siteLanguage } from '../lib/language'
 import { iptcSearchText } from './iptc'
 import { searchTerms } from './keywords'
+
+const COLUMNS = ['filename', 'title', 'caption', 'tags', 'camera', 'place', 'ai'] as const
+
+/**
+ * The search table: what the migration creates (db/repairs.ts) and what rows and queries are written for.
+ * A new fts5-stem whose stems differ changes its fingerprint; a test then asks for a migration to rebuild.
+ */
+export const SEARCH_TABLE = defineSearchTable({ name: 'search_index', columns: COLUMNS })
+
+const STEMMERS: Record<Language, Stemmer> = { en: english, es: spanish, de: german, fr: french, it: italian }
+
+/** The languages a row is stemmed in: the archive's, English, and its AI text's. */
+function rowStemmers(site: Language | null, aiLanguage: string | null): Stemmer[] {
+  const codes = new Set<Language>([site ?? 'en', 'en'])
+  const ai = asLanguage(aiLanguage)
+  if (ai && ai !== 'en-XA') codes.add(ai as Language)
+  return [...codes].map((code) => STEMMERS[code])
+}
 
 /** Assets the index is missing or behind on, for the sweep to repair. */
 export async function unindexed(db: D1Database, limit: number): Promise<string[]> {
@@ -41,6 +73,7 @@ interface IndexRow {
   ai_description: string | null
   ai_caption: string | null
   ai_text: string | null
+  ai_language: string | null
 }
 
 /** The names of people tagged on these photos (catalog/people.ts), for the index. */
@@ -63,7 +96,7 @@ export async function indexAssets(db: D1Database, assetIds: string[]): Promise<v
     const ids = unique.slice(i, i + CHUNK)
     const { results: rows } = await db
       .prepare(
-        `SELECT a.id, a.deleted_at, a.filename, a.title, a.caption, a.camera_make, a.camera_model, a.lens, a.ai_description, a.ai_caption, a.ai_text,
+        `SELECT a.id, a.deleted_at, a.filename, a.title, a.caption, a.camera_make, a.camera_model, a.lens, a.ai_description, a.ai_caption, a.ai_text, a.ai_language,
                 a.headline, a.creator, a.credit, a.source, a.job_id, a.sublocation, a.city, a.state, a.country
          FROM assets a WHERE a.id IN (SELECT value FROM json_each(?))`,
       )
@@ -73,10 +106,10 @@ export async function indexAssets(db: D1Database, assetIds: string[]): Promise<v
     const terms = await searchTerms(db, live.map((r) => r.id))
     // People named on the photo (catalog/people.ts): "Anna" finds photos tagged with her.
     const names = await namesOnPhotos(db, live.map((r) => r.id))
+    const site = await siteLanguage(db)
     const docs = live.map((row) => {
       const place = iptcSearchText(row as unknown as Record<string, unknown>)
-      return {
-        id: row.id,
+      const text = {
         // Filenames index better with their separators as spaces: "IMG_2041-final" → "IMG 2041 final".
         filename: `${row.filename} ${row.filename.replace(/[._\-]+/g, ' ')}`,
         title: [row.title, place.extra].filter(Boolean).join(' '),
@@ -88,6 +121,9 @@ export async function indexAssets(db: D1Database, assetIds: string[]): Promise<v
         // What the AI saw (and any text in the picture), so "red boat at dusk" finds photos nobody has keyworded.
         ai: [row.ai_caption, row.ai_description, row.ai_text].filter(Boolean).join(' '),
       }
+      // The words as written (NFC), their stems, and the row's language codes, as fts5-stem writes them.
+      const [, ...values] = SEARCH_TABLE.insertParams(0, rowStemmers(site, row.ai_language), COLUMNS.map((c) => text[c]))
+      return { id: row.id, values }
     })
     const list = JSON.stringify(ids)
     const field = (name: string) => `json_extract(j.value, '$.${name}')`
@@ -103,8 +139,8 @@ export async function indexAssets(db: D1Database, assetIds: string[]): Promise<v
       db.prepare('DELETE FROM search_index WHERE rowid IN (SELECT search_id FROM assets WHERE id IN (SELECT value FROM json_each(?)))').bind(list),
       db
         .prepare(
-          `INSERT INTO search_index (rowid, filename, title, caption, tags, camera, place, ai)
-           SELECT a.search_id, ${['filename', 'title', 'caption', 'tags', 'camera', 'place', 'ai'].map(field).join(', ')}
+          `INSERT INTO search_index (rowid, ${[...SEARCH_TABLE.columns, ...SEARCH_TABLE.stemColumns, SEARCH_TABLE.languageColumn].join(', ')})
+           SELECT a.search_id, ${INSERTED.map((_, i) => `json_extract(j.value, '$.values[${i}]')`).join(', ')}
            FROM json_each(?) j JOIN assets a ON a.id = ${field('id')}`,
         )
         .bind(JSON.stringify(docs)),
@@ -114,21 +150,27 @@ export async function indexAssets(db: D1Database, assetIds: string[]): Promise<v
   }
 }
 
+/** The inserted columns after the rowid, in insertParams' order. */
+const INSERTED = [...SEARCH_TABLE.columns, ...SEARCH_TABLE.stemColumns, SEARCH_TABLE.languageColumn]
+
 export const indexAsset = (db: D1Database, assetId: string) => indexAssets(db, [assetId])
 
 /** SQL: asset `a` matches a search (see toFtsQuery). */
 export const SEARCH_MATCH = 'a.search_id IN (SELECT rowid FROM search_index WHERE search_index MATCH ?)'
 
 /**
- * Turn what a person typed into a safe FTS5 query: each word becomes a quoted prefix term, so
- * punctuation and FTS operators in the input can't break or widen the query.
+ * Searches are stemmed in every language cf-dam speaks. Each row's stems are tagged with the languages it was
+ * written in, so a word only finds a row through a stem of that row's languages, and everyone (a saved search's
+ * count, a bulk action, the person searching) gets the same photos for the same words.
+ */
+const QUERY_STEMMERS = Object.values(STEMMERS)
+
+/**
+ * What a person typed as a safe FTS5 query, or null when there is nothing to look for. Search box syntax: "a
+ * phrase", -left out, OR. Every word must match, as itself or through its stems; the last word, while it is
+ * being typed (nothing after it), also as the start of a word, from 3 letters. Nothing typed can break or
+ * widen the query: words are always quoted.
  */
 export function toFtsQuery(input: string): string | null {
-  const terms = input
-    .normalize('NFKC')
-    .split(/\s+/)
-    .map((term) => term.replace(/["*^:(){}[\]]/g, '').trim())
-    .filter((term) => term.length > 0)
-    .slice(0, 12)
-  return terms.length > 0 ? terms.map((t) => `"${t}"*`).join(' ') : null
+  return SEARCH_TABLE.match(input, QUERY_STEMMERS, { prefix: true, maxWords: 12 })
 }

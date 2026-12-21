@@ -4,6 +4,7 @@
 import { bitsSet, isPlain, MIN_DETAIL_BITS } from '../catalog/dhash'
 import { recordHashes } from '../catalog/phash'
 import { cleanKeywordName } from '../catalog/keywords'
+import { SEARCH_TABLE } from '../catalog/search'
 import type { Migration } from './migrate'
 
 interface TagRow {
@@ -140,8 +141,26 @@ export async function pairPlainHashes(db: D1Database): Promise<void> {
   }
 }
 
+/**
+ * Search in every language cf-dam speaks (catalog/search.ts): the search table again, with a stem column beside
+ * each text column, and every photo left for the sweep to index again. Racing isolates converge: each batch
+ * drops what is there, creates the table and leaves every photo to index.
+ */
+async function multilingualSearch(db: D1Database): Promise<void> {
+  const table = await db.prepare("SELECT sql FROM sqlite_master WHERE name = ?").bind(SEARCH_TABLE.name).first<{ sql: string }>()
+  if (table?.sql.includes(SEARCH_TABLE.stemColumns[0]!)) return
+  const fingerprint = SEARCH_TABLE.writeFingerprint()
+  await db.batch([
+    db.prepare(SEARCH_TABLE.dropSql()),
+    ...SEARCH_TABLE.migrationSql().map((sql) => db.prepare(sql)),
+    db.prepare(fingerprint.sql).bind(...fingerprint.params),
+    db.prepare('UPDATE assets SET indexed_at = NULL WHERE deleted_at IS NULL'),
+  ])
+}
+
 export const CODE_MIGRATIONS: Migration[] = [
   { name: '0018_keyword_keys', run: repairKeywordKeys },
   { name: '0022_plain_hashes', run: unpairPlainHashes },
   { name: '0038_plain_pairs', run: pairPlainHashes },
+  { name: '0072_multilingual_search', run: multilingualSearch },
 ]

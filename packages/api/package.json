@@ -19,6 +19,7 @@
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.30",
     "exifr": "^7.1.3",
+    "fts5-stem": "0.1.0-alpha.7",
     "hono": "^4.13.27"
   },
   "devDependencies": {
