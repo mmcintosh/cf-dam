@@ -4,7 +4,7 @@ summary: "Todo sobre una foto: sus detalles, palabras clave, crédito y derechos
 section: Your photos
 order: 4
 review: ai-reviewed
-source: a22bb3e36674
+source: 68dde9304a0f
 ---
 
 Abre una foto en la biblioteca y pulsa **Abrir detalles** (o haz clic en la foto en cualquier lugar donde sea un enlace) para ir a su propia página. La foto está a la izquierda; todo lo demás sobre ella, a la derecha.
@@ -14,17 +14,17 @@ Abre una foto en la biblioteca y pulsa **Abrir detalles** (o haz clic en la foto
 - **Título** y **Pie de foto**: lo que debe saber cualquiera que lea sobre la foto.
 - **Texto alternativo**: una descripción breve para quien no puede ver la imagen (los lectores de pantalla la leen en voz alta). Las galerías y las descargas la usan.
 - **Valoración**, **elegir o descartar** y **Etiqueta de color**.
-- **Etiquetas** (palabras clave): escribe para encontrar una de tu lista de palabras clave o añade una nueva. Consulta [Palabras clave](/help/keywords).
+- **Palabras clave**: escribe para encontrar una de tu lista de palabras clave o añade una nueva. Consulta [Palabras clave](/help/keywords).
 - **Álbumes**: los álbumes en los que está la foto. Elige uno en **Añadir a un álbum…** y pulsa **Añadir**; pulsa **×** junto a un álbum para quitar la foto de él (la foto sigue en tu biblioteca y en sus otros álbumes).
 
 Los cambios se guardan a medida que los haces y se pueden buscar enseguida.
 
 ## Sugerencias de la IA
 
-Si la [revisión con IA](/help/ai-review) ya ha analizado la foto, **Sugerencias de la IA** muestra lo que ha escrito: texto alternativo, un pie de foto, una descripción más larga de **lo que vio el modelo**, cualquier **texto en la imagen** y etiquetas sugeridas. Nada de lo que escribe sustituye lo tuyo a menos que tú lo digas:
+Si la [revisión con IA](/help/ai-review) ya ha analizado la foto, **Sugerencias de la IA** muestra lo que ha escrito: texto alternativo, un pie de foto, una descripción más larga de **lo que vio el modelo**, cualquier **texto en la imagen** y palabras clave sugeridas. Nada de lo que escribe sustituye lo tuyo a menos que tú lo digas:
 
 - **Usar este** copia una sugerencia en un campo vacío; **Sustituir el mío** sobrescribe lo que escribiste.
-- Las etiquetas sugeridas se pueden buscar enseguida: **✓** conserva una como tuya, **×** la descarta y **Conservar todas** las conserva todas.
+- Las palabras clave sugeridas se pueden buscar enseguida: **✓** conserva una como tuya, **×** la descarta y **Conservar todas** las conserva todas.
 - **Analizar** pide a la IA que la analice (otra vez).
 
 ## Personas

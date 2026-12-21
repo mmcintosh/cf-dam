@@ -4,7 +4,7 @@ summary: "Tout sur une photo : ses détails, ses mots-clés, crédit et droits, 
 section: Your photos
 order: 4
 review: ai-reviewed
-source: a22bb3e36674
+source: 68dde9304a0f
 ---
 
 Ouvrez une photo dans la photothèque et appuyez sur **Ouvrir les détails** (ou cliquez sur une photo partout où elle sert de lien) pour accéder à sa propre page. La photo est à gauche ; tout ce qui la concerne est à droite.
@@ -14,17 +14,17 @@ Ouvrez une photo dans la photothèque et appuyez sur **Ouvrir les détails** (ou
 - **Titre** et **Légende** : ce que doit savoir toute personne qui lit des informations sur la photo.
 - **Texte alternatif** : une courte description pour les personnes qui ne peuvent pas voir l’image (les lecteurs d’écran la lisent à voix haute). Les galeries et les téléchargements l’utilisent.
 - **Note**, **retenue ou rejetée**, et **Libellé de couleur**.
-- **Tags** (mots-clés) : tapez pour en trouver un dans votre liste de mots-clés, ou ajoutez-en un nouveau. Voir [Mots-clés](/help/keywords).
+- **Mots-clés** : tapez pour en trouver un dans votre liste de mots-clés, ou ajoutez-en un nouveau. Voir [Mots-clés](/help/keywords).
 - **Albums** : les albums qui contiennent la photo. Choisissez-en un sous **Ajouter à un album…** et appuyez sur **Ajouter** ; appuyez sur **×** à côté d’un album pour en retirer la photo (elle reste dans votre photothèque et dans ses autres albums).
 
-Les modifications sont enregistrées au fur et à mesure et sont aussitôt pris en compte par la recherche.
+Les modifications sont enregistrées au fur et à mesure et sont aussitôt prises en compte par la recherche.
 
 ## Suggestions de l’IA
 
-Si l’[analyse par IA](/help/ai-review) a examiné la photo, **Suggestions de l’IA** montre ce qu’elle a rédigé : un texte alternatif, une légende, une description plus longue de **ce que le modèle a vu**, tout **texte dans l’image** et des tags suggérés. Rien de ce qu’elle écrit ne remplace le vôtre sans votre accord :
+Si l’[analyse par IA](/help/ai-review) a examiné la photo, **Suggestions de l’IA** montre ce qu’elle a rédigé : un texte alternatif, une légende, une description plus longue de **ce que le modèle a vu**, tout **texte dans l’image** et des mots-clés suggérés. Rien de ce qu’elle écrit ne remplace le vôtre sans votre accord :
 
 - **Utiliser celui-ci** copie une suggestion dans un champ vide ; **Remplacer mon texte** écrase ce que vous avez écrit.
-- Les tags suggérés sont pris en compte par la recherche tout de suite : **✓** en garde un comme l’un des vôtres, **×** le retire, **Tout garder** les garde tous.
+- Les mots-clés suggérés sont pris en compte par la recherche tout de suite : **✓** en garde un comme l’un des vôtres, **×** le retire, **Tout garder** les garde tous.
 - **Analyser** demande à l’IA de regarder (à nouveau).
 
 ## Personnes

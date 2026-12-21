@@ -4,7 +4,7 @@ summary: "Deine Stichwortliste als Baum, Synonyme und Aufräumen durch Umbenenne
 section: Your photos
 order: 7
 review: ai-reviewed
-source: 68a12b601297
+source: 9ac3c43368e7
 ---
 
 Stichwörter (auch Schlagwörter genannt) sagen, was auf einem Foto ist und worum es geht. cf-dam ordnet sie in einem **Baum**, wie Lightroom: *Orte › Norwegen › Bergen*, *Personen › Familie › Anna*, *Vögel › Reiher*.

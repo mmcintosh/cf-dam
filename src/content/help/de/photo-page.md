@@ -4,7 +4,7 @@ summary: "Alles zu einem Foto: Details, Stichwörter, Urheber und Rechte, Drehen
 section: Your photos
 order: 4
 review: ai-reviewed
-source: a22bb3e36674
+source: 68dde9304a0f
 ---
 
 Öffne ein Foto in der Bibliothek und drücke **Details öffnen** (oder klicke auf ein Foto, wo immer es verlinkt ist), um zu seiner eigenen Seite zu kommen. Links ist das Foto, rechts alles darüber.

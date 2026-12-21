@@ -56,6 +56,8 @@ const STAGES = ['booked', 'shot', 'editing', 'proofing', 'final_edits', 'deliver
 const nameOf = (p: ActivityPerson | null | undefined, fallback?: string) => p?.name || p?.email || fallback || t('act.someone')
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 const num = (v: unknown) => (typeof v === 'number' ? format().number(v) : '?')
+/** For a plural message: the number itself (t formats it and picks the form), or "?" when unknown. */
+const count = (v: unknown) => (typeof v === 'number' ? v : '?')
 const roles = (v: unknown[]) => format().list(v.map((r) => (ROLES.includes(String(r)) ? t(`role.${r}` as MessageKey) : String(r))))
 
 /** An alert's sentence as stored with it (packages/api/src/catalog/alerts.ts), in the reader's language. */
@@ -224,40 +226,40 @@ export function describeActivity(e: ActivityEntry): string {
     case 'jobs.exported':
       return t('act.jobsExported', { who })
     case 'client.created':
-      return t('act.clientCreated', { who, name: str(d.name) || t('act.aClient') })
+      return str(d.name) ? t('act.clientCreated', { who, name: str(d.name) }) : t('act.clientCreatedUnnamed', { who })
     case 'client.updated':
       return t('act.clientUpdated', { who, name: str(d.name) || t('act.aClient') })
     case 'client.past':
       return t('act.clientPast', { who, name: str(d.name) || t('act.aClient') })
     case 'client.current':
-      return t('act.clientCurrent', { who, name: str(d.name) || t('act.aClient') })
+      return str(d.name) ? t('act.clientCurrent', { who, name: str(d.name) }) : t('act.clientCurrentUnnamed', { who })
     case 'client.linked':
-      return t('act.clientLinked', { who, whom: whom || t('act.aClient') })
+      return whom ? t('act.clientLinked', { who, whom }) : t('act.clientLinkedUnnamed', { who })
     case 'client.unlinked':
-      return t('act.clientUnlinked', { who, whom: whom || t('act.aClient') })
+      return whom ? t('act.clientUnlinked', { who, whom }) : t('act.clientUnlinkedUnnamed', { who })
     case 'client.erased':
       return t('act.clientErased', { who })
     case 'job.created':
-      return t('act.jobCreated', { who, title: str(d.title) || t('act.aJob') })
+      return str(d.title) ? t('act.jobCreated', { who, title: str(d.title) }) : t('act.jobCreatedUnnamed', { who })
     case 'job.updated':
       return t('act.jobUpdated', { who, title: str(d.title) || t('act.aJob') })
     case 'job.deleted':
-      return t('act.jobDeleted', { who, title: str(d.title) || t('act.aJob') })
+      return str(d.title) ? t('act.jobDeleted', { who, title: str(d.title) }) : t('act.jobDeletedUnnamed', { who })
     case 'job.archived':
-      return t('act.jobArchived', { count: num(d.photos), title: str(d.title) || t('act.aJob') })
+      return str(d.title) ? t('act.jobArchived', { count: count(d.photos), title: str(d.title) }) : t('act.jobArchivedUnnamed', { count: count(d.photos) })
     case 'job.archive_now':
       return t('act.jobArchiveNow', { who, title: str(d.title) || t('act.aJob') })
     case 'archive.settings_changed':
       return t('act.archiveSettings', { who })
     case 'job.restore':
-      return t('act.jobRestore', { who, count: num(d.photos), title: str(d.title) || t('act.aJob') })
+      return t('act.jobRestore', { who, count: count(d.photos), title: str(d.title) || t('act.aJob') })
     case 'job.album_added':
       return t('act.jobAlbumAdded', { who, title: str(d.title) || t('act.aJob') })
     case 'job.stage': {
       const title = str(d.title) || t('act.aJob')
       const stage = STAGES.includes(str(d.to)) ? t(`job.stage.${str(d.to)}` as MessageKey) : str(d.to)
       // Moved by the sweep when photos arrived, or by a gallery ticked "Final delivery".
-      if (d.by === 'photos') return t('act.jobStageAuto', { title, stage })
+      if (d.by === 'photos') return str(d.title) ? t('act.jobStageAuto', { title, stage }) : t('act.jobStageAutoUnnamed', { stage })
       if (d.by === 'final_delivery') return t('act.jobDelivered', { who, title })
       return t('act.jobStage', { who, title, stage })
     }

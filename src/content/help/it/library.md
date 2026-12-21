@@ -48,7 +48,7 @@ Nella griglia, i tasti freccia passano da una foto all’altra, **Invio** ne apr
 Seleziona le foto con **⌘-clic** (Mac) o **Ctrl-clic** (Windows), oppure **Maiusc-clic** per selezionarne una serie. Compare una barra con ciò che puoi fare su tutte insieme:
 
 - valutare, etichettare, scegliere o scartare;
-- aggiungere parole chiave (**Aggiungi tag**);
+- aggiungere parole chiave (**Aggiungi**);
 - **Aggiungi all’album…**;
 - nominare una persona in tutte (**Nomina una persona…**, poi **Aggiungi** o **Togli**): vedi [Persone nelle foto](/help/people-in-photos);
 - applicare una **Preimpostazione…** (compilando i campi vuoti o sovrascrivendoli): vedi [Preimpostazioni](/help/presets);

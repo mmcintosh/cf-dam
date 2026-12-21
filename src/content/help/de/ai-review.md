@@ -4,7 +4,7 @@ summary: "Wie ein KI-Modell deine Fotos beschreibt, was das kostet und wie du be
 section: Your photos
 order: 5
 review: ai-reviewed
-source: bae228056176
+source: a55d24fd2733
 ---
 
 Die KI-Prüfung sieht sich jedes Foto an und schreibt Vorschläge: **Alternativtext**, eine **Bildunterschrift**, eine längere Beschreibung dessen, **was sie gesehen hat**, **Text im Bild** (Schilder, Dokumente), vorgeschlagene **Stichwörter** und eine Notiz zur Qualität. So wird ein großes Archiv auf eine Weise durchsuchbar, für die niemand von Hand Zeit hat, und darauf greift die [Suche nach Bedeutung](/help/search) zurück.
