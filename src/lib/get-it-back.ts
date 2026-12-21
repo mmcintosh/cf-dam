@@ -53,19 +53,22 @@ export interface RestoreView {
   from: { id: string; name: string }
   to: { id: string; name: string }
   destination: string
-  scope: { folders?: string[]; everything?: boolean }
+  /** With Everything, `names` holds the folders that took another name ('/volume2/photo' → 'photo (volume2)'). */
+  scope: { folders?: string[]; everything?: boolean; names?: Record<string, string> }
   tier: Tier
   days: number
   status: RestoreStatus
   error: string | null
   createdAt: string
   finishedAt: string | null
-  counts: Record<ItemState, number>
+  /** `renamed` counts files that took another name because two would have landed on one. */
+  counts: Record<ItemState | 'renamed', number>
   bytes: { total: number; written: number }
   thawUntil: string | null
   /** The first 50 of each. */
   failures: { assetId: string; target: string; error: string }[]
   beside: { target: string }[]
+  renamed: { original: string; target: string }[]
 }
 
 /** True when `version` (a helper's, "0.2.0") is `wanted` or later. A helper that hasn't said is too old. */
@@ -99,15 +102,63 @@ export function joinPath(base: string, relative: string): string {
   return `${trimEnd(base) === '/' ? '' : trimEnd(base)}/${relative}`
 }
 
+/** The name a folder keeps: its last part; a drive's letter ('E:/' → 'E'); none for '/'. */
+export function folderName(path: string): string | null {
+  const drive = /^([A-Za-z]):\/?$/.exec(path)
+  if (drive) return drive[1]!.toUpperCase()
+  return baseName(path) || null
+}
+
+/** Two names are one on a case-insensitive disk (APFS and exFAT by default) when they match after NFC and case folding. */
+const fold = (name: string) => name.normalize('NFC').toLowerCase()
+
+/**
+ * The name each folder takes in the destination, so two folders with the same name never merge into one. The
+ * server's rule (catalog/restore-paths.ts, baseNames), repeated here for the sample path:
+ *
+ * - folders in path order (plain string sort); the first with a name keeps it;
+ * - a later one whose name is taken gets 'name (parent)', parent being the nearest of its parent folders that
+ *   differs from the parent at the same distance above the folder that took the name first ('/volume2/photo' after
+ *   '/volume1/photo' → 'photo (volume2)'); a drive's parent is its letter;
+ * - if that is taken too (or no parent differs), ' (2)', ' (3)'... until it is free.
+ *
+ * Only folders whose name changes are in the map.
+ */
+export function folderNames(folders: readonly string[]): Map<string, string> {
+  const renamed = new Map<string, string>()
+  const firstWith = new Map<string, string>()
+  const used = new Set<string>()
+  const parents = (path: string) => path.split('/').filter(Boolean).slice(0, -1).reverse().map((p) => p.replace(/:$/, ''))
+  for (const path of [...new Set(folders)].sort()) {
+    const name = folderName(path)
+    if (!name) continue
+    const key = fold(name)
+    if (!used.has(key)) {
+      used.add(key)
+      firstWith.set(key, path)
+      continue
+    }
+    const theirs = parents(firstWith.get(key)!)
+    const differs = parents(path).find((p, i) => fold(p) !== fold(theirs[i] ?? ''))
+    const first = differs ? `${name} (${differs})` : name
+    let chosen = first
+    for (let n = 2; used.has(fold(chosen)); n += 1) chosen = `${first} (${n})`
+    used.add(fold(chosen))
+    renamed.set(path, chosen)
+  }
+  return renamed
+}
+
 /**
  * Where a folder's photos land below the destination (PLAN v2 section 4). `chosen` is the ticked folder, or the
- * root for Everything: it keeps its own name and everything above it is dropped, so `<root>/2014` gives `2014/...`
- * and Everything gives `<root folder name>/<path below the root>`.
+ * root for Everything: it keeps its own name (or the one `folderNames` gave it) and everything above it is dropped,
+ * so `<root>/2014` gives `2014/...` and Everything gives `<root folder name>/<path below the root>`. A folder with no
+ * name ('/') writes straight into the destination.
  */
-export function targetFolder(folder: string, chosen: string): string {
+export function targetFolder(folder: string, chosen: string, name: string | null = folderName(chosen)): string {
   const top = trimEnd(chosen)
   const below = folder === top ? '' : folder.slice(top === '/' ? 1 : top.length + 1)
-  return [baseName(top), below].filter(Boolean).join('/')
+  return [name ?? '', below].filter(Boolean).join('/')
 }
 
 /**

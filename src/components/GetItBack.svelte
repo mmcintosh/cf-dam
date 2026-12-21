@@ -9,6 +9,8 @@
   import { api } from '../lib/auth-client'
   import {
     cleanSubfolder,
+    folderName,
+    folderNames,
     folderTree,
     isInside,
     ITEM_STATES,
@@ -153,11 +155,13 @@
 
   const subfolder = $derived(cleanSubfolder(subfolderText))
   const destination = $derived(writable && subfolder !== null ? joinPath(writable, subfolder) : '')
+  /** Folders that take another name in the destination, because another one has theirs (the server's rule). */
+  const renamedTops = $derived(folderNames(everything ? trees.map((tr) => tr.node.path) : chosen.map((n) => n.path)))
   const sample = $derived.by(() => {
     const top = tops[0]
     if (!top || !destination) return null
     const example = sampleFolder(top)
-    return { from: example.path, to: joinPath(destination, targetFolder(example.path, top.path)) }
+    return { from: example.path, to: joinPath(destination, targetFolder(example.path, top.path, renamedTops.get(top.path) ?? folderName(top.path))) }
   })
   /** Written back at their old paths, on the helper that indexed them: found again by its next scan. */
   const backInPlace = $derived(!!destination && fromId === toId && tops.length > 0 && tops.every((n) => parentOf(n.path) === parentOf(joinPath(destination, 'x'))))
@@ -344,6 +348,11 @@
               <div class:warn={s === 'failed' || s === 'expired'}><strong>{n(r.counts[s])}</strong><span class="muted">{t(STATE[s])}</span></div>
             {/each}
           </div>
+          {#if r.scope.names && Object.keys(r.scope.names).length > 0}
+            <ul class="files small">
+              {#each Object.entries(r.scope.names) as [path, name] (path)}<li>{t('getBack.renamedFolder', { folder: path, name })}</li>{/each}
+            </ul>
+          {/if}
           {#if r.thawUntil && active(r)}<p class="muted small">{t('getBack.thawUntil', { date: format().dateTime(r.thawUntil) })}</p>{/if}
           {#if r.counts.expired > 0 && r.status !== 'cancelled' && r.status !== 'building'}
             <div class="row expired">
@@ -370,6 +379,16 @@
                 {#each r.beside as b (b.target)}<li><code>{b.target}</code></li>{/each}
               </ul>
               {#if r.counts.beside > LISTED}<p class="muted small">{t('getBack.firstShown', { max: LISTED })}</p>{/if}
+            </details>
+          {/if}
+          {#if r.renamed?.length > 0}
+            <details>
+              <summary>{t('getBack.renamedList', { count: r.counts.renamed })}</summary>
+              <p class="muted small">{t('getBack.renamedWhy')}</p>
+              <ul class="files small">
+                {#each r.renamed as f (f.original)}<li>{t('getBack.renamedFile', { original: f.original, target: f.target })}</li>{/each}
+              </ul>
+              {#if r.counts.renamed > LISTED}<p class="muted small">{t('getBack.firstShown', { max: LISTED })}</p>{/if}
             </details>
           {/if}
         </div>
@@ -453,6 +472,11 @@
             <p class="muted small">{t('getBack.sample', { folder: sample.from })}</p>
             <code>{sample.to}/</code>
           </div>
+        {/if}
+        {#if renamedTops.size > 0}
+          <ul class="files small">
+            {#each [...renamedTops] as [path, name] (path)}<li>{t('getBack.renamedFolder', { folder: path, name })}</li>{/each}
+          </ul>
         {/if}
         {#if backInPlace}
           <p class="alert alert-success small">{t('getBack.backInPlace')}</p>

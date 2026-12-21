@@ -24,6 +24,8 @@ Choose the helper that writes the files (the same one, or another, for example a
 - **A ticked folder** keeps its own name, and everything above it is dropped: ticking `/volume1/photo/2014` and writing into `/Volumes/New Disk/Restored` gives `/Volumes/New Disk/Restored/2014/2014-06 Norway/...`.
 - **Everything** puts each indexed folder under its own name: `/Volumes/New Disk/Restored/photo/2014/...`.
 
+Two folders with the same name never merge into one: the second takes the name of the parent folder that tells them apart, such as `photo (volume2)` beside `photo` for `/volume1/photo` and `/volume2/photo`. The page shows which folders are renamed. Names differing only in capitals or accents count as the same, as they do on most disks.
+
 The helper must be version 0.2.0 or later: older ones are shown as needing an update. Windows helpers can't write restores yet.
 
 ### On a Synology (or another NAS with Docker)
@@ -85,6 +87,8 @@ If the helper can't go on (the folder stopped being writable, the disk is full),
 ## Nothing is ever overwritten
 
 If a file with the same name is already there, the helper compares them. The same file is counted as **already there**. A different file stays as it is, and the restored one is written beside it as `name (restored).NEF`, then `name (restored 2).NEF` and so on. The page lists them.
+
+Two restored photos that would land on one name (`DSC_1234.NEF` and `dsc_1234.nef`, say) are told apart before anything is written: one gets a number, `DSC_1234 (2).NEF`, and the page lists them.
 
 ## Restoring into an indexed folder
 
