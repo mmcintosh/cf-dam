@@ -4,7 +4,7 @@ summary: "Les copies quotidiennes du catalogue, comment le restaurer dans une no
 section: Where photos are kept
 order: 4
 review: machine
-source: 144f5352577b
+source: d5ae7159d314
 ---
 
 Les **originaux** de vos photos sont protégés par l’endroit où vous les gardez (voir [Archiver et restaurer les originaux](/help/archiving)). Le **catalogue** (les détails, mots-clés, légendes et notes de chaque photo, les albums, galeries et personnes) est protégé par les **sauvegardes du catalogue**.
@@ -43,7 +43,7 @@ La restauration se déroule en arrière-plan et peut être suivie sur la page. S
 
 Après une restauration :
 
-- **Les assistants** sur votre NAS et vos ordinateurs se réappairent et retrouvent leurs propres entrées, pour ne pas tout renvoyer une deuxième fois. Voir [Ordinateurs et NAS](/help/computers-and-nas).
+- **Les assistants** sur votre NAS et vos ordinateurs se réappairent et retrouvent leurs propres entrées, pour ne pas tout renvoyer une deuxième fois. Un assistant renvoie, comme nouvelles photos, celles qu’il avait envoyées après la création de la sauvegarde. Voir [Ordinateurs et NAS](/help/computers-and-nas).
 - **Les vignettes et aperçus** sont recréés : à partir des originaux là où cf-dam peut les lire, et par les assistants pour les originaux sur un NAS.
 
 ### Ce qu'une restauration ne peut pas ramener

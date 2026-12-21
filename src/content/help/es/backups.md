@@ -4,7 +4,7 @@ summary: "Copias diarias del catálogo, cómo recuperarlo en una instalación nu
 section: Where photos are kept
 order: 4
 review: machine
-source: 144f5352577b
+source: d5ae7159d314
 ---
 
 Los **originales** de tus fotos están protegidos por el sitio donde los guardas (consulta [Archivar y restaurar los originales](/help/archiving)). El **catálogo** (los detalles de cada foto, palabras clave, pies de foto, valoraciones, álbumes, galerías y personas) está protegido por las **copias de seguridad del catálogo**.
@@ -43,7 +43,7 @@ La restauración se hace en segundo plano y puedes seguirla en la página. Si se
 
 Después de una restauración:
 
-- Los **asistentes** de tu NAS y tus ordenadores se vuelven a emparejar y recuperan sus propias entradas, así que no envían todo dos veces. Consulta [Ordenadores y NAS](/help/computers-and-nas).
+- Los **asistentes** de tu NAS y tus ordenadores se vuelven a emparejar y recuperan sus propias entradas, así que no envían todo dos veces. Las fotos que un asistente envió después de hacerse la copia de seguridad, ese asistente las vuelve a enviar como nuevas. Consulta [Ordenadores y NAS](/help/computers-and-nas).
 - Las **miniaturas y vistas previas** se vuelven a crear: a partir de los originales donde cf-dam puede leerlos, y mediante los asistentes para los originales que están en un NAS.
 
 ### Lo que una restauración no puede recuperar

@@ -15185,5 +15185,261 @@
     "de": "machine",
     "fr": "machine",
     "it": "machine"
+  },
+  "act.archiveHeldArchived": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "act.archiveHeldKept": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archiveGaveUp.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archiveGaveUp.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archivedUnreadable.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archivedUnreadable.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.bucketRefusing": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.manyChanged": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.gaveUp.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.gaveUp.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.tryAgain": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.tryAgainAsked": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadNew.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadNew.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadArchived.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadArchived.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.bucketRefusing": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.held.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.held.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.heldArchive": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.heldKeep": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.heldAsked": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "connPage.blockEarlierCopies": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "err.clientOnTeam": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "gallery.error.passwordHeld.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "gallery.error.passwordHeld.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.history": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyLead": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyWhy.replacedHere": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyWhy.replacedLightroom": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyWhy.notTaken": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyWhy.removed": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.historyWhy.notRemoved": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.earlierCopies": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.earlierCopiesList.one": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.earlierCopiesList.other": {
+    "de": "ai-reviewed",
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archiveGaveUp.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "alert.archivedUnreadable.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.gaveUp.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadNew.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.cantReadArchived.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "archive.held.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "gallery.error.passwordHeld.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
+  },
+  "photo.earlierCopiesList.many": {
+    "es": "ai-reviewed",
+    "fr": "ai-reviewed",
+    "it": "ai-reviewed"
   }
 }

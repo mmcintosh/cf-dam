@@ -4,7 +4,7 @@ summary: "Tenere una copia sicura ed economica di ogni originale in Amazon Glaci
 section: Where photos are kept
 order: 3
 review: machine
-source: f92f0190ae52
+source: ecbbe869a871
 ---
 
 Un **archivio** è una copia dei tuoi originali in un posto sicuro ed economico, per il giorno in cui un disco si guasta o qualcuno ruba un NAS. **Glacier Deep Archive** di Amazon conserva un terabyte per circa un dollaro al mese. Il rovescio della medaglia è che recuperare un file richiede ore: serve per conservare, non per l’uso quotidiano.
@@ -23,7 +23,25 @@ L’assistente sul tuo NAS o computer può copiare da solo ogni originale in un 
 
 L’assistente copia ogni originale dopo che è rimasto intatto per un giorno (così non archivia un file che stai ancora modificando) e controlla ogni parte appena arriva. **Legge** soltanto i tuoi file: non li modifica né li elimina mai. Il pannello mostra cosa è stato inviato, cosa manca e quanto ci vorrà, più o meno.
 
+Ogni copia nel bucket è salvata sotto il numero di catalogo della foto ed è etichettata con il posto in cui si trovava il file: il percorso completo, il nome dell’assistente e la data del file, nei metadati della copia stessa (`cf-dam-path`, `cf-dam-helper` e `cf-dam-modified`, con spazi e lettere accentate scritti come codici del tipo `%20`). Così, anche senza cf-dam, il bucket dice dove va ogni file. I file identici condividono una sola copia, etichettata con il primo trovato. Un percorso troppo lungo per l’etichetta (oltre circa 2.000 caratteri) viene lasciato fuori, e il file viene archiviato lo stesso.
+
 Puoi usare **Modifica** per cambiare le impostazioni o **Smetti di archiviare** in qualsiasi momento. Ciò che è già nel bucket resta lì.
+
+### Quando qualcosa non si può archiviare
+
+Il pannello dice «Tutto ciò che è stabile è archiviato» solo quando è vero. Altrimenti ti dice cosa non va:
+
+- **Il bucket rifiuta.** Il bucket ha respinto l’assistente (il suo ruolo o le sue chiavi hanno smesso di funzionare, il bucket è stato rimosso, oppure AWS era occupato). L’assistente aspetta 15 minuti e riprova, aspettando ogni volta di più, fino a due ore. Nessun file viene penalizzato per questo. Un avviso resta aperto finché il bucket non risponde di nuovo.
+- **File che non si sono potuti archiviare.** Un file non è riuscito tre volte per un motivo suo. Il pannello indica l’ultimo e il perché. L’assistente li riprova da solo una volta alla settimana, oppure subito quando premi **Riprovali**. Un file che modifichi riparte da zero.
+- **File che non si sono potuti leggere.** L’assistente non è riuscito ad aprirli, quindi cf-dam non ha una foto per loro e non sono archiviati.
+- **File archiviati che non si possono più leggere.** Un file già archiviato non si apre più: un disco che si sta guastando, o qualcosa che l’ha cambiato. La sua copia archiviata è conservata. Controlla il file prima che gli succeda altro.
+- **File cambiati senza che la loro data cambiasse.** Una parte di un file è risultata diversa da quella già inviata, anche se data e dimensione sono le stesse. È così che si presenta un disco che si sta guastando, o un programma che scrive dentro i file. L’assistente smette di inviare quel file e ti chiede: **Archiviali così come sono ora** oppure **Tieni le copie nel bucket**. Un file che non ha ancora una copia nel bucket (la sua prima archiviazione era in corso) non ha nulla da tenere, quindi resta trattenuto finché non scegli di archiviarlo. Entrambe le scelte vengono registrate in **Attività**.
+
+### Copie precedenti
+
+Quando un file che hai modificato viene archiviato di nuovo, la copia fatta prima resta nel bucket e cf-dam ne tiene traccia: la pagina della foto elenca le sue **Copie precedenti** con le loro date, e il bucket non si può rimuovere da cf-dam finché le contiene. Se in un giorno molti file archiviati cambiano o non si possono più leggere (un ransomware, una sincronizzazione andata storta, un disco che si sta guastando), un avviso lo segnala, così puoi controllare prima che i file cambiati vengano archiviati di nuovo.
+
+Un file grande viene inviato in più parti, nel corso di più notti se serve. Se il bucket chiude un caricamento non finito (può farlo una regola «abort incomplete uploads» più breve di una settimana), l’assistente ricomincia quel file; dopo tre volte rinuncia al file e lo segnala. Imposta quella regola a 7 giorni o più.
 
 ## Originali già in un bucket
 

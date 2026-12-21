@@ -389,7 +389,7 @@
   "archive.sending": "Sending{current}: {files} ({sent}) this run at {speed}/s.",
   "archive.setUp": "Set up archiving",
   "archive.settled": "Everything settled is archived. New photos follow once they've been left alone for a day.",
-  "archive.gaveUp.one": "{count} file couldn’t be archived (the last: {last}).",
+  "archive.gaveUp.one": "{count} file couldn’t be archived ({last}). It’s tried again by itself once a week.",
   "archive.gaveUp.other": "{count} files couldn’t be archived (the last: {last}). They’re tried again by themselves once a week.",
   "archive.tryAgain": "Try them again",
   "archive.tryAgainAsked": "Asked: the helper tries them again when it next checks in.",

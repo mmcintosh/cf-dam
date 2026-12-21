@@ -4,7 +4,7 @@ summary: "Tutto su una foto: dettagli, parole chiave, crediti e diritti, rotazio
 section: Your photos
 order: 4
 review: machine
-source: c0166dd371df
+source: 7efb6966cc91
 ---
 
 Apri una foto nella libreria e premi **Apri i dettagli** (o fai clic su una foto ovunque sia un link) per arrivare alla sua pagina. La foto è a sinistra; tutto ciò che la riguarda è a destra.
@@ -68,6 +68,10 @@ Ogni copia è ruotata e ritagliata come la vedi. Spunta **Con la filigrana** per
 ## Metadati per Lightroom e altri
 
 **Solo metadati (XMP)** nel menu di download, o **Scarica il file XMP** in **Dettagli**, ti dà un piccolo file `.xmp` con titolo, didascalia, testo alternativo, parole chiave, valutazione, etichetta colore e crediti della foto. Mettilo nella stessa cartella dell’originale, con lo stesso nome, e Lightroom, Capture One o Bridge leggeranno tutto ciò che hai scritto in cf-dam. Il modo in cui vengono scritte le parole chiave segue le tue scelte in [Parole chiave](/help/keywords).
+
+## Valori precedenti
+
+Quando un [assistente](/help/computers-and-nas) trova che il sidecar Lightroom di una foto è stato salvato di nuovo, e un campo come la didascalia è stato modificato sia in Lightroom sia qui, vince la modifica più recente. Il valore che ha perso è elencato in **Valori precedenti**, con la sua provenienza e la data, così puoi ricopiarlo se ti serve. La scheda compare solo sulle foto che hanno valori precedenti.
 
 ## L’originale
 

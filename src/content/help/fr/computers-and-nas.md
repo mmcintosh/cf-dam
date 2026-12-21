@@ -4,7 +4,7 @@ summary: "Le petit assistant qui catalogue les photos de votre NAS ou de votre o
 section: Computers and NAS
 order: 1
 review: machine
-source: 2bbdf56551b0
+source: 0e388b9de416
 ---
 
 Beaucoup de photographes gardent leurs photos sur un **NAS** (un disque réseau au studio ou à la maison) ou sur les disques d’un ordinateur. cf-dam peut les cataloguer **là où elles sont** : un petit programme assistant tourne à côté des photos, lit chacune d’elles et envoie à cf-dam ses détails, une vignette et un aperçu. Les originaux ne bougent jamais et ne sont jamais modifiés.
@@ -14,8 +14,9 @@ Vous pouvez avoir plusieurs assistants, par exemple un sur le NAS et un sur un o
 ## Ce que fait l’assistant
 
 - Il lit les détails de chaque photo (appareil, date, lieu, mots-clés, légendes) et crée une vignette et un aperçu.
+- Il lit aussi le fichier XMP « sidecar » de la photo, s’il y en a un (`IMG_1234.xmp` à côté d’un RAW, comme Lightroom les enregistre, ou `IMG_1234.CR2.xmp`). Ce que dit le sidecar (légende, mots-clés, note, libellé, lieu) l’emporte sur ce qui est dans le fichier. Lightroom n’écrit de sidecars que lorsque l’option **Automatically write changes into XMP** (son nom dans la version anglaise de Lightroom) est activée dans les paramètres de son catalogue, ou après **Metadata › Save Metadata to File** (nom du menu dans la version anglaise). Quand un sidecar est à nouveau enregistré plus tard, l’assistant lit ce qu’il dit maintenant, sans recréer d’aperçus. Un champ qui a aussi été modifié dans cf-dam garde la plus récente des deux modifications ; l’autre est listée sous **Valeurs précédentes** sur la page de la photo. Les mots-clés ajoutés ou retirés dans Lightroom sont ajoutés ou retirés ici aussi, sauf si l’un d’eux a été ajouté dans cf-dam depuis.
 - Il les envoie à cf-dam, pour que les photos apparaissent dans la photothèque et puissent être recherchées, taguées et partagées.
-- Il repasse régulièrement, et repère les photos nouvelles, modifiées, renommées et supprimées. Une photo dont le fichier disparaît est marquée **manquante**, jamais supprimée du catalogue.
+- Il repasse régulièrement, et repère les photos nouvelles, modifiées, renommées et supprimées. Une photo dont le fichier disparaît est marquée **manquante**, jamais supprimée du catalogue. Un fichier enregistré à nouveau (retouché, recadré, sa date corrigée) reste la même photo. Une autre photo enregistrée sous un nom que cf-dam connaît déjà (quand la numérotation d’un appareil repart à zéro, par exemple) devient une nouvelle photo quand le fichier le montre clairement : un autre appareil, ou une autre image prise à un autre moment. La photo précédente est alors marquée manquante, et garde ses mots-clés, ses légendes et sa copie archivée, s’il y en a une.
 - Il peut aussi copier les originaux vers un bucket d’archivage (voir [Archiver et restaurer les originaux](/help/archiving)).
 - Lors d’un gros premier passage, il envoie d’abord toutes les vignettes, pour que la photothèque se remplisse vite, puis les aperçus plus grands.
 
