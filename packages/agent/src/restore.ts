@@ -525,6 +525,13 @@ async function restoreItem(ctx: RestoreCtx, base: Base, item: RestoreItem, keepG
     const when = mtime && !Number.isNaN(mtime.getTime()) ? mtime : null
     if (when) await part.handle.utimes(when, when)
     if (base.owner) await part.handle.chown(base.owner.uid, base.owner.gid)
+    // On a Mac a date earlier than the file's creation moves its creation time back too: our file's identity is
+    // taken again, from our own descriptor, before it is linked into place or found again after a restart.
+    const ino = inoOf(await part.handle.stat())
+    if (ino !== part.ino) {
+      part.ino = ino
+      ctx.state.restorePart(ctx.restore.id, item.assetId, { path: part.path, ino })
+    }
     const placed = await place(part, parent, name, item.size, hash, base.owner, when)
     return { result: placed.result, target: [...parts, placed.name].join('/') }
   } finally {
