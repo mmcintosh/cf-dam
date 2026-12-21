@@ -4,14 +4,41 @@
  * disk, a cut line, an expired URL, a restart and a cancel.
  */
 import { createHash, randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Api } from '../src/api.ts'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Api, LinkError } from '../src/api.ts'
 import { Agent } from '../src/main.ts'
-import { besideName, canWrite, newRestoreProgress, PART_SUFFIX, restorePass, targetRefusal, tidyRestores, type RestoreCtx, type RestoreItem } from '../src/restore.ts'
+import { besideName, canWrite, ITEM_PASSES, newRestoreProgress, openDestination, PART_SUFFIX, restorePass, targetRefusal, tidyRestores, type RestoreCtx, type RestoreItem } from '../src/restore.ts'
 import { State } from '../src/state.ts'
+
+/** Disks that can't hard-link, and writes that run out of room: put in the way of restore.ts's own file calls. */
+const fsFaults = vi.hoisted(() => ({ linkFails: false, writeFailsFor: null as string | null }))
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const real = await importOriginal<typeof import('node:fs/promises')>()
+  return {
+    ...real,
+    link: async (from: string, to: string) => {
+      if (fsFaults.linkFails) throw Object.assign(new Error('EPERM: operation not permitted, link'), { code: 'EPERM' })
+      return real.link(from, to)
+    },
+    open: async (...args: Parameters<typeof real.open>) => {
+      const handle = await real.open(...args)
+      if (fsFaults.writeFailsFor && String(args[0]).endsWith(fsFaults.writeFailsFor)) {
+        const write = handle.write.bind(handle) as (...a: unknown[]) => Promise<unknown>
+        let writes = 0
+        Object.assign(handle, {
+          write: async (...a: unknown[]) => {
+            if (++writes > 1) throw Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
+            return write(...a)
+          },
+        })
+      }
+      return handle
+    },
+  }
+})
 
 const BASE = 'http://cf-dam.test'
 const ARCHIVE = 'https://archive.test'
@@ -42,6 +69,10 @@ class FakeCfDam {
   readonly expired = new Set<string>()
   /** Called with each chunk sent; tests stop the helper mid-file here. */
   onChunk: (() => void) | null = null
+  /** Answers a download instead of the archive, when it returns one. */
+  fault: ((assetId: string, range: string | null) => Response | null) | null = null
+  /** `sign` answers this status for these photos. */
+  readonly signStatus = new Map<string, number>()
 
   add(...photos: Photo[]) {
     for (const p of photos) this.photos.set(p.assetId, { ...p, state: 'ready', signed: 0 })
@@ -74,7 +105,9 @@ class FakeCfDam {
     if (path === '/api/agent/restore/sign') {
       const p = this.photos.get(String(body.assetId))
       this.signs.push(String(body.assetId))
-      if (!p || p.state !== 'sending') return json(404, { error: 'not_found' })
+      const status = this.signStatus.get(String(body.assetId))
+      if (status) return json(status, { error: status === 409 ? 'no_restore' : 'internal_error', message: `sign answered ${status}` })
+      if (!p || p.state !== 'sending') return json(404, { error: 'no_restore' })
       p.signed++
       return json(200, this.item(p))
     }
@@ -99,6 +132,8 @@ class FakeCfDam {
     const range = headers.get('Range')
     this.gets.push({ assetId, range, url, auth: headers.get('Authorization') })
     if (p.auth && headers.get('Authorization') !== 'Bearer helper-key') return new Response('no', { status: 401 })
+    const faulted = this.fault?.(assetId, range)
+    if (faulted) return faulted
     if (!p.auth && this.expired.has(`${assetId}@${new URL(url).searchParams.get('signed')}`)) {
       return new Response('<?xml version="1.0"?><Error><Code>ExpiredToken</Code><Message>The provided token has expired.</Message></Error>', { status: 403 })
     }
@@ -147,6 +182,8 @@ beforeEach(() => {
   api = new Api(BASE, 'helper-key', fake.fetch, 0)
 })
 afterEach(() => {
+  fsFaults.linkFails = false
+  fsFaults.writeFailsFor = null
   state.db.close()
   for (const d of dirs) {
     try {
@@ -538,5 +575,237 @@ describe('the helper', () => {
     expect(tree(dest)).toEqual(['a.jpg'])
     expect(sent.filter((s) => s.path === '/api/agent/heartbeat').at(-1)?.body.restore).toBeUndefined()
     await agent.extractor.end()
+  })
+})
+
+describe('one photo that can’t come back', () => {
+  const xml = (status: number, code: string) => new Response(`<?xml version="1.0"?><Error><Code>${code}</Code></Error>`, { status })
+  const local = (assetId: string) => state.restoreItem('r1', assetId)
+
+  it('fails alone when its copy is gone (410 through cf-dam, NoSuchKey from S3); the rest are written', async () => {
+    fake.add(
+      { assetId: 'a1', target: 'a.jpg', bytes: randomBytes(100), auth: true },
+      { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(100) },
+      { assetId: 'a3', target: 'c.jpg', bytes: randomBytes(100) },
+    )
+    fake.fault = (id) => {
+      // cf-dam marks the photo failed when its copy is gone.
+      if (id === 'a1') fake.photos.get(id)!.state = 'failed'
+      return id === 'a1' ? new Response(JSON.stringify({ error: 'gone' }), { status: 410 }) : id === 'a2' ? xml(404, 'NoSuchKey') : null
+    }
+    expect(await pass()).toBe('done')
+    // cf-dam marked the 410 one failed itself: failed here, not told again.
+    expect(local('a1')).toMatchObject({ result: 'failed', error: 'The copy in the archive is gone.', reported: 1 })
+    expect(result('a1')).toBeUndefined()
+    expect(result('a2')).toMatchObject({ result: 'failed', error: 'The copy in the archive is gone.' })
+    expect(result('a3')?.result).toBe('written')
+    expect(tree(disk)).toEqual(['Restored/c.jpg'])
+  })
+
+  it('is forgotten when cf-dam no longer sends it (404 through cf-dam), and the rest go on', async () => {
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(100), auth: true }, { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(100) })
+    fake.fault = (id) => {
+      // Taken back by cf-dam (gone to another state).
+      if (id === 'a1') fake.photos.get(id)!.state = 'elsewhere'
+      return id === 'a1' ? new Response(JSON.stringify({ error: 'not_found' }), { status: 404 }) : null
+    }
+    expect(await pass()).toBe('done')
+    expect(local('a1')).toBeNull()
+    expect(result('a1')).toBeUndefined()
+    expect(result('a2')?.result).toBe('written')
+    expect(tree(disk)).toEqual(['Restored/b.jpg'])
+  })
+
+  it('is reported expired when its thawed copy ran out (InvalidObjectState)', async () => {
+    const progress = newRestoreProgress()
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(100) }, { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(100) })
+    fake.fault = (id) => (id === 'a1' ? xml(403, 'InvalidObjectState') : null)
+    expect(await pass({ progress })).toBe('done')
+    expect(result('a1')).toMatchObject({ result: 'expired' })
+    expect(result('a2')?.result).toBe('written')
+    expect(progress).toMatchObject({ expired: 1, written: 1 })
+  })
+
+  it('fails with the last error when the archive keeps refusing it, and the rest go on', async () => {
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(100) }, { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(100) })
+    fake.fault = (id) => (id === 'a1' ? xml(503, 'SlowDown') : null)
+    expect(await pass()).toBe('done')
+    expect(result('a1')).toMatchObject({ result: 'failed' })
+    expect(result('a1')?.error).toMatch(/SlowDown/)
+    expect(fake.gets.filter((g) => g.assetId === 'a1')).toHaveLength(6)
+    expect(result('a2')?.result).toBe('written')
+  })
+
+  it('waits, failing nothing, when cf-dam itself can’t be reached', async () => {
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(100) })
+    let down = false
+    const fetchImpl: typeof fake.fetch = async (url, init) => {
+      if (down) throw new TypeError('fetch failed')
+      if (url.startsWith(ARCHIVE)) down = true
+      return url.startsWith(ARCHIVE) ? Promise.reject(new TypeError('fetch failed')) : fake.fetch(url, init)
+    }
+    await expect(pass({ fetchImpl })).rejects.toBeInstanceOf(LinkError)
+    expect(local('a1')).toMatchObject({ result: null })
+  })
+
+  it('is given up after a few passes that end without it (cf-dam failing on it, or the helper dying on it)', async () => {
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(400_000) }, { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(100) })
+    // Handed out, then the helper died writing it: counted at the next start.
+    let stop = false
+    fake.onChunk = () => {
+      stop = true
+    }
+    expect(await pass({ shouldStop: () => stop })).toBe('more')
+    fake.onChunk = null
+    state.restoreBusy('r1', 'a1', true)
+    state.db.close()
+    state = new State(data)
+    expect(local('a1')?.tries).toBe(1)
+    // From then on cf-dam fails each time it's signed.
+    fake.signStatus.set('a1', 500)
+    for (let n = 2; n <= ITEM_PASSES; n++) {
+      await expect(pass()).rejects.toThrow(/sign answered 500/)
+      expect(local('a1')?.tries).toBe(n)
+    }
+    expect(await pass()).toBe('done')
+    expect(result('a1')).toMatchObject({ result: 'failed' })
+    expect(result('a1')?.error).toMatch(/Tried 3 times without finishing: .*500/)
+    expect(result('a2')?.result).toBe('written')
+    expect(tree(disk)).toEqual(['Restored/b.jpg'])
+  })
+
+  it('when signing again: 409 is cf-dam having failed it, 404 no longer this helper’s; neither ends the restore', async () => {
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes: randomBytes(400_000) }, { assetId: 'a2', target: 'b.jpg', bytes: randomBytes(400_000) }, { assetId: 'a3', target: 'c.jpg', bytes: randomBytes(100) })
+    let stop = false
+    fake.onChunk = () => {
+      if (fake.gets.length === 2) stop = true
+    }
+    expect(await pass({ shouldStop: () => stop })).toBe('more')
+    fake.onChunk = null
+    expect(tree(dest)).toEqual(['a.jpg', `b.jpg${PART_SUFFIX}`])
+    // a2 is pending; turn a1 back into a pending one too, to try both answers.
+    state.db.prepare("UPDATE restore_items SET result = NULL WHERE asset_id = 'a1'").run()
+    fake.signStatus.set('a1', 409)
+    fake.signStatus.set('a2', 404)
+    fake.photos.get('a1')!.state = 'failed'
+    fake.photos.get('a2')!.state = 'elsewhere'
+    expect(await pass()).toBe('done')
+    expect(local('a1')).toMatchObject({ result: 'failed', reported: 1 })
+    expect(local('a2')).toBeNull()
+    expect(result('a3')?.result).toBe('written')
+    // Its part file went with it.
+    expect(tree(dest)).toEqual(['a.jpg', 'c.jpg'])
+  })
+})
+
+describe('part files', () => {
+  it('never opens a file at the part name that the helper didn’t make', async () => {
+    mkdirSync(dest)
+    writeFileSync(join(dest, `a.jpg${PART_SUFFIX}`), 'someone else’s')
+    const bytes = randomBytes(1000)
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes })
+    expect(await pass()).toBe('done')
+    expect(readFileSync(join(dest, `a.jpg${PART_SUFFIX}`), 'utf8')).toBe('someone else’s')
+    expect(readFileSync(join(dest, 'a.jpg')).equals(bytes)).toBe(true)
+    expect(tree(dest)).toEqual(['a.jpg', `a.jpg${PART_SUFFIX}`])
+  })
+
+  it('resumes the other part name it had to take, and a stop on purpose isn’t counted as a try', async () => {
+    mkdirSync(dest)
+    writeFileSync(join(dest, `a.jpg${PART_SUFFIX}`), 'someone else’s')
+    const bytes = randomBytes(400_000)
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes })
+    let stop = false
+    fake.onChunk = () => {
+      stop = true
+    }
+    expect(await pass({ shouldStop: () => stop })).toBe('more')
+    fake.onChunk = null
+    // Stopped on purpose (SIGTERM) while it was being written.
+    state.restoreBusy('r1', 'a1', true)
+    state.clearReading()
+    state.db.close()
+    state = new State(data)
+    expect(state.restoreItem('r1', 'a1')?.tries).toBe(0)
+    const gets = fake.gets.length
+    expect(await pass()).toBe('done')
+    expect(fake.gets.slice(gets).map((g) => g.range)).toEqual([expect.stringMatching(/^bytes=\d+-$/)])
+    expect(readFileSync(join(dest, 'a.jpg')).equals(bytes)).toBe(true)
+    expect(tree(dest)).toEqual(['a.jpg', `a.jpg${PART_SUFFIX}`])
+  })
+
+  it('resumes only its own: one replaced since is neither resumed nor removed', async () => {
+    const bytes = randomBytes(400_000)
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes })
+    let stop = false
+    fake.onChunk = () => {
+      stop = true
+    }
+    expect(await pass({ shouldStop: () => stop })).toBe('more')
+    fake.onChunk = null
+    const partPath = join(dest, `a.jpg${PART_SUFFIX}`)
+    rmSync(partPath)
+    writeFileSync(partPath, 'replaced')
+    const gets = fake.gets.length
+    expect(await pass()).toBe('done')
+    expect(fake.gets.slice(gets).map((g) => g.range)).toEqual([null])
+    expect(readFileSync(partPath, 'utf8')).toBe('replaced')
+    expect(readFileSync(join(dest, 'a.jpg')).equals(bytes)).toBe(true)
+  })
+
+  it('won’t resume one that has gained a second name (a hard link to it)', async () => {
+    const bytes = randomBytes(400_000)
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes })
+    let stop = false
+    fake.onChunk = () => {
+      stop = true
+    }
+    expect(await pass({ shouldStop: () => stop })).toBe('more')
+    fake.onChunk = null
+    const outside = tempDir('outside')
+    const { linkSync } = await import('node:fs')
+    linkSync(join(dest, `a.jpg${PART_SUFFIX}`), join(outside, 'other-name'))
+    const before = readFileSync(join(outside, 'other-name'))
+    const gets = fake.gets.length
+    expect(await pass()).toBe('done')
+    expect(fake.gets.slice(gets).map((g) => g.range)).toEqual([null])
+    expect(readFileSync(join(outside, 'other-name')).equals(before)).toBe(true)
+    expect(readFileSync(join(dest, 'a.jpg')).equals(bytes)).toBe(true)
+  })
+})
+
+describe('a disk that can’t hard-link', () => {
+  it('copies into a new file instead, never over one, with its date', async () => {
+    fsFaults.linkFails = true
+    const bytes = randomBytes(300_000)
+    const theirs = Buffer.from('theirs')
+    mkdirSync(dest)
+    writeFileSync(join(dest, 'taken.jpg'), theirs)
+    fake.add({ assetId: 'a1', target: 'a.jpg', bytes }, { assetId: 'a2', target: 'taken.jpg', bytes: randomBytes(100) })
+    expect(await pass()).toBe('done')
+    expect(readFileSync(join(dest, 'a.jpg')).equals(bytes)).toBe(true)
+    expect(statSync(join(dest, 'a.jpg')).mtime.toISOString()).toBe('2014-06-01T10:00:00.000Z')
+    expect(result('a2')).toMatchObject({ result: 'beside', target: 'taken (restored).jpg' })
+    expect(readFileSync(join(dest, 'taken.jpg')).equals(theirs)).toBe(true)
+    expect(tree(dest)).toEqual(['a.jpg', 'taken (restored).jpg', 'taken.jpg'])
+  })
+
+  it('removes a half-copied file when the disk fills during the copy, and stops', async () => {
+    fsFaults.linkFails = true
+    fsFaults.writeFailsFor = `${join('Restored', 'big.jpg')}`
+    fake.add({ assetId: 'a1', target: 'big.jpg', bytes: randomBytes(9 * 1024 * 1024) })
+    expect(await pass()).toBe('stopped')
+    expect(fake.stops[0]).toMatch(/full/)
+    expect(existsSync(join(dest, 'big.jpg'))).toBe(false)
+  })
+})
+
+describe('the destination', () => {
+  it('is used by its real path, as the disk stores it', async () => {
+    // A writable folder reached through a link: what the photos' folders are compared with is the real path.
+    const link = join(tempDir('links'), 'to-disk')
+    symlinkSync(disk, link)
+    const base = await openDestination({ api, state, restore: { id: 'r1', destination: `${link}/Restored` }, progress: newRestoreProgress(), writable: [link], shouldStop: () => false, budgetMs: 1 })
+    expect(base.real).toBe(join(realpathSync(disk), 'Restored'))
   })
 })
