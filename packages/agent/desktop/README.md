@@ -6,7 +6,8 @@ cf-dam while it's unplugged (marked offline), and are picked up again when it co
 drive letter or mount point. Drives are known by their volume id, not their name or letter, so another
 card also called EOS_DIGITAL, or another disk that gets E:, is never mistaken for it.
 
-It only reads your photos. It never changes, moves or deletes them.
+It reads your photos, and never changes, moves or deletes them. It writes only to get photos back
+(below), and never over a file.
 
 ## You need
 
@@ -23,6 +24,19 @@ folder, and only lets people pick those or folders inside them. The system disk 
 C:) isn't offered, so nobody managing agents in cf-dam can index everyone's files on it. For photos
 elsewhere on it, list their folders in `AGENT_FOLDERS` (separated by `;` on Windows, `:` on a Mac), e.g.
 `AGENT_FOLDERS="D:/Photos;C:/Archive"`, and they're offered too.
+
+## Getting photos back
+
+**Get it back** in cf-dam writes photos from the archive back onto a disk, each in its folder as it was
+indexed. The helper writes only there: into a drive or share it offers, your Pictures folder, or a folder in
+`RESTORE_DIR`, and only those where it could create and remove a test file. It never writes over a file:
+when a different file already has the name, the photo is written beside it as `name (restored).ext`, and
+each file is checked byte for byte before it takes its name. A Windows PC can't be a place to write yet.
+
+On a Mac, writing to an external drive may need the same permission as reading it: add `node` under
+System Settings → Privacy & Security → Files and Folders (Removable Volumes, Network Volumes), or Full
+Disk Access. The installer doesn't ask for it. Until it's allowed, that drive isn't offered as a place to
+write.
 
 The status page answers on this computer only (http://localhost:8790). To see it from elsewhere on
 your network, set `STATUS_HOST=0.0.0.0` (and `PORT` for another port).

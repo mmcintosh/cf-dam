@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { availableParallelism, homedir, hostname, totalmem } from 'node:os'
 import { delimiter, join } from 'node:path'
 
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 
 export interface AgentConfig {
   /** Where cf-dam runs, e.g. https://dam.example.com */
@@ -22,6 +22,11 @@ export interface AgentConfig {
   name: string
   /** Desktops: folders to offer besides drives, shares and Pictures (AGENT_FOLDERS, ';' or ':' separated as PATH is). */
   extraFolders: string[]
+  /**
+   * Get it back: a folder the helper may write restored photos into, besides those it finds writable itself. Docker:
+   * RESTORE_DIR, else /restore (a writable mount, commented out in the compose file). A desktop: RESTORE_DIR, if set.
+   */
+  restoreDir?: string | null
   /** Tests: send thumbs first above this many photos instead of pipeline.ts's THUMBS_FIRST. */
   thumbsFirstOver?: number
 }
@@ -71,5 +76,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
     workers,
     name: env.AGENT_NAME?.trim() || hostname(),
     extraFolders: (env.AGENT_FOLDERS ?? '').split(delimiter).map((f) => f.trim()).filter(Boolean),
+    restoreDir: env.RESTORE_DIR?.trim() || (docker ? '/restore' : null),
   }
 }

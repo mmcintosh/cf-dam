@@ -1,6 +1,7 @@
 /** The status page on the LAN (http://nas:8790): the pairing code, and what the agent is doing. */
 import { createServer, type Server } from 'node:http'
 import type { Progress } from './pipeline.ts'
+import type { RestoreProgress } from './restore.ts'
 
 export interface StatusView {
   name: string
@@ -15,9 +16,28 @@ export interface StatusView {
   previewsLater: number
   lastScanAt: string | null
   message: string | null
+  /** Get it back, while this helper has a restore (or had one, this run). */
+  restore?: RestoreProgress | null
 }
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+const RESTORE_PHASES: Record<RestoreProgress['phase'], string> = {
+  idle: 'not started',
+  restoring: 'writing',
+  waiting: 'waiting for photos to thaw',
+  done: 'done',
+  stopped: 'stopped',
+}
+
+/** Get it back in a line or two: what it's doing, into where, and how far it has got. */
+function restoreLines(r: RestoreProgress): string {
+  const counts = [`${r.written.toLocaleString()} written`, `${r.alreadyThere.toLocaleString()} already there`]
+  if (r.beside) counts.push(`${r.beside.toLocaleString()} written beside a different file`)
+  if (r.failed) counts.push(`${r.failed.toLocaleString()} failed`)
+  if (r.waiting) counts.push(`${r.waiting.toLocaleString()} still thawing`)
+  return `<dt>Get it back</dt><dd>${esc(RESTORE_PHASES[r.phase])} · into ${esc(r.destination)}${r.current ? ` · ${esc(r.current)}` : ''}<br>${counts.join(' · ')}${r.lastError ? `<br>${esc(r.lastError)}` : ''}</dd>`
+}
 
 export function page(v: StatusView): string {
   const p = v.progress
@@ -31,6 +51,7 @@ export function page(v: StatusView): string {
           ${p.current ? `<dt>Now</dt><dd>${esc(p.current)}</dd>` : ''}
           <dt>Last full scan</dt><dd>${esc(v.lastScanAt ?? 'not yet')}</dd>
           ${p.lastError ? `<dt>Last error</dt><dd>${esc(p.lastError)}</dd>` : ''}
+          ${v.restore ? restoreLines(v.restore) : ''}
         </dl>`
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="10"><title>cf-dam agent · ${esc(v.name)}</title>

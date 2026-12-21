@@ -2,8 +2,8 @@
 # cf-dam's "NAS agents" page generates this file with your address filled in.
 services:
   cf-dam-agent:
-    # For video previews too, use cf-dam-agent:0.1-video (about 465 MB larger).
-    image: ghcr.io/mmcintosh/cf-dam-agent:0.1
+    # For video previews too, use cf-dam-agent:0.2-video (about 465 MB larger).
+    image: ghcr.io/mmcintosh/cf-dam-agent:0.2
     restart: unless-stopped
     environment:
       CF_DAM_URL: https://dam.example.com
@@ -13,6 +13,8 @@ services:
       - /volume1/photo:/photos/photo:ro
       # The agent's own state and key. Keep it: deleting it means pairing again.
       - /volume1/docker/cf-dam-agent:/data
+      # Get it back: a writable folder for photos restored from the archive (the only one the helper writes to).
+      # - /volume1/restore:/restore
     ports:
       - "8790:8790" # status page: http://your-nas:8790
     # Below DSM's own services; the first index of a big archive takes a day or more.

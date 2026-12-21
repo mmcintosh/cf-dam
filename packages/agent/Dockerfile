@@ -21,7 +21,7 @@ FROM node:24-slim
 # ExifTool is Perl; tini reaps ExifTool's child processes and passes signals on; LibRaw (1 MB) decodes
 # RAWs whose embedded preview is too small; libheif's heif-convert, with its HEVC decoder, reads phones'
 # HEIC (prebuilt sharp reads only AVIF). VIDEO=1 adds ffmpeg for video posters and contact sheets:
-# about 465 MB more, so it is a separate image (…:0.1-video); without it, videos are indexed with no preview.
+# about 465 MB more, so it is a separate image (…:0.2-video); without it, videos are indexed with no preview.
 ARG VIDEO=0
 RUN apt-get update && apt-get install -y --no-install-recommends perl tini libraw-bin libheif-examples $([ "$VIDEO" = 1 ] && echo ffmpeg) \
     && rm -rf /var/lib/apt/lists/*
@@ -44,6 +44,7 @@ VOLUME /data
 EXPOSE 8790
 HEALTHCHECK --interval=60s --timeout=5s CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 8790) + '/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 # Runs as root so it can read shared folders whatever their ACLs. Photo folders are mounted
-# read-only (:ro): the kernel stops any write to them, whoever the user.
+# read-only (:ro): the kernel stops any write to them, whoever the user. Get it back writes only into
+# RESTORE_DIR (default /restore, a separate writable mount), giving what it makes to that folder's owner.
 ENTRYPOINT ["tini", "--"]
 CMD ["node", "agent.mjs"]

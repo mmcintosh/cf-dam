@@ -78,6 +78,26 @@ export interface ArchiveUpload {
   started_at: string
 }
 
+export type RestoreResult = 'written' | 'already_there' | 'beside' | 'failed'
+
+/** A photo a restore handed this helper (restore.ts). */
+export interface RestoreRow {
+  restore_id: string
+  asset_id: string
+  /** Where cf-dam asked for it, relative to the destination. */
+  target: string
+  size: number
+  sha256: string | null
+  mtime: string | null
+  /** Its part file, absolute (null: the target was refused before one was made). */
+  part: string | null
+  result: RestoreResult | null
+  /** Where it was written, relative to the destination (a beside name differs from the target). */
+  placed: string | null
+  error: string | null
+  reported: number
+}
+
 export interface Credentials {
   url: string
   apiKey: string
@@ -134,6 +154,28 @@ export class State {
         mtime_ms   INTEGER NOT NULL,
         quick_hash TEXT,
         PRIMARY KEY (root_id, path)
+      );
+      -- Get it back (restore.ts): the restores this helper is writing, and each photo it was handed, so a restart
+      -- neither fetches a written photo again nor forgets a half-written one (its part file is resumed).
+      CREATE TABLE IF NOT EXISTS restores (
+        id          TEXT PRIMARY KEY,
+        destination TEXT NOT NULL,
+        started_at  TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS restore_items (
+        restore_id TEXT NOT NULL,
+        asset_id   TEXT NOT NULL,
+        target     TEXT NOT NULL,
+        size       INTEGER NOT NULL,
+        sha256     TEXT,
+        mtime      TEXT,
+        part       TEXT,
+        result     TEXT,
+        placed     TEXT,
+        error      TEXT,
+        reported   INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (restore_id, asset_id)
       );
     `)
     // Archiving: the fingerprint of the file as last archived (none: never), and failed tries.
@@ -480,6 +522,69 @@ export class State {
 
   dropUpload(assetId: string): void {
     this.db.prepare('DELETE FROM archive_uploads WHERE asset_id = ?').run(assetId)
+  }
+
+  /** A restore this helper is writing (kept until cf-dam no longer names it). */
+  restoreStarted(id: string, destination: string): void {
+    this.db.prepare('INSERT OR IGNORE INTO restores (id, destination, started_at) VALUES (?, ?, ?)').run(id, destination, new Date().toISOString())
+  }
+
+  restores(): { id: string; destination: string }[] {
+    return this.db.prepare('SELECT id, destination FROM restores ORDER BY started_at').all() as unknown as { id: string; destination: string }[]
+  }
+
+  restoreItem(restoreId: string, assetId: string): RestoreRow | null {
+    return (this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND asset_id = ?').get(restoreId, assetId) as unknown as RestoreRow | undefined) ?? null
+  }
+
+  /** A photo handed out to write: remembered before a byte is fetched, with where its part file goes. */
+  restoreTake(restoreId: string, item: { assetId: string; target: string; size: number; sha256: string | null; mtime: string | null }, part: string | null): void {
+    this.db
+      .prepare(
+        `INSERT INTO restore_items (restore_id, asset_id, target, size, sha256, mtime, part, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (restore_id, asset_id) DO UPDATE SET target = excluded.target, size = excluded.size, sha256 = excluded.sha256,
+           mtime = excluded.mtime, part = COALESCE(excluded.part, restore_items.part), updated_at = excluded.updated_at`,
+      )
+      .run(restoreId, item.assetId, item.target, item.size, item.sha256, item.mtime, part, new Date().toISOString())
+  }
+
+  /** Handed out and not yet written (the helper stopped part-way): resumed first. */
+  restorePending(restoreId: string): RestoreRow[] {
+    return this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND result IS NULL ORDER BY updated_at').all(restoreId) as unknown as RestoreRow[]
+  }
+
+  restoreResult(restoreId: string, assetId: string, result: RestoreResult, placed: string, error: string | null = null): void {
+    this.db
+      .prepare('UPDATE restore_items SET result = ?, placed = ?, error = ?, reported = 0, updated_at = ? WHERE restore_id = ? AND asset_id = ?')
+      .run(result, placed, clip(error, 300), new Date().toISOString(), restoreId, assetId)
+  }
+
+  /** cf-dam handed out a photo already written: tell it again. */
+  restoreReportAgain(restoreId: string, assetId: string): void {
+    this.db.prepare('UPDATE restore_items SET reported = 0 WHERE restore_id = ? AND asset_id = ? AND result IS NOT NULL').run(restoreId, assetId)
+  }
+
+  restoreUnreported(restoreId: string, limit: number): RestoreRow[] {
+    return this.db.prepare('SELECT * FROM restore_items WHERE restore_id = ? AND result IS NOT NULL AND reported = 0 LIMIT ?').all(restoreId, limit) as unknown as RestoreRow[]
+  }
+
+  restoreReported(restoreId: string, assetIds: string[]): void {
+    this.db.prepare('UPDATE restore_items SET reported = 1 WHERE restore_id = ? AND asset_id IN (SELECT value FROM json_each(?))').run(restoreId, JSON.stringify(assetIds))
+  }
+
+  restoreCounts(restoreId: string): Record<RestoreResult, number> {
+    const rows = this.db.prepare('SELECT result, COUNT(*) AS n FROM restore_items WHERE restore_id = ? AND result IS NOT NULL GROUP BY result').all(restoreId) as { result: RestoreResult; n: number }[]
+    const counts = { written: 0, already_there: 0, beside: 0, failed: 0 }
+    for (const r of rows) counts[r.result] = r.n
+    return counts
+  }
+
+  /** A restore cf-dam no longer names (done, cancelled, stopped): forgotten. Returns its part files, to be removed. */
+  restoreForget(restoreId: string): string[] {
+    const parts = this.db.prepare("SELECT part FROM restore_items WHERE restore_id = ? AND part IS NOT NULL AND (result IS NULL OR result = 'failed')").all(restoreId) as { part: string }[]
+    this.db.prepare('DELETE FROM restore_items WHERE restore_id = ?').run(restoreId)
+    this.db.prepare('DELETE FROM restores WHERE id = ?').run(restoreId)
+    return parts.map((p) => p.part)
   }
 
   counts(): { done: number; error: number; previewsLater: number } {
