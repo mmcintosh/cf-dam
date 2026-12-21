@@ -1,6 +1,7 @@
 /**
  * The cf-dam NAS agent. Pairs once (a code you type into cf-dam), then indexes the folders chosen
- * in cf-dam: every 15 minutes, or at once when asked. Reads photos; never changes, moves or deletes them.
+ * in cf-dam: every 15 minutes, or at once when asked. Reads photos; never changes, moves or deletes them. It writes
+ * only to get photos back (restore.ts), into a folder it can write, and never over a file.
  */
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,6 +11,7 @@ import { loadConfig, VERSION, type AgentConfig } from './config.ts'
 import { Extractor } from './extract.ts'
 import { FACE_MODEL, hasFaceModel } from './faces.ts'
 import { findOlderFaces, newProgress, scanRoots, type Ctx, type Root } from './pipeline.ts'
+import { canWrite, newRestoreProgress, restorePass, tidyRestores, type RestoreJob } from './restore.ts'
 import { State } from './state.ts'
 import { serveStatus, type StatusView } from './status.ts'
 import { isSystemVolume, listVolumes, locate, toAgentPath, type Volume } from './volumes.ts'
@@ -54,6 +56,16 @@ export class Agent {
   /** Find faces is on in cf-dam, with the epoch to send boxes under (heard with each heartbeat); null when off. */
   private facesEpoch: number | null = null
   private canFaces: boolean | null = null
+  /** Get it back: the restore cf-dam's last heartbeat answer named for this helper (null: none running). */
+  private restoreAsked: RestoreJob | null = null
+  /** What this helper tells cf-dam it is doing with a restore, until cf-dam stops naming it. */
+  private restoreReport: { id: string; status: 'running' | 'stopped'; error?: string } | null = null
+  private restoreProgress = newRestoreProgress()
+  private restoring = false
+  /** The folders last reported as writable: a restore goes only into one of them (or a folder inside one). */
+  private writable: string[] = []
+  /** The restore's downloads go through this; tests stand in their own. */
+  restoreFetch: FetchLike | undefined
 
   constructor(
     readonly config: AgentConfig,
@@ -72,7 +84,7 @@ export class Agent {
 
   status = (): StatusView => {
     const counts = this.state.counts()
-    return { ...this.view, done: counts.done, failed: counts.error, previewsLater: counts.previewsLater }
+    return { ...this.view, done: counts.done, failed: counts.error, previewsLater: counts.previewsLater, restore: this.restoreProgress.id ? this.restoreProgress : null }
   }
 
   stop(): void {
@@ -118,12 +130,16 @@ export class Agent {
   /** Tell cf-dam we're alive and what we're doing; learn whether to pause or rescan. */
   async heartbeat(): Promise<void> {
     this.canFaces ??= await hasFaceModel()
-    const res = await this.api.call<{ paused: boolean; rescan: boolean; resend?: string[]; faces?: { epoch: number } | null; findFaces?: { assetId: string }[]; archiveRetry?: boolean; archiveHeld?: 'archive' | 'keep'; archiveAgain?: string[] }>('POST', '/api/agent/heartbeat', {
+    const r = this.restoreProgress
+    const res = await this.api.call<{ paused: boolean; rescan: boolean; resend?: string[]; faces?: { epoch: number } | null; findFaces?: { assetId: string }[]; archiveRetry?: boolean; archiveHeld?: 'archive' | 'keep'; archiveAgain?: string[]; restore?: RestoreJob }>('POST', '/api/agent/heartbeat', {
       version: VERSION,
       platform: `${process.platform}/${process.arch}`,
       // Archiving first: cf-dam keeps 8,000 characters of this, and what archiving couldn't do mustn't be what's cut.
       status: {
         archive: { ...this.archiveProgress, lastError: clipText(this.archiveProgress.lastError, 300), ...this.state.archiveCounts() },
+        ...(r.id
+          ? { restore: { id: r.id, phase: r.phase, current: clipText(r.current, 200), written: r.written, alreadyThere: r.alreadyThere, beside: r.beside, failed: r.failed, waiting: r.waiting, bytesWritten: r.bytesWritten, speed: r.speed, lastError: clipText(r.lastError, 300) } }
+          : {}),
         phase: this.view.phase,
         ...this.view.progress,
         ...this.state.counts(),
@@ -131,8 +147,14 @@ export class Agent {
       },
       // Faces (PLAN-FN2-v2): only a helper with the model cf-dam expects is told whether they're on.
       ...(this.canFaces ? { faces: FACE_MODEL } : {}),
+      // Get it back: what this helper is doing with the restore cf-dam named.
+      ...(this.restoreReport ? { restore: this.restoreReport } : {}),
     })
     this.paused = res.body.paused
+    // A restore runs while cf-dam names it; gone from the answer (done, cancelled, stopped), the helper stops writing.
+    const asked = res.body.restore
+    this.restoreAsked = asked && typeof asked.id === 'string' && typeof asked.destination === 'string' ? { id: asked.id, destination: asked.destination } : null
+    if (this.restoreReport && this.restoreReport.id !== this.restoreAsked?.id) this.restoreReport = null
     const faces = res.body.faces?.epoch ?? null
     if (faces === null && this.facesEpoch !== null) this.state.clearFaces()
     this.facesEpoch = faces
@@ -213,9 +235,21 @@ export class Agent {
         list(f, 1)
       }
     }
+    // Get it back: the folders a restore may write into. In Docker only the restore mount (photo folders are
+    // read-only); on a Mac or PC each top folder offered. A test file proves each, once a report.
+    // Windows isn't a place to write yet (plans/PLAN-GET-IT-BACK-v2.md, section 1).
+    const tops = this.config.photosDir
+      ? [this.config.restoreDir]
+      : process.platform === 'win32'
+        ? []
+        : [...this.volumes.filter((v) => !isSystemVolume(v)).map((v) => v.path), join(homedir(), 'Pictures'), ...this.config.extraFolders, this.config.restoreDir]
+    const writable: string[] = []
+    for (const top of new Set(tops.filter((t): t is string => Boolean(t)))) if (await canWrite(top)) writable.push(toAgentPath(top))
+    this.writable = writable.slice(0, 50)
     await this.api.call('POST', '/api/agent/folders', {
       folders: [...new Set(folders.map(toAgentPath))].slice(0, 500),
       volumes: this.volumes,
+      writable: this.writable,
     })
   }
 
@@ -375,6 +409,53 @@ export class Agent {
     }
   }
 
+  /**
+   * Get it back: a pass of the restore cf-dam named, with cf-dam kept posted. Returns whether there's more to write
+   * at once (otherwise the helper rests its minute: photos are thawing, or it's done).
+   */
+  async restoreAll(): Promise<boolean> {
+    const job = this.restoreAsked
+    if (!job) return false
+    this.restoring = true
+    this.restoreReport = { id: job.id, status: 'running' }
+    let beating = false
+    const beat = setInterval(() => {
+      if (beating) return
+      beating = true
+      this.heartbeat()
+        .catch(() => {})
+        .finally(() => (beating = false))
+    }, this.heartbeatMs)
+    try {
+      const outcome = await restorePass({
+        api: this.api,
+        state: this.state,
+        restore: job,
+        progress: this.restoreProgress,
+        writable: this.writable,
+        // Stopped, paused, or cf-dam no longer names it (cancelled): the part file stays until it's tidied.
+        shouldStop: () => this.stopping || this.paused || this.restoreAsked?.id !== job.id,
+        budgetMs: this.scanIntervalMs,
+        fetchImpl: this.restoreFetch,
+        asRoot: process.getuid?.() === 0,
+        log,
+      })
+      if (outcome === 'stopped') this.restoreReport = { id: job.id, status: 'stopped', error: clipText(this.restoreProgress.lastError, 300) ?? undefined }
+      // Over on this side: nothing more until the next heartbeat names it again.
+      if (outcome !== 'more' && outcome !== 'waiting' && this.restoreAsked?.id === job.id) this.restoreAsked = null
+      return outcome === 'more'
+    } finally {
+      clearInterval(beat)
+      this.restoring = false
+    }
+  }
+
+  /** Restores cf-dam no longer names: their unfinished part files removed. Never while one is being written. */
+  async tidyRestores(): Promise<void> {
+    if (this.restoring) return
+    await tidyRestores(this.state, this.restoreAsked?.id ?? this.restoreReport?.id ?? null, log)
+  }
+
   async run(): Promise<void> {
     serveStatus(this.config.port, this.config.host, this.status, (message) => log(message))
     log(`cf-dam agent ${VERSION} for ${this.config.url}, ${this.config.workers} at a time; status on ${this.config.host}:${this.config.port}`)
@@ -386,6 +467,7 @@ export class Agent {
         let lastFolders = Date.now()
         while (!this.stopping) {
           await this.heartbeat()
+          await this.tidyRestores()
           // A drive plugged in or out (or a share mounted): tell cf-dam, and scan at once.
           const volumes = await this.volumeLister().catch(() => this.volumes)
           const changed = volumes.map((v) => `${v.id}@${v.path}`).sort().join('|') !== this.volumes.map((v) => `${v.id}@${v.path}`).sort().join('|')
@@ -403,11 +485,16 @@ export class Agent {
           } else {
             this.view.phase = 'idle'
           }
-          // Between scans: archive, for at most a scan interval at a time.
-          if (!this.paused && !this.stopping) await this.archiveAll()
+          // Between scans: get photos back when cf-dam asks (archiving waits meanwhile), else archive, for at most a
+          // scan interval at a time.
+          let more = false
+          if (!this.paused && !this.stopping) {
+            if (this.restoreAsked) more = await this.restoreAll()
+            else await this.archiveAll()
+          }
           // Then older photos to look at for faces, when cf-dam asked (about a minute's work); otherwise a minute's rest.
-          const looked = !this.paused && !this.stopping && this.facesEpoch !== null ? await this.facesAll() : 0
-          if (looked === 0) await sleep(60_000)
+          const looked = !more && !this.paused && !this.stopping && this.facesEpoch !== null ? await this.facesAll() : 0
+          if (looked === 0 && !more) await sleep(60_000)
         }
       } catch (error) {
         if (error instanceof Unpaired) {

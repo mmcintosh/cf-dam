@@ -199,8 +199,8 @@ export async function putPart(fetchImpl: FetchLike, sign: () => Promise<PartRequ
   }
 }
 
-/** Keep a Mac awake while archiving (as `caffeinate -i` does); nothing elsewhere. */
-function stayAwake(): ChildProcess | null {
+/** Keep a Mac awake while archiving or restoring (as `caffeinate -i` does); nothing elsewhere. */
+export function stayAwake(): ChildProcess | null {
   if (process.platform !== 'darwin') return null
   try {
     const child = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' })
