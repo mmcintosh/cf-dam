@@ -13,7 +13,10 @@ describe('secret box', () => {
   it('fails with a different key or a tampered value', async () => {
     const sealed = await seal(await deriveKey('one secret'), 'value')
     await expect(open(await deriveKey('another secret'), sealed)).rejects.toThrow()
-    const tampered = sealed.slice(0, -2) + (sealed.endsWith('A') ? 'B' : 'A') + sealed.slice(-1)
+    // The ciphertext's first character always stands for six bits of its first byte: changing it changes a byte.
+    const at = sealed.lastIndexOf('.') + 1
+    const tampered = sealed.slice(0, at) + (sealed[at] === 'A' ? 'B' : 'A') + sealed.slice(at + 1)
+    expect(tampered).not.toBe(sealed)
     await expect(open(await deriveKey('one secret'), tampered)).rejects.toThrow()
   })
 })
