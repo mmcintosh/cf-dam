@@ -33,10 +33,14 @@ export function resetSiteLanguageCache(): void {
 }
 
 export async function setSiteLanguage(db: D1Database, lang: Language): Promise<void> {
-  await db
-    .prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
-    .bind(SITE_LANGUAGE_KEY, lang, nowIso())
-    .run()
+  const before = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(SITE_LANGUAGE_KEY).first<{ value: string }>()
+  await db.batch([
+    db
+      .prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
+      .bind(SITE_LANGUAGE_KEY, lang, nowIso()),
+    // Search stems every photo in the archive's language (catalog/search.ts): a new one means indexing them all again.
+    ...(before?.value !== lang ? [db.prepare('UPDATE assets SET indexed_at = NULL WHERE deleted_at IS NULL')] : []),
+  ])
   site = { value: lang, at: Date.now() }
 }
 

@@ -3,8 +3,8 @@
  * language, in English and in the language of a photo's AI text; search box syntax; the table as built.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { indexAssets, SEARCH_TABLE, toFtsQuery } from '../src/catalog/search'
-import { resetSiteLanguageCache } from '../src/lib/language'
+import { ensureSearchIndex, indexAssets, SEARCH_SCHEMA, SEARCH_TABLE, SEARCH_VERSION, stemmerFor, toFtsQuery } from '../src/catalog/search'
+import { resetSiteLanguageCache, setSiteLanguage } from '../src/lib/language'
 import { createHarness, setUpAdmin, type Harness } from './harness'
 
 let h: Harness
@@ -95,9 +95,73 @@ describe('search in several languages', () => {
 })
 
 describe('the search table', () => {
-  it('is the one this version of fts5-stem writes for: a new version that stems differently needs a migration', async () => {
-    const stored = await h.env.DB.prepare(SEARCH_TABLE.readFingerprint().sql).bind(...SEARCH_TABLE.readFingerprint().params).first<{ value: string }>()
-    // If this fails after updating fts5-stem: add a migration that rebuilds the index (see 0072 in db/repairs.ts).
-    expect(SEARCH_TABLE.status(stored?.value)).toBe('current')
+  const META = 'fts5_stem_meta'
+  const stored = async () => (await h.env.DB.prepare(`SELECT name, value FROM ${META} ORDER BY name`).all<{ name: string; value: string }>()).results
+  const unindexedCount = async () => (await h.env.DB.prepare('SELECT COUNT(*) AS n FROM assets WHERE indexed_at IS NULL AND deleted_at IS NULL').first<{ n: number }>())!.n
+  const pretend = async (fingerprint: Record<string, unknown>, version: number[]) =>
+    h.env.DB.batch([
+      h.env.DB.prepare(`UPDATE ${META} SET value = ? WHERE name = 'search_index'`).bind(JSON.stringify({ ...JSON.parse(SEARCH_TABLE.fingerprint), ...fingerprint })),
+      h.env.DB.prepare(`INSERT INTO ${META} (name, value) VALUES ('search_index:cf-dam', ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value`).bind(JSON.stringify({ version })),
+    ])
+
+  it('is current after the migrations, and records which build made it', async () => {
+    expect(await ensureSearchIndex(h.env.DB)).toBe('current')
+    const read = SEARCH_TABLE.readFingerprint()
+    expect(SEARCH_TABLE.status((await h.env.DB.prepare(read.sql).bind(...read.params).first<{ value: string }>())?.value)).toBe('current')
+    expect(await stored()).toContainEqual({ name: 'search_index:cf-dam', value: JSON.stringify({ version: SEARCH_VERSION }) })
+  })
+
+  it('does its stems again after an update of fts5-stem that stems differently, keeping exact words found meanwhile', async () => {
+    const a = await photo({ title: 'Barcos' })
+    await pretend({ analyzer: 'fts5-stem-2+snowball-3.2.0' }, [SEARCH_SCHEMA, 2, 3, 2, 0])
+    expect(await ensureSearchIndex(h.env.DB)).toBe('rebuilding')
+    expect(await unindexedCount()).toBe(1)
+    expect(await search('barcos')).toEqual([a])
+    await indexAssets(h.env.DB, [a])
+    expect(await ensureSearchIndex(h.env.DB)).toBe('current')
+  })
+
+  it('makes the table anew when its columns or tokenizer changed', async () => {
+    await photo({ title: 'Barcos' })
+    await pretend({ columns: ['filename'] }, [0])
+    expect(await ensureSearchIndex(h.env.DB)).toBe('rebuilding')
+    expect(await unindexedCount()).toBe(1)
+    expect(await h.env.DB.prepare('SELECT COUNT(*) AS n FROM search_index').first<{ n: number }>()).toEqual({ n: 0 })
+  })
+
+  it('leaves a newer build alone: an older Worker still running during a deploy never undoes it', async () => {
+    await photo({ title: 'Barcos' })
+    await pretend({ analyzer: 'fts5-stem-99+snowball-9.0.0' }, [SEARCH_SCHEMA, 99, 9, 0, 0])
+    expect(await ensureSearchIndex(h.env.DB)).toBe('newer')
+    expect(await unindexedCount()).toBe(0)
+  })
+
+  it('has the columns and options of SEARCH_SCHEMA 1: change them, and bump SEARCH_SCHEMA with this test', () => {
+    const { analyzer: _, ...shape } = JSON.parse(SEARCH_TABLE.fingerprint) as Record<string, unknown>
+    expect(SEARCH_SCHEMA).toBe(1)
+    expect(shape).toEqual({
+      tag: true,
+      tokenizer: "unicode61 remove_diacritics 2 categories 'L* N* Co M*'",
+      columns: ['filename', 'title', 'caption', 'tags', 'camera', 'place', 'ai'],
+      stemColumns: ['filename_stem', 'title_stem', 'caption_stem', 'tags_stem', 'camera_stem', 'place_stem', 'ai_stem'],
+      languageColumn: 'lang',
+    })
+  })
+
+  it('finds a stemmer for every language cf-dam speaks, by code', () => {
+    for (const code of ['en', 'es', 'de', 'fr', 'it', 'pt-BR', 'nb', 'nl']) expect(stemmerFor(code)?.code, code).toBeTruthy()
+    expect(stemmerFor('xx')).toBeNull()
+    expect(stemmerFor(null)).toBeNull()
+  })
+
+  it('indexes every photo again when the archive’s language changes', async () => {
+    await archiveIn('en')
+    await photo({ caption: 'Barcos en el puerto' })
+    await setSiteLanguage(h.env.DB, 'es')
+    expect(await unindexedCount()).toBe(1)
+    await setSiteLanguage(h.env.DB, 'es')
+    const [id] = (await h.env.DB.prepare('SELECT id FROM assets').all<{ id: string }>()).results.map((r) => r.id)
+    await indexAssets(h.env.DB, [id!])
+    expect(await search('barco')).toEqual([id])
   })
 })
