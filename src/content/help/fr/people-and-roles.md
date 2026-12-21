@@ -3,13 +3,13 @@ title: "Personnes et rôles"
 summary: "Inviter des collègues, ce que chaque rôle peut faire, et aider quelqu’un qui est bloqué."
 section: People and security
 order: 1
-review: machine
+review: ai-reviewed
 source: c9f289e6cc60
 ---
 
-Chaque personne qui se connecte à cf-dam a son propre compte, et un **rôle** qui décide de ce qu’elle peut faire.
+Chaque personne qui se connecte à cf-dam a son propre compte, et un **rôle** qui détermine ce qu’elle peut faire.
 
-**Les clients** sont à part : ils ne voient que les galeries clients auxquelles vous les invitez, rien d’autre. Vous les invitez depuis une galerie ou depuis la page d’un client sous **Clients**, pas d’ici, et ils sont listés à part, dans l’onglet **Clients** de **Comptes**, qui a une recherche comme l’onglet **Équipe** et indique à quel client appartient chaque compte. Un client peut aussi simplement recevoir un lien, sans compte. Voir [Galeries clients](/help/client-galleries) et [Clients](/help/clients).
+**Les clients** sont à part : ils ne voient que les galeries clients auxquelles vous les invitez, rien d’autre. Vous les invitez depuis une galerie ou depuis la page d’un client sous **Clients**, pas depuis cette page, et ils sont listés à part, dans l’onglet **Clients** de **Comptes**, qui a un champ de recherche comme l’onglet **Équipe** et indique à quel client appartient chaque compte. Un client peut aussi simplement recevoir un lien, sans compte. Voir [Galeries clients](/help/client-galleries) et [Clients](/help/clients).
 
 ## Les rôles
 
@@ -29,11 +29,11 @@ Chaque personne qui se connecte à cf-dam a son propre compte, et un **rôle** q
 
 Sur **Équipe → Comptes**, appuyez sur **Ajouter une personne**, puis indiquez son **Nom**, son **E-mail**, un **Mot de passe provisoire** et un **Rôle**. Appuyez sur **Créer**, puis communiquez-lui l’adresse de votre cf-dam et le mot de passe provisoire (en personne ou par téléphone, c’est le plus sûr). À sa première connexion, elle devra choisir son propre mot de passe.
 
-Quand cette archive peut envoyer des e-mails (voir [E-mail](/help/email)), laissez plutôt **Leur envoyer par e-mail un lien pour choisir leur mot de passe** coché : il n’y a alors aucun mot de passe provisoire, la personne reçoit un lien qui fonctionne une fois, pendant 72 heures, et personne d’autre ne connaît jamais son mot de passe. Le lien s’affiche aussi sur la page au cas où l’e-mail n’arriverait pas.
+Quand ces archives peuvent envoyer des e-mails (voir [E-mail](/help/email)), laissez plutôt **Leur envoyer par e-mail un lien pour choisir leur mot de passe** coché : il n’y a alors aucun mot de passe provisoire, la personne reçoit un lien qui fonctionne une fois, pendant 72 heures, et personne d’autre ne connaît jamais son mot de passe. Le lien s’affiche aussi sur la page au cas où l’e-mail n’arriverait pas.
 
 ## La connexion en deux étapes pour tout le monde
 
-En haut de **Comptes**, **Connexion en deux étapes → Obligatoire pour** peut valoir **Personne**, **Administrateurs** ou **Toute l’équipe** (les clients n’y sont jamais obligés, mais peuvent l’activer eux-mêmes). Les personnes qui doivent l’avoir et ne l’ont pas doivent configurer une clé d’accès ou une application d’authentification avant de pouvoir faire quoi que ce soit d’autre. **Toute l’équipe** est le choix le plus sûr. Voir [Votre compte et la connexion](/help/account-security).
+En haut de **Comptes**, **Connexion en deux étapes → Obligatoire pour** peut être réglé sur **Personne**, **Administrateurs** ou **Toute l’équipe** (les clients n’y sont jamais obligés, mais peuvent l’activer eux-mêmes). Les personnes pour qui elle est obligatoire et qui ne l’ont pas encore activée doivent configurer une clé d’accès ou une application d’authentification avant de pouvoir faire quoi que ce soit d’autre. **Toute l’équipe** est le choix le plus sûr. Voir [Votre compte et la connexion](/help/account-security).
 
 ## Aider quelqu’un
 

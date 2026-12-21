@@ -76,7 +76,7 @@ When a [helper](/help/computers-and-nas) finds a photo's Lightroom sidecar saved
 The **Original** card says where the original file is and what state it's in:
 
 - In cloud storage: **Download original** gives you the file exactly as it was uploaded. An administrator can **Move to another class** (for example into Deep Archive).
-- In Glacier or Deep Archive: **Restore from deep storage** brings a copy back for a few days. See [Archiving and restoring originals](/help/archiving).
+- In Glacier or Deep Archive: **Restore from cold storage** brings a copy back for a few days. See [Archiving and restoring originals](/help/archiving).
 - On a NAS or computer: the original stays there; the card says on which helper and in which folder.
 
 ## More like this

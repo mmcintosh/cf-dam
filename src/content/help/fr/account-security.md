@@ -3,13 +3,13 @@ title: "Votre compte et la connexion"
 summary: "Clés d’accès, connexion en deux étapes, votre mot de passe, les endroits où vous êtes connecté et les clés d’API."
 section: People and security
 order: 2
-review: machine
+review: ai-reviewed
 source: f65cab557caa
 ---
 
 Votre page **Compte** (le dernier élément du menu) regroupe tout ce qui concerne votre connexion. C’est aussi là que se trouve [Apparence et accessibilité](/help/appearance).
 
-Vos archives contiennent des années de travail et des moments privés, alors cela vaut cinq minutes pour sécuriser la connexion.
+Vos archives contiennent des années de travail et des moments privés de bien des gens : cela vaut la peine de prendre cinq minutes pour sécuriser la connexion.
 
 ## Les clés d’accès : le moyen le plus simple et le plus sûr
 
@@ -18,7 +18,7 @@ Une **clé d’accès** vous permet de vous connecter avec votre empreinte, votr
 1. Sous **Clés d’accès**, appuyez sur **Ajouter une clé d’accès**.
 2. Votre navigateur ou votre gestionnaire de mots de passe vous demande où la garder ; suivez ses étapes.
 
-Ajoutez-en une sur chaque appareil que vous utilisez (ou une dans un gestionnaire de mots de passe qui les synchronise ; la liste indique alors **synchronisée**). Par sécurité, l’ajout d’une clé d’accès exige une connexion de moins de 15 minutes : si on vous le demande, déconnectez-vous, reconnectez-vous, puis ajoutez-la.
+Ajoutez-en une sur chaque appareil que vous utilisez (ou une dans un gestionnaire de mots de passe qui les synchronise ; la liste indique alors **synchronisée**). Par sécurité, l’ajout d’une clé d’accès exige une connexion datant de moins de 15 minutes : si on vous le demande, déconnectez-vous, reconnectez-vous, puis ajoutez-la.
 
 ## La connexion en deux étapes avec une application d’authentification
 
@@ -37,11 +37,11 @@ Vous n’avez pas besoin de codes quand vous vous connectez avec une clé d’ac
 
 Au moins 12 caractères. Une courte phrase dont vous vous souviendrez vaut mieux qu’un fouillis que vous oublierez. Changez-le sous **Mot de passe** : tapez l’actuel, puis le nouveau. Après trop de tentatives incorrectes, le compte est bloqué pendant un moment, et un administrateur peut le débloquer.
 
-Oublié ? Quand cette archive peut envoyer des e-mails (voir [E-mail](/help/email)), la page de connexion propose **Mot de passe oublié ?** : saisissez votre adresse et un lien pour choisir un nouveau mot de passe arrive, valable une fois, pendant une heure. Il ferme aussi toutes les autres connexions, lève un blocage, et vous recevez un e-mail indiquant que le mot de passe a changé. La connexion en deux étapes demande toujours son code. Sans e-mail, demandez à un administrateur un mot de passe temporaire.
+Vous l’avez oublié ? Quand ces archives peuvent envoyer des e-mails (voir [E-mail](/help/email)), la page de connexion propose **Mot de passe oublié ?** : saisissez votre adresse et vous recevez un lien pour choisir un nouveau mot de passe, valable une seule fois et pendant une heure. Le changement ferme aussi toutes les autres connexions, lève un éventuel blocage, et vous recevez un e-mail indiquant que le mot de passe a changé. La connexion en deux étapes demande toujours son code. Sans e-mail, demandez à un administrateur un mot de passe temporaire.
 
 ## Où vous êtes connecté
 
-Chaque navigateur reste connecté jusqu’à une semaine d’inactivité. **Où vous êtes connecté** les liste, en signalant **Ce navigateur**. **Déconnectez** ceux que vous ne reconnaissez pas, puis changez votre mot de passe.
+Chaque navigateur reste connecté jusqu’à une semaine d’inactivité. **Où vous êtes connecté** les liste, en signalant **Ce navigateur**. Appuyez sur **Se déconnecter** pour ceux que vous ne reconnaissez pas, puis changez votre mot de passe.
 
 ## Clés d’API
 

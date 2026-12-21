@@ -3,8 +3,8 @@ title: "Galerías de clientes"
 summary: "Compartir un álbum con un cliente mediante un enlace privado o invitándole a una cuenta: contraseñas, caducidad, descargas, marcas de agua y favoritas."
 section: Sharing
 order: 1
-review: machine
-source: 0a381deb5a0c
+review: ai-reviewed
+source: 6e27a95e8801
 ---
 
 Una **galería de cliente** muestra un álbum a alguien de fuera de tu equipo: una pareja que elige las fotos de su boda, un director de arte que selecciona tomas, una familia que descarga copias para imprimir. Le envías un enlace y solo ve ese álbum, nada más de tu archivo.
@@ -19,11 +19,11 @@ Lo más rápido: selecciona fotos en la **Biblioteca** y elige **Compartir con u
    - **Para quién es (solo lo ves tú):** por ejemplo, «Ana y Tomás».
    - **Título de la galería** y **Mensaje para el cliente**: lo que ve arriba del todo.
    - **Contraseña (opcional):** la necesitará para abrir la galería. Envíasela aparte del enlace (en un SMS, por ejemplo).
-   - **Abierta hasta (opcional):** después de esa fecha el enlace deja de funcionar.
-   - **Descargas:** qué tamaños puede descargar, si es que puede (JPEG pequeña, JPEG grande, el original).
+   - **Abierto hasta (opcional):** después de esa fecha el enlace deja de funcionar.
+   - **Descargas:** qué tamaños puede descargar, si es que puede (JPEG pequeño, JPEG grande, el original).
    - **Marca de agua**: muestra tu marca de agua en todo lo que ve y descarga (antes tienes que configurarla: más abajo).
    - **Los clientes pueden elegir favoritas:** activa la elección de favoritas (más abajo).
-   - **Mostrar los nombres de archivo:** muestra el nombre de archivo de cada foto, práctico para pedir copias por número. Desactivado, las descargas llevan en su lugar el nombre de la galería y un número (consulta [Qué reciben los clientes](/help/what-clients-receive)).
+   - **Mostrar los nombres de archivo:** muestra el nombre de archivo de cada foto, práctico para pedir copias por número. Si está desactivado, las descargas se nombran con el nombre de la galería y un número (consulta [Qué reciben los clientes](/help/what-clients-receive)).
    - **Entrega final** (solo para un álbum que forma parte de un trabajo): son las fotos terminadas. Al crear el enlace, el trabajo pasa a **Entregado** (consulta [Trabajos](/help/jobs)).
 4. Pulsa **Crear el enlace**, luego **Copiar enlace** y envíalo.
 
@@ -33,7 +33,7 @@ Un álbum puede tener varios enlaces: uno por cada miembro de la familia, por ej
 
 Abre el enlace, escribe la contraseña si la hay y ve la galería: tu título y tu mensaje, y después las fotos. Puede abrir cada una en grande, pasar de una a otra y descargar los tamaños que hayas permitido.
 
-- **Los originales nunca llevan marca de agua.** Los originales que están en un NAS o en almacenamiento profundo no se pueden descargar desde una galería: el cliente ve «Original: pídeselo al fotógrafo».
+- **Los originales nunca llevan marca de agua.** Los originales que están en un NAS o en almacenamiento en frío no se pueden descargar desde una galería: el cliente ve «Original: pídeselo al fotógrafo».
 - La galería es sencilla y lleva tu título, no el nombre de cf-dam, y se pide a los buscadores que no la incluyan.
 
 ## Favoritas (selección)
@@ -50,7 +50,7 @@ La misma marca de agua la usan todos los enlaces que la tienen activada, y tambi
 
 ## La página Galerías de clientes
 
-**Galerías de clientes** muestra todos los enlaces: qué álbum, si está abierto, caducado o protegido con contraseña, cuántas veces se ha abierto y cuántas favoritas y descargas ha tenido. Los botones sobre la lista muestran las abiertas, las que cierran en 7 días, las caducadas y las revocadas; la columna **Cierra** dice cuándo deja de funcionar cada una.
+**Galerías de clientes** muestra todos los enlaces: qué álbum, si está abierto, caducado o protegido con contraseña, cuántas veces se ha abierto y cuántas favoritas y descargas ha tenido. Los botones sobre la lista muestran las abiertas, las que cierran en 7 días, las caducadas y las revocadas; la columna **Cierre** indica cuándo deja de funcionar cada una.
 
 ## Clientes con cuenta
 
@@ -68,7 +68,7 @@ Qué cambia para un cliente con cuenta:
 - **Tus galerías.** Todos los enlaces a los que le invites aparecen en una sola página; si solo hay uno, al iniciar sesión va directamente a él. Un enlace revocado desaparece de su lista; uno caducado aparece como cerrado.
 - **Nada más.** El menú solo muestra sus galerías, Cuenta y su página de ayuda ([Tus galerías](/help/for-clients)). Cualquier otra página le devuelve a sus galerías.
 
-Debajo de cada enlace, sus clientes muestran si ya se han unido. **Nuevo enlace de invitación** sustituye una invitación perdida o caducada (la antigua deja de funcionar). **Quitar de esta galería** hace que deje de verla; su cuenta se conserva para otras galerías. Los clientes aparecen separados de tu equipo en [Personas](/help/people-and-roles), donde puedes darles una contraseña temporal, desactivarlos o eliminarlos.
+Debajo de cada enlace aparecen sus clientes y si ya se han unido. **Nuevo enlace de invitación** sustituye una invitación perdida o caducada (la antigua deja de funcionar). **Quitar de esta galería** hace que deje de verla; su cuenta se conserva para otras galerías. Los clientes aparecen separados de tu equipo en **Equipo → Cuentas** (consulta [Personas y funciones](/help/people-and-roles)), donde puedes darles una contraseña temporal, desactivarlos o eliminarlos.
 
 ## Correos a los clientes
 
@@ -78,4 +78,4 @@ Cuando este archivo puede enviar correos (consulta [Correo](/help/email)), los c
 - **La galería cierra pronto**: tres días antes de que una galería cierre, los clientes que no han pulsado **He terminado** reciben un recordatorio. Una vez por fecha de cierre: si cambias la fecha, se les vuelve a recordar.
 - **Selección terminada**: cuando un cliente pulsa **He terminado**, la persona que creó la galería recibe un correo (o los administradores, si esa persona ya no está). Como mucho una vez por hora y galería.
 
-Todos los correos sobre una galería llevan al pie **No enviarme correos sobre esta galería**. Los clientes pueden volver a activarlos en **Tus galerías**. Debajo de cada enlace, un cliente muestra **correos desactivados** cuando los ha desactivado, y un aviso cuando el último correo que se le envió no llegó: en ese caso, envíale tú los enlaces. A los clientes que solo entran con un enlace (sin cuenta) nunca se les envían correos.
+Todos los correos sobre una galería llevan al pie **No enviarme correos sobre esta galería**. Los clientes pueden volver a activarlos en **Tus galerías**. Debajo de cada enlace, junto a un cliente aparece **correos desactivados** si los ha desactivado, y un aviso si el último correo que se le envió no llegó: en ese caso, envíale tú los enlaces. A los clientes que solo entran con un enlace (sin cuenta) nunca se les envían correos.

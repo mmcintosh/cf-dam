@@ -3,7 +3,7 @@ title: "Copias de seguridad y restaurar el catálogo"
 summary: "Copias diarias del catálogo, cómo recuperarlo en una instalación nueva y la comprobación de vistas previas."
 section: Where photos are kept
 order: 4
-review: machine
+review: ai-reviewed
 source: d5ae7159d314
 ---
 
@@ -43,12 +43,12 @@ La restauración se hace en segundo plano y puedes seguirla en la página. Si se
 
 Después de una restauración:
 
-- Los **asistentes** de tu NAS y tus ordenadores se vuelven a emparejar y recuperan sus propias entradas, así que no envían todo dos veces. Las fotos que un asistente envió después de hacerse la copia de seguridad, ese asistente las vuelve a enviar como nuevas. Consulta [Ordenadores y NAS](/help/computers-and-nas).
+- Los **asistentes** de tu NAS y tus ordenadores se vuelven a emparejar y recuperan sus propias entradas, así que no envían todo dos veces. Cada asistente vuelve a enviar, como nuevas, las fotos que envió después de hacerse la copia de seguridad. Consulta [Ordenadores y NAS](/help/computers-and-nas).
 - Las **miniaturas y vistas previas** se vuelven a crear: a partir de los originales donde cf-dam puede leerlos, y mediante los asistentes para los originales que están en un NAS.
 
 ### Lo que una restauración no puede recuperar
 
-Una copia de seguridad copia una tabla tras otra, durante horas si el catálogo es grande, mientras se sigue trabajando. Así que no es un único instante: puede contener algunas filas sin aquello a lo que pertenecen, como una palabra clave que la revisión con IA sugirió después de copiarse las palabras clave, o una foto que un asistente encontró en ese tiempo. Una restauración deja fuera esas filas, o vacía un enlace a algo más reciente que la copia, y al terminar dice cuántas fueron:
+Una copia de seguridad copia una tabla tras otra, durante horas si el catálogo es grande, mientras se sigue trabajando. Así que no es un único instante: puede contener algunas filas sin aquello a lo que pertenecen, como una palabra clave que la revisión con IA sugirió después de copiarse las palabras clave, o una foto que un asistente encontró en ese tiempo. Una restauración deja fuera esas filas, o vacía un enlace a algo más reciente que la copia, y al terminar indica cuántas:
 
 - **Filas dejadas fuera**, tabla por tabla.
 - **Enlaces vaciados**: por ejemplo, un álbum cuyo trabajo es más reciente que la copia vuelve sin su trabajo.
@@ -57,8 +57,8 @@ Una copia de seguridad copia una tabla tras otra, durante horas si el catálogo 
 
 ## La comprobación de vistas previas
 
-En **Almacenamiento**, en **Vistas previas**, **Comprobar cada vista previa** pregunta al almacenamiento integrado por cada miniatura y vista previa, y vuelve a crear las que falten. Con un millón de fotos tarda unas horas y cuesta mucho menos de un dólar. **Reintentar las atascadas** vuelve a intentar las que no se pudieron crear.
+En **Almacenamiento**, en **Vistas previas**, **Comprobar todas las vistas previas** pregunta al almacenamiento integrado por cada miniatura y vista previa, y vuelve a crear las que falten. Con un millón de fotos tarda unas horas y cuesta mucho menos de un dólar. **Reintentar las atascadas** vuelve a intentar las que no se pudieron crear.
 
 Normalmente no lo necesitarás: cf-dam detecta que falta una vista previa la primera vez que alguien la abre. Está ahí para después de una restauración, o para quedarte tranquilo.
 
-**Volver a crear cada vista previa** vuelve a crear la miniatura y la vista previa de cada foto, tal como las crea cf-dam ahora: desde noviembre de 2026 son algo más nítidas. Las fotos cuyos originales puede leer cf-dam se crean aquí, unas pocas a la vez; cada una cuesta dos transformaciones de Cloudflare Images. Las fotos de un NAS o un ordenador las vuelve a crear su asistente, sin coste. Las fotos que ahora no se pueden crear bien (un original solo en un archivo, un RAW subido desde la web) conservan las que tienen. Hasta que llega una vista previa nueva, se muestra la antigua. Después se vuelven a buscar caras en las fotos, y los nombres que pusiste se conservan.
+**Volver a crear todas las vistas previas** vuelve a crear la miniatura y la vista previa de cada foto, tal como las crea cf-dam ahora: desde noviembre de 2026 son algo más nítidas. Las fotos cuyos originales puede leer cf-dam se crean aquí, unas pocas a la vez; cada una cuesta dos transformaciones de Cloudflare Images. Las fotos de un NAS o un ordenador las vuelve a crear su asistente, sin coste. Las fotos que ahora no se pueden crear bien (un original que solo está archivado, un RAW subido desde la web) conservan las que tienen. Hasta que llega una vista previa nueva, se muestra la antigua. Después se vuelven a buscar caras en las fotos, y los nombres que pusiste se conservan.

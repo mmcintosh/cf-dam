@@ -1,30 +1,30 @@
 ---
 title: "Connecter Amazon S3"
-summary: "Un guide pas à pas, de l’ouverture d’un compte Amazon Web Services jusqu’à cf-dam qui y garde vos originaux."
+summary: "Un guide pas à pas, de l’ouverture d’un compte Amazon Web Services jusqu’au stockage de vos originaux par cf-dam."
 section: Where photos are kept
 order: 2
-review: machine
+review: ai-reviewed
 source: 63cdd90c1d97
 ---
 
-Amazon est surtout connu comme boutique, mais il loue aussi du stockage par une activité distincte, **Amazon Web Services (AWS)**. Son service de stockage s’appelle **S3**. Beaucoup de photographes l’utilisent parce qu’une de ses offres, **Glacier Deep Archive**, garde un téraoctet pour environ un dollar par mois.
+Amazon est surtout connu comme boutique, mais il loue aussi du stockage par l’intermédiaire d’une activité distincte, **Amazon Web Services (AWS)**. Son service de stockage s’appelle **S3**. Beaucoup de photographes l’utilisent parce qu’une de ses offres, **Glacier Deep Archive**, stocke un téraoctet pour environ un dollar par mois.
 
-Ce guide vous mène de zéro jusqu’à cf-dam qui stocke vos originaux dans S3. Comptez environ 30 minutes la première fois. Il vous faut une adresse e-mail, un téléphone et une carte de crédit ou de débit.
+Ce guide part de zéro et vous mène jusqu’au moment où cf-dam stocke vos originaux dans S3. Comptez environ 30 minutes la première fois. Il vous faut une adresse e-mail, un téléphone et une carte de crédit ou de débit.
 
 > Vous n’avez pas besoin d’Amazon pour utiliser cf-dam. Les originaux peuvent rester dans le stockage de Cloudflare, ou sur votre NAS. Revenez ici quand vous voudrez un stockage à long terme bon marché.
 
 ## 1. Ouvrir un compte AWS
 
-Votre compte AWS est distinct de tout compte d’achat Amazon, même s’il utilise le même e-mail.
+Votre compte AWS est distinct de tout compte d’achat Amazon, même s’il utilise la même adresse e-mail.
 
 1. Allez sur [aws.amazon.com](https://aws.amazon.com) et choisissez **Create an AWS account**.
 2. Indiquez une adresse e-mail et un nom de compte (le nom de votre studio convient). AWS vous envoie un code par e-mail pour confirmer l’adresse.
-3. Choisissez un mot de passe solide. Cette première identité est l’**utilisateur root** : le propriétaire tout-puissant du compte. Gardez son mot de passe dans votre gestionnaire de mots de passe.
+3. Choisissez un mot de passe solide. Ce premier identifiant est celui de l’**utilisateur root** : le propriétaire tout-puissant du compte. Gardez son mot de passe dans votre gestionnaire de mots de passe.
 4. Renseignez vos coordonnées et une carte de paiement. AWS peut prélever un petit montant temporaire pour vérifier la carte.
 5. Confirmez votre numéro de téléphone avec le code qu’AWS envoie.
 6. Choisissez une offre. Les nouveaux comptes démarrent avec un peu de crédit gratuit dans les deux cas.
 
-> **À propos de l’offre gratuite (Free) :** au moment de la rédaction, l’offre Free se termine au bout de six mois (ou quand le crédit est épuisé), et un compte qui n’est pas passé à l’offre payante d’ici là est fermé, avec ses fichiers. Des archives sont faites pour durer : choisissez donc l’offre **Paid** dès le départ, ou programmez un rappel pour changer d’offre. Vous ne payez que ce que vous utilisez.
+> **À propos de l’offre gratuite (Free) :** au moment de la rédaction, l’offre Free se termine au bout de six mois (ou quand le crédit est épuisé), et un compte qui n’est pas passé à l’offre payante d’ici là est fermé, avec ses fichiers. Une archive est faite pour durer : choisissez donc l’offre **Paid** dès le départ, ou programmez un rappel pour changer d’offre. Vous ne payez que ce que vous utilisez.
 
 ## 2. Protéger le compte
 
@@ -58,7 +58,7 @@ Il vous faut l’**ID de votre compte AWS** : le nombre à 12 chiffres dans le m
 3. Renseignez un **Nom**, le nom du **Bucket**, le code de **Région** et, si vous le souhaitez, un **Dossier dans le bucket** comme `cf-dam`.
 4. **ARN du rôle :** tapez `arn:aws:iam::`, puis l’ID à 12 chiffres de votre compte, puis `:role/cf-dam`. Par exemple : `arn:aws:iam::123456789012:role/cf-dam`. (Vous allez créer ce rôle dans un instant.)
 5. Appuyez sur **Ajouter et tester**. cf-dam ouvre la page de la nouvelle connexion.
-6. Sur cette page, **Configuration AWS de cette connexion sans clé** est ouverte. Elle affiche trois choses à copier : une **URL et une audience de fournisseur d’identité**, une **politique d’approbation** et une **politique d’autorisations**.
+6. Sur cette page, la section **Configuration AWS de cette connexion sans clé** est déjà dépliée. Elle affiche trois choses à copier : une **URL et une audience de fournisseur d’identité**, une **politique d’approbation** et une **politique d’autorisations**.
 
 Ensuite, dans la console AWS :
 
@@ -103,12 +103,12 @@ cf-dam chiffre le secret avant de le stocker et ne l’affiche plus jamais. N’
 
 ## 5. Si vous importez directement dans ce bucket
 
-Quand vous importez dans le navigateur vers une connexion S3, les fichiers vont directement de votre ordinateur à Amazon. Le bucket doit l’autoriser :
+Quand vous importez depuis le navigateur vers une connexion S3, les fichiers vont directement de votre ordinateur à Amazon. Le bucket doit l’autoriser :
 
-1. Sur la page de la connexion dans cf-dam, sous **Envoyer depuis le navigateur**, appuyez sur **Copier** à côté de la règle.
+1. Sur la page de la connexion dans cf-dam, sous **Importation depuis le navigateur**, appuyez sur **Copier** à côté de la règle.
 2. Dans la console AWS, ouvrez le bucket, puis **Permissions**, descendez jusqu’à **Cross-origin resource sharing (CORS)** et choisissez **Edit**.
 3. Collez la règle et choisissez **Save changes**.
-4. De retour dans cf-dam, appuyez sur **Tester l’envoi depuis ce navigateur**.
+4. De retour dans cf-dam, appuyez sur **Tester l’importation depuis ce navigateur**.
 
 Vous n’en avez pas besoin si vos photos n’arrivent dans S3 qu’en y étant importées ou déplacées.
 
@@ -133,9 +133,9 @@ Consultez [la page de tarifs S3 d’Amazon](https://aws.amazon.com/s3/pricing/) 
 | Ce que dit cf-dam | Ce que cela signifie en général |
 | --- | --- |
 | Access Denied | La politique d’autorisations contient un autre nom de bucket, ou un dossier qui ne correspond pas à celui de la connexion. |
-| Un message sur la région, ou une « redirection » | Le code de région dans cf-dam ne correspond pas à la région du bucket. |
+| Un message sur la région, ou une « redirect » | Le code de région dans cf-dam ne correspond pas à la région du bucket. |
 | Not authorized to perform `sts:AssumeRoleWithWebIdentity` | Sans clé : l’URL ou l’audience du fournisseur d’identité, ou la politique d’approbation du rôle, ne correspond pas à ce que cf-dam a affiché. Copiez-les à nouveau. |
 | Le rôle est introuvable | L’ARN du rôle contient une faute de frappe, ou le rôle ne s’appelle pas `cf-dam`. |
-| Les importations échouent avec une erreur réseau | La règle CORS du bucket manque (étape 5) : **Tester l’envoi depuis ce navigateur** le signale. |
+| Les importations échouent avec une erreur réseau | La règle CORS du bucket manque (étape 5) : **Tester l’importation depuis ce navigateur** le signale. |
 
-Toujours bloqué ? Le [glossaire](/help/glossary) explique les termes d’AWS. Une faute de frappe dans le rôle ou les clés se corrige avec **Modifier** sur la page de la connexion. Vous pouvez aussi **Retirer** une connexion qui n’a jamais fonctionné et recommencer (cf-dam ne retire pas une connexion qui contient encore des originaux ou que quelque chose utilise : la page indique quoi).
+Toujours bloqué ? Le [glossaire](/help/glossary) explique les termes d’AWS. Une faute de frappe dans le rôle ou les clés se corrige avec **Modifier** sur la page de la connexion. Vous pouvez aussi **Retirer** une connexion qui n’a jamais fonctionné et recommencer (cf-dam ne retire pas une connexion qui contient encore des originaux ou qu’un autre élément utilise : la page précise lequel).

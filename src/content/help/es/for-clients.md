@@ -3,7 +3,7 @@ title: "Tus galerías"
 summary: "Para clientes: iniciar sesión, ver tus fotos, elegir favoritas y descargar."
 section: Sharing
 order: 2
-review: machine
+review: ai-reviewed
 source: 3a24cb9a8b2d
 ---
 
@@ -23,7 +23,7 @@ Si olvidas tu contraseña, pulsa **¿Olvidaste tu contraseña?** en la página d
 
 ## Ver tus fotos
 
-- Haz clic o toca una foto para verla en grande. Usa las flechas **‹ ›**, las teclas de flecha o desliza el dedo para pasar de una a otra; **Esc** o **✕** la cierra.
+- Haz clic en una foto o tócala para verla en grande. Usa las flechas **‹ ›**, las teclas de flecha o desliza el dedo para pasar de una a otra; **Esc** o **✕** la cierra.
 - **♥** marca una favorita. **♥ Favoritas** muestra solo esas.
 - Cuando hayas elegido, pulsa **He terminado**. Tu fotógrafo verá tu selección como terminada. Aún puedes cambiarla después; también lo verá.
 
@@ -31,7 +31,7 @@ Tus favoritas se guardan en tu cuenta, así que puedes empezar en el teléfono y
 
 ## Decir quién es quién
 
-Si tu fotógrafo lo ha activado, la vista grande tiene un botón **¿Quién sale en esta foto?**. Elige uno de los nombres que hay encima de las fotos o escribe un nombre, y marca las demás fotos en las que sale. Tu fotógrafo revisa cada nombre antes de añadir nada, y nadie más ve lo que sugieres. Mientras tanto aparece como «pendiente del fotógrafo», y puedes **retirar** los tuyos.
+Si tu fotógrafo lo ha activado, la vista grande tiene un botón **¿Quién sale en esta foto?**. Elige uno de los nombres que hay encima de las fotos o escribe un nombre, y marca las demás fotos en las que sale. Tu fotógrafo revisa cada nombre antes de añadir nada, y nadie más ve lo que sugieres. Mientras tanto aparece como «pendiente del fotógrafo», y puedes retirar los tuyos con **Retirar**.
 
 ## Descargar
 
@@ -43,6 +43,6 @@ Si el archivo de tu fotógrafo envía correos, puede que recibas uno cuando comp
 
 ## Tu cuenta
 
-**Cuenta** contiene tu contraseña, una **llave de acceso** (inicia sesión con tu huella, tu cara o tu teléfono en lugar de una contraseña), la verificación en dos pasos si la quieres, dónde tienes la sesión iniciada y la **Apariencia**: idioma, modo claro u oscuro, texto más grande y otras formas de ver mejor las páginas. El botón del sol y la luna, abajo en el menú, cambia entre claro y oscuro.
+**Cuenta** contiene tu contraseña, una **llave de acceso** (inicia sesión con tu huella, tu cara o tu teléfono en lugar de una contraseña), la verificación en dos pasos si la quieres, dónde tienes la sesión iniciada y la **Apariencia**: modo claro u oscuro, texto más grande y otras formas de ver mejor las páginas. El botón del sol y la luna, abajo en el menú, cambia entre claro y oscuro.
 
 **Cerrar sesión** está abajo en el menú, o arriba en una galería.

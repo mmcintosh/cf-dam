@@ -3,7 +3,7 @@ title: "Primeros pasos"
 summary: "Qué es cf-dam, cómo está organizado y lo primero que conviene hacer."
 section: Getting started
 order: 1
-review: machine
+review: ai-reviewed
 source: 8ec83e8c5080
 ---
 
@@ -20,10 +20,10 @@ El menú de la izquierda te lleva a cada parte:
 | **Biblioteca** | Todas las fotos, las más recientes primero, con filtros en el lateral. |
 | **Álbumes** | Fotos que has agrupado a mano. |
 | **Personas** | Todas las personas que has nombrado en tus fotos, y todas las fotos de cada una. |
-| **Trabajo con clientes** | Trabajos, clientes y galerías de clientes, con una pestaña para cada uno arriba. Las galerías de clientes son álbumes compartidos mediante un enlace privado. |
-| **Ordenar** | **Duplicados** (archivos idénticos y fotos parecidas, con una sugerencia de cuál conservar), **Palabras clave** (cambia el nombre, fusiona y ordena tu lista) y **Ajustes preestablecidos** (conjuntos listos de crédito, copyright y datos de contacto para añadir a las fotos). |
+| **Trabajo con clientes** | Trabajos, clientes y galerías de clientes, con una pestaña para cada uno en la parte superior. Las galerías de clientes son álbumes compartidos mediante un enlace privado. |
+| **Ordenar** | **Duplicados** (archivos idénticos y fotos parecidas, con una sugerencia de cuál conservar), **Palabras clave** (cambia el nombre, fusiona y ordena tu lista) y **Ajustes preestablecidos** (crédito, copyright y datos de contacto ya preparados para añadir a las fotos). |
 | **Configuración** | **Almacenamiento** (dónde se guardan los originales: el almacenamiento propio de Cloudflare, Amazon S3 y otros), **Ordenadores y NAS** (pequeños asistentes que catalogan las fotos de tu NAS u ordenador sin moverlas) y **Revisión con IA** (pies de foto, texto alternativo y palabras clave sugeridos por la IA, para que los apruebes). |
-| **Equipo** | **Cuentas** (quién puede iniciar sesión y qué puede hacer cada persona), **Actividad** (qué se hizo y quién) y **Avisos** (problemas que necesitan a alguien; el número junto a **Equipo** indica cuántos hay abiertos). |
+| **Equipo** | **Cuentas** (quién puede iniciar sesión y qué puede hacer cada persona), **Actividad** (qué se hizo y quién lo hizo) y **Avisos** (problemas que necesitan a alguien; el número junto a **Equipo** indica cuántos hay abiertos). |
 | **Cuenta** | Tu contraseña, tus llaves de acceso, la verificación en dos pasos y cómo ves cf-dam. |
 
 Algunas de estas partes solo las ven los administradores. Cada página tiene un **?** junto a su título que abre la ayuda de esa página.
@@ -42,4 +42,4 @@ Algunas de estas partes solo las ven los administradores. Cada página tiene un 
 4. **Prueba a buscar.** Escribe una palabra en el cuadro de búsqueda de arriba en cualquier página, o describe lo que buscas. Consulta [Buscar](/help/search).
 5. **Haz que te resulte cómodo.** Claro u oscuro, texto más grande, más contraste: consulta [Apariencia y accesibilidad](/help/appearance).
 
-> **¿Te suenan raras palabras como «original», «vista previa», «bucket» o «IPTC»?** El [glosario](/help/glossary) las explica con palabras sencillas.
+> **¿No te suenan palabras como «original», «vista previa», «bucket» o «IPTC»?** El [glosario](/help/glossary) las explica con palabras sencillas.

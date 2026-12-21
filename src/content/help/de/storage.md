@@ -3,8 +3,8 @@ title: "Wo die Originale liegen"
 summary: "Der Unterschied zwischen dem Katalog und den Originalen, und die Orte, an denen cf-dam Originale aufbewahren kann."
 section: Where photos are kept
 order: 1
-review: machine
-source: f61da7136dfd
+review: ai-reviewed
+source: d229bfd8390d
 ---
 
 cf-dam bewahrt zwei verschiedene Dinge an zwei verschiedenen Orten auf.
@@ -27,7 +27,7 @@ Die Seite **Speicher** listet jeden Ort auf, den du verbunden hast, eine Zeile p
 
 Drück auf **Speicher** auf **Verbindung hinzufügen** und wähle den Anbieter. cf-dam füllt aus, was es kann. Dann gibst du an:
 
-- **Name:** alles, woran du ihn wiedererkennst, etwa „Studioarchiv“.
+- **Name:** ein Name, an dem du die Verbindung wiedererkennst, etwa „Studioarchiv“.
 - **Bucket:** der Name des Buckets, genau so, wie der Anbieter ihn anzeigt.
 - **Region:** wo der Bucket liegt, etwa `us-east-1`.
 - **Ordner im Bucket** (optional): hält die Dateien von cf-dam in einem Ordner zusammen, etwa `cf-dam`.
@@ -38,27 +38,27 @@ Drück **Hinzufügen und testen**. cf-dam öffnet die Seite der neuen Verbindung
 
 ## Die Seite einer Verbindung
 
-- **Was hier liegt:** wie viele Originale hier eine Kopie haben und wie viel Platz sie belegen, nach Art des Speichers (schnell, mittel, kalt, Tiefenarchiv), mit Links, die diese Fotos in der Bibliothek zeigen. Außerdem die Kopien aus der Auftragsarchivierung, die noch ausstehen, und die Katalogsicherungen, die hier liegen. Gezählt wird aus dem Katalog, nicht durch einen Blick in den Bucket.
+- **Was hier liegt:** wie viele Originale hier eine Kopie haben und wie viel Platz sie belegen, nach Art des Speichers (heiß, warm, kalt, Tiefenarchiv), mit Links, die diese Fotos in der Bibliothek zeigen. Außerdem die Kopien aus der Auftragsarchivierung, die noch ausstehen, und die Katalogsicherungen, die hier liegen. Gezählt wird aus dem Katalog, nicht durch einen Blick in den Bucket.
 - **Wofür sie genutzt wird:** neue Uploads (wenn sie der Standard ist), das Archivieren gelieferter Aufträge, die tägliche Katalogsicherung, das Archiv eines NAS- oder Mac-Helfers, jeweils mit dem Ort, an dem du das änderst.
 - **Hochladen aus dem Browser:** siehe unten.
 - **Dateien erfassen, die schon in diesem Bucket liegen:** siehe „Fotos, die schon in einem Bucket liegen“ unten.
 - **AWS-Einrichtung für diese schlüssellose Verbindung** (nur bei Amazon): die Schritte und Richtlinien, die du in AWS anlegst. Siehe [Amazon S3 verbinden](/help/amazon-s3).
-- **Angaben:** Drück **Bearbeiten**, um sie umzubenennen, die angebotenen Speicherklassen und die Standardklasse zu ändern oder ihre Rolle (schlüssellos) oder ihre Zugriffsschlüssel zu ändern. Ein neues Geheimnis ersetzt das alte; lässt du das Feld leer, bleibt es erhalten. Neue Zugangsdaten werden beim Speichern sofort getestet. **Bucket, Region, Endpunkt und Ordner** lassen sich nur ändern, solange dort nichts liegt und nichts die Verbindung nutzt, denn die Originale sind unter diesen Namen gespeichert: Für einen anderen Bucket füge eine neue Verbindung hinzu.
-- **Entfernen:** vergisst die Verbindung (der Bucket und seine Dateien bleiben, wie sie sind). Sie lässt sich nicht entfernen, solange dort etwas liegt oder etwas sie nutzt; die Seite listet auf, was.
+- **Angaben:** Drück **Bearbeiten**, um sie umzubenennen, die angebotenen Speicherklassen und die Standardklasse zu ändern oder ihre Rolle (schlüssellos) oder ihre Zugriffsschlüssel zu ändern. Ein neuer geheimer Schlüssel ersetzt den alten; lässt du das Feld leer, bleibt der alte erhalten. Neue Zugangsdaten werden beim Speichern sofort getestet. **Bucket, Region, Endpunkt und Ordner** lassen sich nur ändern, solange dort nichts liegt und nichts die Verbindung nutzt, denn die Originale sind unter diesen Namen gespeichert: Für einen anderen Bucket füge eine neue Verbindung hinzu.
+- **Entfernen:** vergisst die Verbindung (der Bucket und seine Dateien bleiben, wie sie sind). Sie lässt sich nicht entfernen, solange dort etwas liegt oder etwas sie nutzt; die Seite listet auf, woran es liegt.
 
 ## Hochladen aus dem Browser und die CORS-Regel
 
-Wenn du zu einer S3-Verbindung hochlädst (sie ist der Standard, oder du hast sie im Upload-Fenster gewählt), schickt dein Browser die Fotos **direkt an den Bucket**, nicht über cf-dam. Ein Bucket lehnt das ab, außer er lässt diese Seite zu, über eine Einstellung am Bucket, die **CORS-Regel** heißt.
+Wenn du zu einer S3-Verbindung hochlädst (sie ist der Standard, oder du hast sie im Upload-Fenster gewählt), schickt dein Browser die Fotos **direkt an den Bucket**, nicht über cf-dam. Ein Bucket lehnt das ab, es sei denn, er lässt diese Website zu, und zwar über eine Einstellung am Bucket, die **CORS-Regel** heißt.
 
 1. Drück auf der Seite der Verbindung unter **Hochladen aus dem Browser** neben der Regel auf **Kopieren**.
 2. In der AWS-Konsole: **S3**, der Bucket, **Permissions**, **Cross-origin resource sharing (CORS)**, **Edit**. Füge sie ein und speichere. (Andere Dienste haben dieselbe Einstellung am Bucket.)
-3. Drück zurück in cf-dam auf **Hochladen aus diesem Browser testen**. Es schickt ein Byte so, wie es ein Upload tut, und sagt, ob der Bucket es angenommen hat, und wenn nicht, warum.
+3. Drück dann in cf-dam auf **Hochladen aus diesem Browser testen**. Der Test schickt ein Byte auf dieselbe Weise wie ein Upload und sagt, ob der Bucket es angenommen hat, und wenn nicht, warum.
 
 Die Regel brauchst du nur zum Hochladen aus dem Browser. Die eigenen Kopien von cf-dam (Aufträge archivieren, Sicherungen, Verschieben zwischen Klassen, Wiederherstellungen) und der NAS- oder Mac-Helfer erreichen den Bucket auch ohne sie.
 
 ## Fotos, die schon in einem Bucket liegen
 
-Liegen im Bucket schon Fotos, öffne die Seite der Verbindung und drück unter **Dateien erfassen, die schon in diesem Bucket liegen** auf **Importieren**. Jede Datei wird dort durchsuchbar, wo sie liegt: Nichts wird kopiert oder verschoben. Du kannst bei einem Ordner anfangen, etwa `photos/2019/`. Vorschauen entstehen im Hintergrund. Dateien im Tiefenspeicher werden mit Name, Größe und Klasse aufgeführt, bis du sie wiederherstellst.
+Liegen im Bucket schon Fotos, öffne die Seite der Verbindung und drück unter **Dateien erfassen, die schon in diesem Bucket liegen** auf **Importieren**. Jede Datei wird dort durchsuchbar, wo sie liegt: Nichts wird kopiert oder verschoben. Du kannst bei einem Ordner anfangen, etwa `photos/2019/`. Vorschauen entstehen im Hintergrund. Dateien in kaltem Speicher werden mit Name, Größe und Klasse aufgeführt, bis du sie wiederherstellst.
 
 ## Speicherklassen, kurz erklärt
 

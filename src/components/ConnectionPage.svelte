@@ -248,17 +248,17 @@
     }
   }
 
-  /** What stops removal, in words. */
+  /** What stops removal, in words (plural keys: the count is formatted for the language by t). */
   const blockers = $derived.by(() => {
     if (!details) return []
     const u = details.uses
     const out: string[] = []
-    if (u.originals > 0) out.push(t('connPage.blockOriginals', { count: n(u.originals) }))
-    if (u.archiveWaiting > 0) out.push(t('connPage.blockArchive', { count: n(u.archiveWaiting) }))
-    if (u.agentUploads > 0) out.push(t('connPage.blockAgentUploads', { count: n(u.agentUploads) }))
-    if ((u.earlierCopies ?? 0) > 0) out.push(t('connPage.blockEarlierCopies', { count: n(u.earlierCopies!) }))
-    if (u.restores > 0) out.push(t('connPage.blockRestores', { count: n(u.restores) }))
-    if (u.backups > 0) out.push(t('connPage.blockBackups', { count: n(u.backups) }))
+    if (u.originals > 0) out.push(t('connPage.blockOriginals', { count: u.originals }))
+    if (u.archiveWaiting > 0) out.push(t('connPage.blockArchive', { count: u.archiveWaiting }))
+    if (u.agentUploads > 0) out.push(t('connPage.blockAgentUploads', { count: u.agentUploads }))
+    if ((u.earlierCopies ?? 0) > 0) out.push(t('connPage.blockEarlierCopies', { count: u.earlierCopies! }))
+    if (u.restores > 0) out.push(t('connPage.blockRestores', { count: u.restores }))
+    if (u.backups > 0) out.push(t('connPage.blockBackups', { count: u.backups }))
     if (u.jobArchive) out.push(t('connPage.blockJobArchive'))
     if (u.backupDestination) out.push(t('connPage.blockBackupDestination'))
     for (const agent of u.agents) out.push(t('connPage.blockAgent', { name: agent }))

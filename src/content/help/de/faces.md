@@ -3,7 +3,7 @@ title: "Gesichter finden"
 summary: "cf-dam die Gesichter auf deinen Fotos finden lassen, damit du Personen per Klick benennst, und was dabei gespeichert wird."
 section: Your photos
 order: 11
-review: machine
+review: ai-reviewed
 source: 73ecb5d3191d
 ---
 
@@ -22,7 +22,7 @@ Gesichter werden auf deinen eigenen Geräten gefunden, von deinem Helfer (dem Pr
 Lies unter **Einrichtung → KI-Prüfung → Gesichter finden**, was es bedeutet (siehe [Gesichter und das Recht](/help/faces-and-the-law)), hak **Ich habe das gelesen** an und drück **„Gesichter finden“ einschalten**. Dafür brauchst du die Berechtigung, Einstellungen zu ändern (standardmäßig Administratoren). Danach:
 
 - sieht sich dein Helfer jedes neue Foto an, während er die Vorschau macht, und arbeitet ältere Fotos im Hintergrund ab, einige Hundert pro Minute;
-- werden über die Website hochgeladene Fotos über ihr Album angesehen: Auf der Seite eines Albums (oder eines Auftrags) arbeitet **Gesichter in diesem Album finden** die noch nicht angesehenen Fotos in diesem Browser-Tab ab. Lass den Tab offen (und auf einem Telefon im Vordergrund), bis es fertig ist; Schließen stoppt, und der Rest wartet bis zum nächsten Mal. Ein Tab schafft einige Tausend Fotos pro Stunde. Direkt nach einem Upload bietet der Upload-Bereich dasselbe für die gerade gesendeten Fotos an.
+- werden Fotos, die über die Website hochgeladen wurden, von ihrem Album aus angesehen: Auf der Seite eines Albums (oder eines Auftrags) arbeitet **Gesichter in diesem Album finden** die noch nicht angesehenen Fotos in diesem Browser-Tab ab. Lass den Tab offen (und auf einem Telefon im Vordergrund), bis es fertig ist; schließt du ihn, hört die Suche auf, und der Rest wartet bis zum nächsten Mal. Ein Tab schafft einige Tausend Fotos pro Stunde. Direkt nach einem Upload bietet der Upload-Bereich dasselbe für die gerade gesendeten Fotos an.
 
 Dein Helfer muss aktuell sein: Ein älterer arbeitet weiter wie bisher, ohne Gesichter.
 
@@ -44,16 +44,16 @@ Auf der Seite eines Albums (oder eines Auftrags) zeigt **Gesichter zu benennen**
 
 ## Wie gut es ist
 
-Es findet die meisten Gesichter bis etwa 3 % der Fotobreite: die hinteren Reihen einer Gruppe von etwa zwanzig Personen. Oft übersieht es teilweise verdeckte Gesichter (hinter einem anderen Kopf, einer Hand oder einem Handy) oder deutlich zur Seite gedrehte, und ab und zu umrahmt es etwas, das kein Gesicht ist, etwa ein gemustertes Kleid. Wen es übersieht, kannst du wie immer von Hand auf dem Foto benennen.
+Es findet die meisten Gesichter bis hinunter zu etwa 3 % der Fotobreite: die hinteren Reihen einer Gruppe von etwa zwanzig Personen. Oft übersieht es teilweise verdeckte Gesichter (hinter einem anderen Kopf, einer Hand oder einem Handy) oder deutlich zur Seite gedrehte, und ab und zu umrahmt es etwas, das kein Gesicht ist, etwa ein gemustertes Kleid. Wen es übersieht, kannst du wie immer von Hand auf dem Foto benennen.
 
 Das Finden von Gesichtern ändert nie die **Personen**-Anzahl eines Fotos; die Seite zeigt beides.
 
 ## Pausieren und entfernen
 
-**Pausieren** stoppt jedes Finden sofort; alles bisher Gefundene bleibt, und du kannst weiter Gesichter benennen. Wieder eingeschaltet, geht es dort weiter, wo es aufgehört hat.
+**Pausieren** hält die Gesichtersuche sofort an; alles bisher Gefundene bleibt, und du kannst weiter Gesichter benennen. Wieder eingeschaltet, geht es dort weiter, wo es aufgehört hat.
 
 **Alle Gesichtsrahmen entfernen …** löscht, während pausiert ist, jedes vom Detektor gefundene Gesicht, benannt oder nicht. Die Namen bleiben als gewöhnliche Markierungen an den Fotos. Das läuft im Hintergrund, einige Tausend pro Minute.
 
 ## Wenn es fehlt
 
-Eine Installation kann ganz ohne Gesichter finden eingerichtet sein. Dann sagt **Gesichter finden**, dass es nicht zu dieser Installation gehört, und nirgends erscheint etwas zu Gesichtern.
+Eine Installation kann ganz ohne „Gesichter finden“ eingerichtet sein. Dann sagt **Gesichter finden**, dass es nicht zu dieser Installation gehört, und nirgends erscheint etwas zu Gesichtern.

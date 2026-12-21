@@ -31,7 +31,7 @@ One album can have several links: one per family member, say, each with its own 
 
 They open the link, type the password if there is one, and see the gallery: your title and message, then the photos. They can open each one large and move through them, and download the sizes you allowed.
 
-- **Originals are never watermarked.** Originals on a NAS or in deep storage can't be downloaded from a gallery: the client sees "Original: ask the photographer".
+- **Originals are never watermarked.** Originals on a NAS or in cold storage can't be downloaded from a gallery: the client sees "Original: ask the photographer".
 - The gallery is plain and carries your title, not cf-dam's name, and search engines are told not to list it.
 
 ## Favourites (proofing)
@@ -66,7 +66,7 @@ What changes for a client with an account:
 - **Your galleries.** Every link you invite them to is listed for them on one page; with just one, signing in takes them straight there. A revoked link disappears from their list; an expired one shows as closed.
 - **Nothing else.** The menu shows only their galleries, Account and their help page ([Your galleries](/help/for-clients)). Every other page sends them back to their galleries.
 
-Under each link, its clients show whether they've joined. **New invite link** replaces an invite that was lost or expired (the old one stops working). **Take off this gallery** stops them seeing it; their account stays for other galleries. Clients are listed apart from your team on [People](/help/people-and-roles), where you can give them a temporary password, deactivate or delete them.
+Under each link, its clients show whether they've joined. **New invite link** replaces an invite that was lost or expired (the old one stops working). **Take off this gallery** stops them seeing it; their account stays for other galleries. Clients are listed apart from your team on **Team → Accounts** (see [People and roles](/help/people-and-roles)), where you can give them a temporary password, deactivate or delete them.
 
 ## Emails to clients
 

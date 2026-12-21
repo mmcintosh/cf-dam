@@ -1,9 +1,9 @@
 ---
 title: "Suchen"
-summary: "Fotos finden über die Wörter, die über sie geschrieben wurden, oder über das, was sie zeigen."
+summary: "Fotos über die Wörter finden, die über sie geschrieben wurden, oder über das, was sie zeigen."
 section: Your photos
 order: 2
-review: machine
+review: ai-reviewed
 source: 238281705b72
 ---
 
@@ -15,25 +15,25 @@ Tipp ein oder mehrere Wörter ein und drücke die Eingabetaste. cf-dam findet Fo
 
 - im Dateinamen (`IMG_2041-final` wird mit `2041` oder `final` gefunden);
 - im Titel und in der Bildunterschrift;
-- in den Stichwörtern, **samt den übergeordneten und ihren Synonymen**: Ein Foto mit dem Stichwort *Bergen* (unter *Places › Norway*) wird mit `norway` gefunden;
+- in den Stichwörtern, **samt den übergeordneten und ihren Synonymen**: Ein Foto mit dem Stichwort *Bergen* (unter *Orte › Norwegen*) wird mit `norwegen` gefunden;
 - bei Kamera und Objektiv;
-- beim Ort: Stadt, Bundesland, Land, genauer Ort;
+- beim Ort: Stadt, Bundesland, Land, Ortsteil;
 - in dem, was die [KI-Prüfung](/help/ai-review) gesehen hat, und in jedem Text, den sie im Bild gelesen hat (ein Schild, ein Dokument);
-- bei Credit, Urheber, Quelle und Auftragsangaben.
+- bei Quellenangabe, Urheber, Quelle und Auftragsangaben.
 
-Auch andere Formen eines Worts werden gefunden, auf Englisch und in der Sprache des Archivs: `heron` findet *herons*, und in einem deutschen Archiv findet `Hafen` auch *Häfen*. Das zuletzt getippte Wort passt außerdem auf den Anfang längerer Wörter, ab drei Buchstaben: `port` findet *portrait*. Setz Wörter in Anführungszeichen, um sie genau so und in dieser Reihenfolge zu finden (`"rotes Boot"`), ein Minus vor ein Wort, um Fotos damit auszulassen (`Fjord -Winter`), und `OR` zwischen zwei Wörter für das eine oder das andere. Die Suche lässt sich mit allen gewählten Filtern kombinieren, so kannst du innerhalb eines Jahres oder eines Stichworts suchen.
+Auch andere Formen eines Worts werden gefunden, auf Englisch und in der Sprache des Archivs: `heron` findet *herons*, und in einem deutschen Archiv findet `Hafen` auch *Häfen*. Das zuletzt getippte Wort passt außerdem auf den Anfang längerer Wörter, ab drei Buchstaben: `Port` findet *Porträt*. Setz Wörter in Anführungszeichen, um sie genau so und in dieser Reihenfolge zu finden (`"rotes Boot"`), ein Minus vor ein Wort, um Fotos damit auszulassen (`Fjord -Winter`), und `OR` zwischen zwei Wörter für das eine oder das andere. Die Suche lässt sich mit allen gewählten Filtern kombinieren, so kannst du innerhalb eines Jahres oder eines Stichworts suchen.
 
 ## Suche nach Bedeutung
 
 Manchmal hat niemand das Wort aufgeschrieben, an das du denkst. **Nach Bedeutung suchen** sucht Fotos, deren Beschreibungen dasselbe *bedeuten*, nur mit anderen Worten:
 
-- `bird flying over water` findet die Bildunterschrift einer Möwe, in der *in mid-flight above the sea* steht;
-- `small bird perched on a branch` findet Kolibris und Finken;
+- `Vogel fliegt über Wasser` findet eine Möwe, deren Bildunterschrift *im Flug über dem Meer* lautet;
+- `kleiner Vogel auf einem Ast` findet Kolibris und Finken;
 - es funktioniert auch in anderen Sprachen: `pájaro en el agua` findet die Wasservögel.
 
 Drücke nach einer Wortsuche unter dem Titel auf **Nach Bedeutung suchen**, um es auszuprobieren. Die Ergebnisse kommen nach Nähe sortiert, das Passendste zuerst, und **Stattdessen nach den Wörtern suchen** bringt dich zurück.
 
-Die Seite jedes Fotos hat außerdem **Mehr davon**, das Fotos mit ähnlichen Beschreibungen findet.
+Die Seite jedes Fotos hat außerdem **Ähnliche Fotos**; damit findest du Fotos mit ähnlichen Beschreibungen.
 
 ### Was sie braucht
 

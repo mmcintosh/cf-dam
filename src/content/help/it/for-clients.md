@@ -3,7 +3,7 @@ title: "Le tue gallerie"
 summary: "Per i clienti: accedere, sfogliare le foto, scegliere le preferite e scaricare."
 section: Sharing
 order: 2
-review: machine
+review: ai-reviewed
 source: 3a24cb9a8b2d
 ---
 
@@ -11,11 +11,11 @@ Il tuo fotografo usa cf-dam per condividere foto con te. Con il tuo account vedi
 
 ## Accedere
 
-Il tuo fotografo ti ha inviato un link di invito. Aprilo, scegli una password (almeno 12 caratteri; alcune parole che ricorderai vanno benissimo) e sei dentro. Ogni invito funziona una sola volta, per due settimane; se il tuo è scaduto, chiedine uno nuovo al fotografo.
+Il tuo fotografo ti ha inviato un link di invito. Aprilo, scegli una password (almeno 12 caratteri; alcune parole che ricorderai vanno benissimo) e accedi subito. Ogni invito funziona una sola volta, per due settimane; se il tuo è scaduto, chiedine uno nuovo al fotografo.
 
 La volta successiva apri lo stesso indirizzo web, accedi con la tua email e quella password e arrivi direttamente alle tue foto.
 
-Se dimentichi la password, premi **Password dimenticata?** nella pagina di accesso e ti arriva per email un link per sceglierne una nuova. Se non c’è, chiedi al tuo fotografo: può darti una password temporanea e ne sceglierai una nuova all’accesso.
+Se dimentichi la password, premi **Password dimenticata?** nella pagina di accesso e ti arriva per email un link per sceglierne una nuova. Se il link non c’è, chiedi al tuo fotografo: può darti una password temporanea e ne sceglierai una nuova all’accesso.
 
 ## Le tue gallerie
 
@@ -23,7 +23,7 @@ Se dimentichi la password, premi **Password dimenticata?** nella pagina di acces
 
 ## Sfogliare le foto
 
-- Fai clic o tocca una foto per vederla in grande. Usa le frecce **‹ ›**, i tasti freccia o scorri con il dito per passare alla successiva; **Esc** o **✕** la chiude.
+- Fai clic su una foto o toccala per vederla in grande. Usa le frecce **‹ ›**, i tasti freccia o scorri con il dito per sfogliarle; **Esc** o **✕** la chiude.
 - **♥** segna una preferita. **♥ Preferite** mostra solo quelle.
 - Quando hai scelto, premi **Ho finito**. Il fotografo vedrà la tua selezione come conclusa. Puoi ancora modificarla dopo; lo vedrà anche lui.
 
@@ -31,7 +31,7 @@ Le tue preferite restano nel tuo account: puoi iniziare sul telefono e finire su
 
 ## Dire chi è chi
 
-Se il tuo fotografo l’ha attivato, la vista grande ha un pulsante **Chi c’è in questa foto?**. Scegli uno dei nomi sopra le foto o scrivi un nome, e spunta le altre foto in cui c’è quella persona. Il tuo fotografo controlla ogni nome prima di aggiungere qualcosa, e nessun altro vede i tuoi suggerimenti. Nel frattempo compare «in attesa del fotografo», e puoi **ritirare** i tuoi.
+Se il tuo fotografo l’ha attivato, la vista grande ha un pulsante **Chi c’è in questa foto?**. Scegli uno dei nomi sopra le foto o scrivi un nome, e spunta le altre foto in cui c’è quella persona. Il tuo fotografo controlla ogni nome prima di aggiungere qualcosa, e nessun altro vede i tuoi suggerimenti. Nel frattempo compare «in attesa del fotografo», e puoi ritirare i tuoi con **Ritira**.
 
 ## Scaricare
 
@@ -43,6 +43,6 @@ Se l’archivio del tuo fotografo invia email, potresti riceverne una quando con
 
 ## Il tuo account
 
-**Account** contiene la password, una **passkey** (accedi con impronta, volto o telefono al posto della password), la verifica in due passaggi se la vuoi, dove hai effettuato l’accesso e l’**Aspetto**: lingua, chiaro o scuro, testo più grande e altri modi per vedere meglio le pagine. Il pulsante sole/luna in fondo al menu passa da chiaro a scuro.
+**Account** contiene la password, una **passkey** (accedi con impronta, volto o telefono al posto della password), l’accesso in due passaggi se lo vuoi, dove hai effettuato l’accesso e l’**Aspetto**: chiaro o scuro, testo più grande e altri modi per vedere meglio le pagine. Il pulsante sole/luna in fondo al menu passa da chiaro a scuro.
 
 **Esci** si trova in fondo al menu o in cima a una galleria.

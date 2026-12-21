@@ -3,7 +3,7 @@ title: "Ce que reçoivent les clients"
 summary: "Ce que contiennent les fichiers que les clients téléchargent ou achètent depuis une galerie, ce qu’ils peuvent lire sur la page, et ce qu’il faut vérifier avant d’envoyer un lien."
 section: Sharing
 order: 6
-review: machine
+review: ai-reviewed
 source: b8678ddf83a1
 ---
 
@@ -17,22 +17,23 @@ Une galerie montre vos photos, mais un fichier téléchargé peut contenir plus 
 
 ## Noms de fichier
 
-Avec **Afficher les noms de fichier** désactivé, rien de ce que reçoit un client ne porte le vrai nom du fichier. Les téléchargements portent le nom de la galerie et la place de la photo, par exemple `mariage-dupont-042.jpg`. Les commandes et les reçus Stripe l’appellent **Photo 42**. Activé, les fichiers gardent leur vrai nom.
+Avec **Afficher les noms de fichier** désactivé, rien de ce que reçoit un client ne porte le vrai nom du fichier. Les téléchargements portent le nom de la galerie et la place de la photo, par exemple `mariage-dupont-042.jpg`. Les commandes et les reçus Stripe l’appellent **Photo 42**. Quand l’option est activée, les fichiers gardent leur vrai nom.
 
-## Téléchargements Petit et Grand
+## Téléchargements en petite et grande taille
 
-Les téléchargements Petit et Grand sont des JPEG que cf-dam crée à partir de la photo, avec vos retouches (recadrages et rotations) et le filigrane si la galerie en a un. Ils ne contiennent rien du fichier d’origine, sauf votre **créateur** et votre **mention de copyright**, tirés des champs Droits de la photo dans cf-dam. Si vous les modifiez, le téléchargement suivant porte les nouveaux.
+Les téléchargements en petite et grande taille sont des JPEG que cf-dam crée à partir de la photo, avec vos retouches (recadrages et rotations) et le filigrane si la galerie en a un. Ils ne contiennent rien du fichier d’origine, sauf le **créateur** et la **mention de copyright**, tirés des champs Droits de la photo dans cf-dam. Si vous les modifiez, les téléchargements suivants reprennent les nouvelles valeurs.
 
 ## Originaux
 
-Un original téléchargé est le fichier tel qu’il a été envoyé, **nettoyé** au passage quand c’est un JPEG ou un PNG :
+Un original téléchargé est le fichier tel qu’il a été importé, **nettoyé** au passage quand c’est un JPEG ou un PNG :
 
 - **Retiré :** les noms des personnes (y compris les zones de visage de Lightroom), les légendes et descriptions, les mots-clés, les notes, les commentaires, la position GPS, le nom du propriétaire de l’appareil, les notes privées du fabricant (certaines contiennent des noms de reconnaissance faciale) et les identifiants de contenu (C2PA).
-- **Conservé :** l’image elle-même, intacte ; les réglages de l’appareil et la date ; et votre **créateur** et votre **mention de copyright**, tirés des champs Droits de la photo dans cf-dam.
-- **Les photos HDR de téléphone**, qui cachent une seconde image dans le fichier, arrivent en image standard.
-- **Aucune retouche faite dans cf-dam.** Si vous avez recadré quelqu’un ici, il est toujours dans l’original.
+- **Conservé :** l’image elle-même, intacte ; les réglages de l’appareil et la date ; et le **créateur** et la **mention de copyright**, tirés des champs Droits de la photo dans cf-dam.
+- **Les photos HDR de téléphone**, qui cachent une seconde image dans le fichier, arrivent sous forme d’image standard.
+- **Aucune retouche faite dans cf-dam.** Si vous avez écarté quelqu’un par un recadrage ici, il figure toujours dans l’original.
 
-Si un fichier ne peut pas être nettoyé avec certitude, il n’est pas envoyé du tout : le client est invité à vous contacter, et l’**Activité** indique quelle galerie.
+Si un fichier ne peut pas être nettoyé avec certitude, il n’est pas envoyé du tout : le client est invité à vous contacter, et l’**Activité** indique de quelle galerie il s’agit.
+
 
 **Envoyer les originaux exactement tels qu’ils sont stockés** (dans les réglages de la galerie, sous Téléchargements) envoie les originaux intacts, avec tout ce que votre logiciel et votre appareil y ont écrit. Ne l’utilisez qu’après avoir vérifié ce que contient votre export. Dans Lightroom, le réglage **Métadonnées** de l’export peut n’inclure que le copyright et les coordonnées.
 

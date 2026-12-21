@@ -3,7 +3,7 @@ title: "Palabras clave"
 summary: "Tu lista de palabras clave en forma de árbol, los sinónimos y cómo ordenarla cambiando nombres, moviendo y fusionando."
 section: Your photos
 order: 7
-review: machine
+review: ai-reviewed
 source: 68a12b601297
 ---
 

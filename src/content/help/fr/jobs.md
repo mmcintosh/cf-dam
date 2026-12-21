@@ -3,7 +3,7 @@ title: "Travaux"
 summary: "Suivre chaque travail pour un client, de la réservation à la livraison : dates de la séance, étapes, albums, galeries et ce qui est à traiter."
 section: Sharing
 order: 4
-review: machine
+review: ai-reviewed
 source: 11fbcafb70a0
 ---
 
@@ -21,14 +21,14 @@ Sur la page du travail, **Lien vers votre CRM** garde l’adresse de ce travail 
 
 ## Étapes
 
-Un travail passe par **Réservé**, **Photographié**, **Retouche**, **Sélection client**, **Retouches finales**, **Livré** et **Terminé**, ou il est **Annulé**. Appuyez sur une étape dans la page du travail pour l’y amener, en avant ou en arrière. **Sélection client** et **Retouches finales** (en pointillés) peuvent être sautées : une séance portrait ou une séance produit n’a souvent pas de sélection client.
+Un travail passe par **Réservé**, **Photographié**, **Retouche**, **Sélection client**, **Retouches finales**, **Livré** et **Terminé**, ou il est **Annulé**. Appuyez sur une étape, sur la page du travail, pour l’y faire passer, en avant comme en arrière. **Sélection client** et **Retouches finales** (en pointillés) peuvent être sautées : une séance portrait ou une séance produit n’a souvent pas de sélection client.
 
 Deux changements se font tout seuls, et l’historique l’indique :
 
 - **Réservé → Photographié** quand des photos prises aux dates de la séance arrivent dans l’archive.
 - **→ Livré** quand vous créez une galerie à partir d’un des albums du travail en cochant **Livraison finale** (voir [Galeries clients](/help/client-galleries)).
 
-Tout le reste dépend de vous. **Terminé** sert quand le travail est fini et payé.
+Tout le reste dépend de vous. **Terminé** s’utilise quand le travail est fini et payé.
 
 ## Albums et galeries
 
@@ -64,12 +64,12 @@ Quand une galerie propose les originaux et que certains originaux de l’album s
 
 Quand **Archiver les travaux livrés** est activé (sur la page **Stockage** : choisissez la connexion S3, **Deep Archive** ou **Glacier Flexible**, et combien de jours après la livraison), chaque original des albums d’un travail livré reçoit une copie dans cette classe à froid une fois ces jours passés. La copie gardée dans le stockage propre de cf-dam reste, donc rien ne devient plus lent à ouvrir : la copie à froid est une sauvegarde qui coûte très peu à garder.
 
-- Avant de l’activer, **Qu’archiverait-il maintenant ?** montre combien de travaux, d’originaux et de Go il copierait d’un coup (chaque travail déjà livré depuis assez longtemps compte), ce que cela coûte par mois à garder et une fois à envoyer.
+- Avant de l’activer, **Qu’archiverait-il maintenant ?** montre combien de travaux, d’originaux et de Go il copierait d’un coup (chaque travail déjà livré depuis assez longtemps compte), et ce que cela coûterait à conserver chaque mois et, une seule fois, à envoyer.
 - Chaque partie d’une copie est vérifiée à son arrivée, et la taille de la copie est comparée à la fin. Une copie interrompue reprend là où elle s’est arrêtée.
-- Livrer à nouveau un travail, après l’avoir ramené en **Retouche** par exemple, fait repartir ses jours de zéro.
-- **Garder à chaud** sur la page d’un travail fait qu’il n’est jamais archivé automatiquement (retirages, albums en cours).
+- Livrer à nouveau un travail, après l’avoir ramené en **Retouche** par exemple, remet son décompte de jours à zéro.
+- **Garder à chaud**, sur la page d’un travail, empêche qu’il soit archivé automatiquement (retirages, albums en cours).
 - **Archiver maintenant** copie un travail tout de suite, dans la classe que vous choisissez (demande le droit de gérer les connexions de stockage).
-- Les originaux qui ne sont que sur un ordinateur ou un NAS sont archivés par son assistant quand ce dossier s’archive vers S3 (**Ordinateurs et NAS**) ; sinon, le travail indique combien sont laissés de côté.
+- Les originaux qui ne sont que sur un ordinateur ou un NAS sont archivés par l’assistant de cet appareil quand ce dossier est archivé vers S3 (**Ordinateurs et NAS**) ; sinon, le travail indique combien sont laissés de côté.
 - Les originaux qui n’ont pas pu être copiés après trois essais s’affichent sous forme d’alerte.
 
 Sous **Originaux**, sur la page du travail, **Sauvegarde à froid** indique où il en est : quand il sera archivé, où en est une copie, quand il a été archivé, ou ce qui bloque.

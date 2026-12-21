@@ -1,9 +1,9 @@
 ---
 title: "Clientes"
-summary: "Llevar un registro de las personas y empresas para las que trabajas: datos de contacto, notas, sus accesos y lo que se compartió con ellas y descargaron."
+summary: "Llevar un registro de las personas y empresas para las que trabajas: datos de contacto, notas, sus accesos y lo que se compartió con ellas y lo que descargaron."
 section: Sharing
 order: 3
-review: machine
+review: ai-reviewed
 source: 5ad84cbc1b50
 ---
 
@@ -36,17 +36,17 @@ Cada encargo del cliente, como una boda o una sesión de retrato, es un **trabaj
 
 ## Galerías, descargas e historial
 
-La página del cliente muestra todas las galerías compartidas con cualquiera de sus personas o creadas a partir de los álbumes de uno de sus trabajos: si están abiertas, cuándo se cierran, y sus visitas, favoritas y descargas. **Descargas** muestra qué descargaron, quién, en qué tamaño y desde qué galería. **Historial** muestra lo que se hizo con el cliente y sus accesos: alta, cambios, invitaciones, uniones, inicios de sesión.
+La página del cliente muestra todas las galerías compartidas con cualquiera de sus personas o creadas a partir de los álbumes de uno de sus trabajos: si están abiertas, cuándo se cierran, y sus visitas, favoritas y descargas. **Descargas** muestra qué descargaron, quién, en qué tamaño y desde qué galería. **Historial** muestra lo que se hizo con el cliente y sus accesos: altas, cambios, invitaciones, invitaciones aceptadas e inicios de sesión.
 
 En **Equipo → Cuentas**, la pestaña **Clientes** muestra a qué cliente pertenece cada acceso.
 
 ## Tu CRM
 
-cf-dam no guarda contratos, facturas ni reservas. Si usas un CRM para eso (HoneyBook, Studio Ninja, Dubsado, VSCO Workspace…), pega la dirección de la ficha del cliente allí en **Enlace a tu CRM** y guarda. **Abrir en…**, al lado, te lleva directamente. Un trabajo tiene la misma casilla para su propia ficha.
+cf-dam no guarda contratos, facturas ni reservas. Si usas un CRM para eso (HoneyBook, Studio Ninja, Dubsado, VSCO Workspace…), pega en **Enlace a tu CRM** la dirección de la ficha del cliente en ese CRM y guarda. Después, **Abrir en…**, al lado, te lleva directamente a ella. Un trabajo tiene la misma casilla para su propia ficha.
 
 ## Clientes anteriores
 
-**Marcar como cliente anterior** oculta un cliente de la lista cuando el trabajo ha terminado; no se borra nada. **Clientes anteriores**, arriba de la lista, los muestra, y **Volver a actual** recupera uno.
+**Marcar como cliente anterior** oculta un cliente de la lista cuando el trabajo ha terminado; no se borra nada. **Clientes anteriores**, arriba de la lista, los muestra, y **Marcar como actual** recupera uno.
 
 ## Borrar un cliente
 
@@ -57,4 +57,4 @@ Si un cliente te pide que borres sus datos, **Borrar cliente**, al final de su p
 - los nombres y correos que dieron en las galerías (sus favoritas se conservan, marcadas *(borrado)*);
 - sus trabajos y sus datos en el historial.
 
-Las galerías, los álbumes y las fotos se conservan. Escribe el nombre del cliente para confirmar. No se puede deshacer, aunque las copias de seguridad hechas antes siguen teniendo los datos hasta que caducan (consulta [Copias de seguridad](/help/backups)).
+Las galerías, los álbumes y las fotos se conservan. Escribe el nombre del cliente para confirmar. No se puede deshacer, aunque las copias de seguridad hechas antes siguen teniendo los datos hasta que caduquen (consulta [Copias de seguridad](/help/backups)).

@@ -3,19 +3,19 @@ title: "Personen und Rollen"
 summary: "Kollegen einladen, was jede Rolle darf, und jemandem helfen, der sich ausgesperrt hat."
 section: People and security
 order: 1
-review: machine
+review: ai-reviewed
 source: c9f289e6cc60
 ---
 
 Jeder, der sich bei cf-dam anmeldet, hat ein eigenes Konto und eine **Rolle**, die festlegt, was er tun kann.
 
-**Kunden** sind anders: Sie sehen nur die Kundengalerien, zu denen du sie einlädst, sonst nichts. Du lädst sie aus einer Galerie oder von der Seite eines Kunden unter **Kunden** ein, nicht hier, und sie stehen getrennt im Reiter **Kunden** auf **Konten**, der wie der Reiter **Team** eine Suche hat und zeigt, zu welchem Kunden jede Anmeldung gehört. Einem Kunden kannst du auch einfach einen Link schicken, ohne Konto. Siehe [Kundengalerien](/help/client-galleries) und [Kunden](/help/clients).
+**Kunden** sind anders: Sie sehen nur die Kundengalerien, zu denen du sie einlädst, sonst nichts. Du lädst sie aus einer Galerie oder von der Seite eines Kunden unter **Kunden** ein, nicht hier, und sie stehen getrennt im Reiter **Kunden** unter **Konten**, der wie der Reiter **Team** eine Suche hat und zeigt, zu welchem Kunden jede Anmeldung gehört. Einem Kunden kannst du auch einfach einen Link schicken, ohne Konto. Siehe [Kundengalerien](/help/client-galleries) und [Kunden](/help/clients).
 
 ## Die Rollen
 
 | | Administrator | Bearbeiter | Betrachter |
 | --- | --- | --- | --- |
-| Durchsuchen, suchen, herunterladen | ✓ | ✓ | ✓ |
+| Ansehen, suchen, herunterladen | ✓ | ✓ | ✓ |
 | Hochladen, Angaben, Stichwörter und Alben bearbeiten | ✓ | ✓ | |
 | Fotos löschen, Duplikate auflösen | ✓ | ✓ | |
 | KI-Prüfung für Fotos starten | ✓ | ✓ | |
@@ -29,7 +29,7 @@ Jeder, der sich bei cf-dam anmeldet, hat ein eigenes Konto und eine **Rolle**, d
 
 Drücke unter **Team → Konten** auf **Person hinzufügen** und gib **Name**, **E-Mail**, ein **Vorläufiges Passwort** und eine **Rolle** an. Drücke **Anlegen** und teil der Person dann die Adresse deines cf-dam und das vorläufige Passwort mit (persönlich oder am Telefon ist am sichersten). Bei der ersten Anmeldung wird sie gebeten, ein eigenes Passwort zu wählen.
 
-Wenn dieses Archiv E-Mails senden kann (siehe [E-Mail](/help/email)), lass stattdessen **Per E-Mail einen Link schicken, um ein eigenes Passwort zu wählen** angehakt: Dann gibt es überhaupt kein vorläufiges Passwort, die Person bekommt einen Link, der einmal und 72 Stunden lang funktioniert, und niemand sonst kennt je ihr Passwort. Der Link wird auch auf der Seite angezeigt, falls die E-Mail nicht ankommt.
+Wenn dieses Archiv E-Mails senden kann (siehe [E-Mail](/help/email)), lass stattdessen **Per E-Mail einen Link schicken, mit dem die Person ihr Passwort selbst wählt** angehakt: Dann gibt es überhaupt kein vorläufiges Passwort, die Person bekommt einen Link, der einmal und 72 Stunden lang funktioniert, und niemand sonst kennt je ihr Passwort. Der Link wird auch auf der Seite angezeigt, falls die E-Mail nicht ankommt.
 
 ## Zwei-Faktor-Anmeldung für alle
 

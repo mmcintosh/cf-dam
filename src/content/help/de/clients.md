@@ -3,7 +3,7 @@ title: "Kunden"
 summary: "Die Personen und Firmen festhalten, für die du arbeitest: Kontaktdaten, Notizen, ihre Anmeldungen und was mit ihnen geteilt und von ihnen heruntergeladen wurde."
 section: Sharing
 order: 3
-review: machine
+review: ai-reviewed
 source: 5ad84cbc1b50
 ---
 
@@ -13,7 +13,7 @@ Nur **Administratoren** sehen Kunden: Es geht um persönliche Daten.
 
 ## Einen Kunden anlegen
 
-Drücke unter **Kunden** auf **Neuer Kunde**. Ein Name genügt (zum Beispiel *Anna and Tom Hansen* oder *Brücke GmbH*); auf der Seite des Kunden kannst du Firma, E-Mail, Telefon, Adresse, die Sprache für seine Galerien und Notizen ergänzen. Notizen sind nur für dein Team.
+Drücke unter **Kunden** auf **Neuer Kunde**. Ein Name genügt (zum Beispiel *Anna und Tom Hansen* oder *Brücke GmbH*); auf der Seite des Kunden kannst du Firma, E-Mail, Telefon, Adresse, die Sprache für seine Galerien und Notizen ergänzen. Notizen sind nur für dein Team.
 
 Die Liste zeigt die aktuellen Kunden von A bis Z, mit der Zahl ihrer Anmeldungen, wie viele ihrer Galerien offen sind und wann zuletzt jemand von ihnen etwas geöffnet oder heruntergeladen hat. Such nach Name, Firma, E-Mail oder Telefon, oder nach Name oder E-Mail einer ihrer Personen. Akzente spielen keine Rolle: *muller* findet *Müller*. **Als CSV herunterladen** speichert alle Kunden, auch frühere, als Datei für eine Tabellenkalkulation; das wird unter **Aktivität** vermerkt.
 
@@ -24,7 +24,7 @@ Ein Kunde kann mehrere Personen haben, die sich anmelden: ein Paar oder die Bild
 - **Person hinzufügen** fragt nach Name und E-Mail. Hat die Person noch keine Anmeldung, wird eine angelegt, und du bekommst einen einmaligen **Einladungslink**: Wenn dieses Archiv E-Mails senden kann, schickt **Einladung per E-Mail schicken** ihn für dich, in der Sprache des Kunden; sonst kopiere ihn in deine eigene Nachricht. Damit wählt sie ihr eigenes Passwort.
 - **Vorhandene Anmeldung verknüpfen** wählt jemanden, den du schon zu einer Galerie eingeladen hast. Anmeldungen mit der E-Mail des Kunden stehen oben.
 - **Neuer Einladungslink** erstellt einen frischen Link für jemanden, der noch nicht beigetreten ist; der alte funktioniert dann nicht mehr.
-- **Verknüpfung lösen** nimmt jemanden vom Kunden weg. Die Anmeldung und die Galerien bleiben.
+- **Verknüpfung lösen** trennt jemanden vom Kunden. Seine Anmeldung und seine Galerien bleiben.
 
 Eine Anmeldung gehört höchstens zu einem Kunden. Personen aus deinem Team können nicht mit einem Kunden verknüpft werden.
 
@@ -42,7 +42,7 @@ Unter **Team → Konten** zeigt der Reiter **Kunden**, zu welchem Kunden jede An
 
 ## Dein CRM
 
-cf-dam führt keine Verträge, Rechnungen oder Buchungen. Wenn du dafür ein CRM nutzt (HoneyBook, Studio Ninja, Dubsado, VSCO Workspace…), füge die Adresse des Kunden dort in **Link zu deinem CRM** ein und speichere. **In … öffnen** daneben bringt dich dann direkt dorthin. Ein Auftrag hat dasselbe Feld für seinen eigenen Eintrag.
+cf-dam führt keine Verträge, Rechnungen oder Buchungen. Wenn du dafür ein CRM nutzt (HoneyBook, Studio Ninja, Dubsado, VSCO Workspace…), füge die Adresse seines Eintrags dort in **Link zu deinem CRM** ein und speichere. **In … öffnen** daneben bringt dich dann direkt dorthin. Ein Auftrag hat dasselbe Feld für seinen eigenen Eintrag.
 
 ## Frühere Kunden
 

@@ -3,7 +3,7 @@ title: "Las caras y la ley"
 summary: "Qué guarda la búsqueda de caras, qué leyes pueden aplicarse y qué te corresponde antes de activarla. No es asesoramiento jurídico."
 section: Your photos
 order: 12
-review: machine
+review: ai-reviewed
 source: "108290642772"
 ---
 
@@ -25,6 +25,6 @@ No está claro si solo **encontrar** caras, sin reconocer a nadie, entra en esta
 
 ## Lo que te corresponde
 
-Eres tú quien hace y guarda las fotos, así que decides si activar la búsqueda de caras y para qué trabajos. Donde la ley lo pida, te corresponde informar a las personas de tus fotos o pedírselo. En los eventos suele haber hijos de otras personas e invitados que no son tus clientes.
+Eres tú quien hace y guarda las fotos, así que tú decides si activar la búsqueda de caras y para qué trabajos. Donde la ley lo pida, te corresponde informar a las personas de tus fotos o pedírselo. En los eventos suele haber hijos de otras personas e invitados que no son tus clientes.
 
 Si tienes dudas, deja **Buscar caras** desactivado o consulta antes a tu asesor. Puedes pausarlo en cualquier momento, y **Quitar todos los recuadros de caras** elimina todo lo encontrado (los nombres que diste siguen en las fotos).

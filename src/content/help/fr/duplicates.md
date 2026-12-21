@@ -3,7 +3,7 @@ title: "Doublons"
 summary: "Trouver les fichiers identiques et les copies similaires, et garder la meilleure."
 section: Your photos
 order: 6
-review: machine
+review: ai-reviewed
 source: 7fde0a7267ff
 ---
 
@@ -12,9 +12,9 @@ Les archives accumulent des copies : la même photo importée deux fois, un expo
 ## Deux types
 
 - **Les fichiers identiques** sont le même fichier, octet pour octet, d’où qu’ils viennent : par exemple une importation et la copie d’un assistant sur le NAS.
-- **Les photos similaires** sont des fichiers différents de la même image : redimensionnée, réenregistrée, exportée dans une autre qualité, légèrement retouchée. cf-dam les trouve grâce à une « empreinte » des zones claires et sombres de chaque image : il repère ainsi des copies qu’une comparaison de fichiers ne voit pas. Deux photos prises à un instant d’intervalle peuvent aussi se ressembler : c’est pourquoi les photos similaires sont à examiner par vous.
+- **Les photos similaires** sont des fichiers différents de la même image : redimensionnée, réenregistrée, exportée dans une autre qualité, légèrement retouchée. cf-dam les trouve grâce à une « empreinte » des zones claires et sombres de chaque image : il repère ainsi des copies qu’une comparaison de fichiers ne voit pas. Deux photos prises à un instant d’intervalle peuvent aussi se ressembler : c’est pourquoi c’est à vous d’examiner les photos similaires.
 
-Les photos de scènes unies (un ciel vide, du brouillard, une image noire) ont très peu de chose dans leur empreinte : elles ne sont donc associées que si leurs empreintes et leurs dimensions en pixels sont **exactement** les mêmes.
+Les photos de scènes unies (un ciel vide, du brouillard, une image noire) ont une empreinte très pauvre : elles ne sont donc associées que si leurs empreintes et leurs dimensions en pixels sont **exactement** les mêmes.
 
 Les fichiers identiques ne peuvent de toute façon pas être importés deux fois : l’importation indique **Déjà dans les archives** (voir [Importer des photos](/help/uploading)).
 

@@ -40,6 +40,6 @@ Within a few seconds of each upload, cf-dam:
 | RAW (camera files), TIFF | Previews come from the small JPEG most cameras put inside the file. If there isn't one, the photo has no preview until a helper makes one. |
 | Video | Your browser makes a poster frame, if it can play the video. |
 
-## Straight into deep archive
+## Straight into cold storage
 
 If you upload straight into **Glacier** or **Deep Archive**, your browser makes the preview first, because nothing can read the original back for hours afterwards. Getting the original later takes a restore: see [Archiving and restoring originals](/help/archiving).

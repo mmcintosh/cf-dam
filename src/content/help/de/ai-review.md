@@ -3,11 +3,11 @@ title: "KI-Prüfung"
 summary: "Wie ein KI-Modell deine Fotos beschreibt, was das kostet und wie du bestimmst, was davon bleibt."
 section: Your photos
 order: 5
-review: machine
+review: ai-reviewed
 source: bae228056176
 ---
 
-Die KI-Prüfung sieht sich jedes Foto an und schreibt Vorschläge: **Alternativtext**, eine **Bildunterschrift**, eine längere Beschreibung dessen, **was sie gesehen hat**, **Text im Bild** (Schilder, Dokumente), vorgeschlagene **Stichwörter** und eine Notiz zur Qualität. So wird ein großes Archiv auf eine Weise durchsuchbar, für die niemand von Hand Zeit hat, und genau das liest die [Suche nach Bedeutung](/help/search).
+Die KI-Prüfung sieht sich jedes Foto an und schreibt Vorschläge: **Alternativtext**, eine **Bildunterschrift**, eine längere Beschreibung dessen, **was sie gesehen hat**, **Text im Bild** (Schilder, Dokumente), vorgeschlagene **Stichwörter** und eine Notiz zur Qualität. So wird ein großes Archiv auf eine Weise durchsuchbar, für die niemand von Hand Zeit hat, und darauf greift die [Suche nach Bedeutung](/help/search) zurück.
 
 Sie läuft mit **Workers AI in deinem eigenen Cloudflare-Konto**. Deine Fotos gehen an keine andere Firma, und das Modell lernt nicht aus ihnen.
 
@@ -38,21 +38,21 @@ Wenn einige Fotos noch nie analysiert wurden, sagt **Den Bestand analysieren**, 
 
 ## Personen auf Fotos
 
-Neben der KI-Prüfung sieht sich **Jev** von TypeSafe jedes neue Foto nach Personen an und zählt sie, für den Filter **Personen** in der Bibliothek. Es ist schneller und günstiger als die KI-Prüfung (etwa 9 Cent pro 1.000 Fotos) und fand in einem Test mit 805 Fotos Personen auf 87, wo die KI-Prüfung 47 fand, meist kleine Gestalten im Hintergrund. Es schreibt keinen Text.
+Neben der KI-Prüfung sieht sich **Jev** von TypeSafe jedes neue Foto nach Personen an und zählt sie, für den Filter **Personen** in der Bibliothek. Jev ist schneller und günstiger als die KI-Prüfung (etwa 9 Cent pro 1.000 Fotos) und fand in einem Test mit 805 Fotos auf 87 davon Personen, die KI-Prüfung nur auf 47; meist waren es kleine Gestalten im Hintergrund. Jev schreibt keinen Text.
 
-- **Was gesendet wird:** eine Kopie jedes Fotos mit 1.024 px, ohne Dateinamen, Kameradaten und Ort, geht an TypeSafe (api.typesafe.ai). TypeSafe sagt, damit nicht zu trainieren.
-- **Ältere Fotos:** Das Feld **Personen auf Fotos** auf dieser Seite zählt, was gefunden wurde (jede Zahl öffnet diese Fotos in der Bibliothek), und **N noch nicht angesehene Fotos ansehen** erledigt den Rest.
+- **Was gesendet wird:** eine Kopie jedes Fotos mit 1.024 px, ohne Dateinamen, Kameradaten und Ort, geht an TypeSafe (api.typesafe.ai). Laut TypeSafe wird damit nicht trainiert.
+- **Ältere Fotos:** Der Bereich **Personen auf Fotos** auf dieser Seite zählt, was gefunden wurde (jede Zahl öffnet diese Fotos in der Bibliothek), und **N noch nicht angesehene Fotos ansehen** erledigt den Rest.
 - **Schalter:** Ist **Nach Personen suchen** aus, wird nichts mehr an TypeSafe gesendet (vorhandene Antworten bleiben, und der Filter funktioniert weiter); ist **Bei neuen Fotos gleich beim Eintreffen** aus, warten neue Fotos auf die Schaltfläche.
 - **Falsche Antworten:** auf der Seite des Fotos korrigieren, oder viele auf einmal in der Bibliothek (auswählen, dann **Personen…**). Jev ändert nie eine von Hand gesetzte Antwort, und **Zurück zu Jevs Antwort** macht sie rückgängig.
 - **Fotos, die nicht angesehen werden konnten,** stehen mit dem Grund in einer Liste: zu klein, von TypeSafe abgelehnt oder dreimal fehlgeschlagen (mit **Erneut versuchen**).
-- Videos werden nicht angesehen, ebenso wenig Fotos unter 280 Pixel an einer Seite.
+- Videos werden nicht angesehen, ebenso wenig Fotos mit weniger als 280 Pixeln an einer Seite.
 
 ## Was es kostet
 
-Workers AI wird in **Neuronen** abgerechnet. Cloudflare schenkt dir 10.000 Neuronen pro Tag, danach kosten 1.000 0,011 $.
+Workers AI wird in **Neuronen** abgerechnet. Cloudflare schenkt dir 10.000 Neuronen pro Tag, danach kosten je 1.000 Neuronen 0,011 $.
 
 Ein echtes Beispiel: Die Prüfung von 662 Vogelfotos hat etwa 30.000 Neuronen gebraucht, etwa **33 Cent**, oder etwa 22 Cent nach dem kostenlosen Tageskontingent. Das sind ungefähr 50 Cent pro 1.000 Fotos. Die Seite KI-Prüfung zeigt die Zahl für dein eigenes Archiv.
 
 ## Wie gut ist sie?
 
-Sie ist gut darin, zu erkennen, was auf einem Bild ist (*ein Graureiher, der zwischen Schilf im flachen Wasser steht*), und Text zu lesen. Sie weiß nicht, wer Menschen sind, kennt keine Ortsnamen, die sie nicht lesen kann, und nicht die Geschichte hinter einem Foto. Das ergänzt du. Sieh ihre Stichwörter als ersten Durchgang und ihren Alternativtext als Entwurf.
+Sie ist gut darin, zu erkennen, was auf einem Bild ist (*ein Graureiher, der zwischen Schilf im flachen Wasser steht*), und Text zu lesen. Sie weiß nicht, wer die Menschen auf dem Bild sind, kennt keine Ortsnamen, die sie nicht lesen kann, und nicht die Geschichte hinter einem Foto. Das ergänzt du. Sieh ihre Stichwörter als ersten Durchgang und ihren Alternativtext als Entwurf.

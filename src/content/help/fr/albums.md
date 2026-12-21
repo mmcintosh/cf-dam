@@ -1,9 +1,9 @@
 ---
 title: "Albums"
-summary: "Regrouper des photos à la main, pour une commande, un reportage ou un client."
+summary: "Regrouper des photos à la main, pour un travail, un reportage ou un client."
 section: Your photos
 order: 9
-review: machine
+review: ai-reviewed
 source: 10e13cc1a5c2
 ---
 
@@ -30,7 +30,7 @@ En haut d’un album :
 
 ## Supprimer un album
 
-**Supprimer l’album** demande d’abord confirmation, sur la page. Seul l’album disparaît : toutes ses photos restent dans votre photothèque. **Les liens de galerie client créés à partir de lui cessent de fonctionner**, et les favoris que les clients y ont choisis disparaissent aussi : vérifiez donc d’abord **Galeries clients** si un client est peut-être encore en train de choisir. C’est irréversible, et c’est enregistré dans l’[Activité](/help/alerts-and-activity).
+**Supprimer l’album** demande d’abord confirmation, sur la page. Seul l’album disparaît : toutes ses photos restent dans votre photothèque. **Les liens de galerie client créés à partir de cet album cessent de fonctionner**, et les favoris que les clients y ont choisis disparaissent aussi : vérifiez donc d’abord **Galeries clients** si un client est peut-être encore en train de choisir. C’est irréversible, et c’est enregistré dans l’[Activité](/help/alerts-and-activity).
 
 ## Partager un album avec un client
 

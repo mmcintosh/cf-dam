@@ -56,7 +56,7 @@ You only need the rule for uploading from the browser. cf-dam's own copies (arch
 
 ## Photos already in a bucket
 
-If the bucket already has photos in it, open the connection's page and, under **Catalogue files already in this bucket**, press **Import**. Every file becomes searchable where it is: nothing is copied or moved. You can start from one folder, such as `photos/2019/`. Previews are made in the background. Files in deep storage are listed with their name, size and class until you restore them.
+If the bucket already has photos in it, open the connection's page and, under **Catalogue files already in this bucket**, press **Import**. Every file becomes searchable where it is: nothing is copied or moved. You can start from one folder, such as `photos/2019/`. Previews are made in the background. Files in cold storage are listed with their name, size and class until you restore them.
 
 ## Storage classes, in short
 

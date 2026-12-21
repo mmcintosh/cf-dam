@@ -3,8 +3,8 @@ title: "Die Seite eines Fotos"
 summary: "Alles zu einem Foto: Details, Stichwörter, Urheber und Rechte, Drehen und Zuschneiden, Downloads und sein Original."
 section: Your photos
 order: 4
-review: machine
-source: 7efb6966cc91
+review: ai-reviewed
+source: a22bb3e36674
 ---
 
 Öffne ein Foto in der Bibliothek und drücke **Details öffnen** (oder klicke auf ein Foto, wo immer es verlinkt ist), um zu seiner eigenen Seite zu kommen. Links ist das Foto, rechts alles darüber.
@@ -29,13 +29,13 @@ Hat die [KI-Prüfung](/help/ai-review) sich das Foto angesehen, zeigt **KI-Vorsc
 
 ## Personen
 
-Ist das [Zählen von Personen](/help/ai-review) eingerichtet, zeigt **Personen**, ob Jev von TypeSafe jemanden gesehen hat und wie viele: **Keine Personen**, **Eine Person**, **2–5 Personen**, **6 oder mehr**, oder dass es noch nicht nachgesehen hat. Stimmt es nicht, drücke die richtige Antwort: Die nutzt der Filter **Personen** der Bibliothek ab dann, und Jev ändert sie nicht. **Zurück zu Jevs Antwort** macht das rückgängig.
+Ist das [Zählen von Personen](/help/ai-review) eingerichtet, zeigt **Personen**, ob Jev von TypeSafe jemanden gesehen hat und wie viele: **Keine Personen**, **Eine Person**, **2–5 Personen**, **6 oder mehr**, oder dass Jev noch nicht nachgesehen hat. Stimmt das nicht, drücke die richtige Antwort: Ab dann nutzt der Filter **Personen** der Bibliothek diese Antwort, und Jev ändert sie nicht. **Zurück zu Jevs Antwort** macht das rückgängig.
 
-Dieselbe Karte nennt, **wer darauf ist**: Gib einen Namen ein und drücke **Hinzufügen**, oder **×**, um einen zu entfernen. Namen, die aus der Datei gelesen wurden (so wie Lightroom sie schreibt), sind mit **aus der Datei** markiert. Siehe [Personen auf Fotos](/help/people-in-photos).
+Dieselbe Karte nennt, **wer zu sehen ist**: Gib einen Namen ein und drücke **Hinzufügen**, oder **×**, um einen zu entfernen. Namen, die aus der Datei gelesen wurden (so wie Lightroom sie schreibt), sind mit **aus der Datei** markiert. Siehe [Personen auf Fotos](/help/people-in-photos).
 
 ## Urheber, Rechte und Ort
 
-Unter **Urheber, Rechte und Ort** stehen die üblichen Felder von Presse und Agenturen (IPTC genannt): Überschrift, Urheber und seine Berufsbezeichnung, Credit-Zeile, Quelle, Copyright-Vermerk, Nutzungsbedingungen, Kontaktdaten, Ortsdetail, Stadt, Bundesland oder Provinz, Land, Auftragskennung und Anweisungen. Viele Kameras und Bildbearbeitungsprogramme füllen einige davon schon aus.
+Unter **Urheber, Rechte und Ort** stehen die üblichen Felder von Presse und Agenturen (IPTC genannt): Überschrift, Urheber und seine Berufsbezeichnung, Quellenangabe, Quelle, Copyright-Vermerk, Nutzungsbedingungen, Kontaktdaten, Ortsteil, Stadt, Bundesland oder Provinz, Land, Auftragskennung und Anweisungen. Viele Kameras und Bildbearbeitungsprogramme füllen einige davon schon aus.
 
 **Vorlage anwenden (leere Felder füllen)…** füllt sie aus einem fertigen Satz. Siehe [Vorlagen](/help/presets).
 
@@ -46,11 +46,11 @@ Stadt und Land werden aus GPS ausgefüllt, wenn ein Foto GPS-Daten hat. Du kanns
 Drücke **Drehen und zuschneiden** unter dem Foto, um:
 
 - es um eine Vierteldrehung nach links oder rechts zu drehen oder es zu **Spiegeln**;
-- die Ecken des Rahmens zum Zuschneiden zu ziehen oder darin zu ziehen, um den Ausschnitt zu verschieben; wähle eine Form (**Quadratisch**, **4:5**, **3:2**, **16:9**, **Original** oder **Frei**).
+- die Ecken des Rahmens zu ziehen, um zuzuschneiden, oder innerhalb des Rahmens zu ziehen, um den Ausschnitt zu verschieben, und eine Form zu wählen (**Quadratisch**, **4:5**, **3:2**, **16:9**, **Original** oder **Frei**).
 
 Drücke **Speichern**. Vorschaubild, Vorschau, Bibliothek, Galerien und Downloads zeigen dann alle das bearbeitete Bild.
 
-**Die Originaldatei wird nie verändert.** Die Seite zeigt „Bearbeitet: Das Original ist unverändert.“. Zum Rückgängigmachen öffnest du **Drehen und zuschneiden**, drückst **Zurücksetzen** und dann **Speichern**.
+**Die Originaldatei wird nie verändert.** Die Seite zeigt dann „Bearbeitet: Das Original ist unverändert.“ Zum Rückgängigmachen öffnest du **Drehen und zuschneiden**, drückst **Zurücksetzen** und dann **Speichern**.
 
 ## Eine Kopie herunterladen
 
@@ -63,7 +63,7 @@ Drücke **Speichern**. Vorschaubild, Vorschau, Bibliothek, Galerien und Download
 | **Volle Größe** | dem Original (nur wenn cf-dam es lesen kann: Originale im Cloud-Speicher, bis etwa 20 MB) |
 | **Hintergrund entfernt (PNG)** | der Vorschau, mit von Cloudflares KI entferntem Hintergrund; klappt am besten bei einem klaren Motiv |
 
-Jede Kopie ist so gedreht und zugeschnitten, wie angezeigt. Setze den Haken bei **Mit Wasserzeichen (klein und groß)**, um kleinen und großen Kopien dein Wasserzeichen hinzuzufügen (wenn eines eingerichtet ist: siehe [Kundengalerien](/help/client-galleries)).
+Jede Kopie ist so gedreht und zugeschnitten, wie es angezeigt wird. Setze den Haken bei **Mit Wasserzeichen (klein und groß)**, um kleinen und großen Kopien dein Wasserzeichen hinzuzufügen (wenn eines eingerichtet ist: siehe [Kundengalerien](/help/client-galleries)).
 
 ## Metadaten für Lightroom und andere
 
@@ -78,9 +78,9 @@ Stellt ein [Helfer](/help/computers-and-nas) fest, dass die Lightroom-Begleitdat
 Die Karte **Original** zeigt, wo die Originaldatei liegt und in welchem Zustand sie ist:
 
 - Im Cloud-Speicher: **Original herunterladen** gibt dir die Datei genau so, wie sie hochgeladen wurde. Ein Administrator kann sie **In eine andere Klasse verschieben** (zum Beispiel ins Deep Archive).
-- In Glacier oder Deep Archive: **Aus dem Tiefenarchiv wiederherstellen** holt für ein paar Tage eine Kopie zurück. Siehe [Originale archivieren und wiederherstellen](/help/archiving).
+- In Glacier oder Deep Archive: **Aus kaltem Speicher wiederherstellen** holt für ein paar Tage eine Kopie zurück. Siehe [Originale archivieren und wiederherstellen](/help/archiving).
 - Auf einem NAS oder Computer: Das Original bleibt dort; die Karte sagt, bei welchem Helfer und in welchem Ordner.
 
-## Mehr davon
+## Ähnliche Fotos
 
-**Mehr davon** öffnet die Bibliothek mit Fotos, deren Beschreibungen dieser am nächsten kommen. Siehe [Suchen](/help/search).
+**Ähnliche Fotos** öffnet die Bibliothek mit Fotos, deren Beschreibungen dieser am nächsten kommen. Siehe [Suchen](/help/search).

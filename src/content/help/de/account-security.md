@@ -3,7 +3,7 @@ title: "Dein Konto und die Anmeldung"
 summary: "Passkeys, Zwei-Faktor-Anmeldung, dein Passwort, wo du angemeldet bist, und API-Schlüssel."
 section: People and security
 order: 2
-review: machine
+review: ai-reviewed
 source: f65cab557caa
 ---
 
@@ -13,7 +13,7 @@ Dein Archiv enthält Jahre an Arbeit und private Momente anderer Menschen. Fünf
 
 ## Passkeys: der einfachste und sicherste Weg
 
-Mit einem **Passkey** meldest du dich per Fingerabdruck, Gesicht oder Geräte-PIN an, oder mit einem Passwort-Manager wie 1Password, statt mit einem Passwort. Es gibt nichts zu tippen und nichts, was eine gefälschte Website stehlen könnte.
+Mit einem **Passkey** meldest du dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN an, oder mit einem Passwort-Manager wie 1Password, statt mit einem Passwort. Es gibt nichts zu tippen und nichts, was eine gefälschte Website stehlen könnte.
 
 1. Drücke unter **Passkeys** auf **Passkey hinzufügen**.
 2. Dein Browser oder Passwort-Manager fragt, wo er ihn speichern soll; folge seinen Schritten.
@@ -37,7 +37,7 @@ Wenn du dich mit einem Passkey anmeldest, brauchst du keine Codes. Dein Administ
 
 Mindestens 12 Zeichen. Ein kurzer Satz, den du dir merkst, ist besser als ein Zeichensalat, den du vergisst. Ändere es unter **Passwort**: Tipp das aktuelle ein, dann das neue. Nach zu vielen falschen Versuchen wird das Konto eine Weile gesperrt, und ein Administrator kann es entsperren.
 
-Vergessen? Wenn dieses Archiv E-Mails senden kann (siehe [E-Mail](/help/email)), hat die Anmeldeseite **Passwort vergessen?**: Gib deine Adresse ein, und ein Link für ein neues Passwort kommt an, der einmal und eine Stunde lang funktioniert. Er beendet auch alle anderen Anmeldungen, hebt eine Sperre auf, und du bekommst eine E-Mail, dass sich das Passwort geändert hat. Die Zwei-Faktor-Anmeldung fragt weiterhin nach ihrem Code. Ohne E-Mail bitte einen Administrator um ein vorläufiges Passwort.
+Vergessen? Wenn dieses Archiv E-Mails senden kann (siehe [E-Mail](/help/email)), hat die Anmeldeseite **Passwort vergessen?**: Gib deine Adresse ein, und du bekommst einen Link, mit dem du ein neues Passwort wählst; er funktioniert einmal und eine Stunde lang. Das neue Passwort beendet auch alle anderen Anmeldungen und hebt eine Sperre auf, und du bekommst eine E-Mail, dass sich das Passwort geändert hat. Die Zwei-Faktor-Anmeldung fragt weiterhin nach ihrem Code. Ohne E-Mail bitte einen Administrator um ein vorläufiges Passwort.
 
 ## Wo du angemeldet bist
 
